@@ -15,8 +15,9 @@ export function isProd(): boolean {
 }
 
 export function familyPassword(): string {
-  if (process.env.MISSION_CONTROL_PASSWORD) return process.env.MISSION_CONTROL_PASSWORD
-  if (!isProd()) return process.env.FAMILY_APP_DEV_PASSWORD || 'family'
+  const configured = process.env.MISSION_CONTROL_PASSWORD
+  if (typeof configured === 'string' && configured.trim()) return configured.trim()
+  if (!isProd()) return (process.env.FAMILY_APP_DEV_PASSWORD || 'family').trim()
   return ''
 }
 
@@ -189,7 +190,7 @@ export async function handleUnlock(req: IncomingMessage, res: ServerResponse, db
     json(res, 400, { error: 'bad_request' })
     return
   }
-  const password = typeof parsed.password === 'string' ? parsed.password : ''
+  const password = typeof parsed.password === 'string' ? parsed.password.trim() : ''
   if (password.length > 256 || !passwordsMatch(password)) {
     json(res, 401, { error: 'denied' })
     return

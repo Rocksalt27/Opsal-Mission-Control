@@ -12,8 +12,8 @@
     "lint": "oxlint",
     "typecheck": "tsc -b --pretty false",
     "test": "tsx --test tests/*.test.ts",
-    "preview": "NODE_ENV=production tsx server.ts",
-    "start": "NODE_ENV=production tsx server.ts",
+    "preview": "NODE_ENV=production node server.js",
+    "start": "NODE_ENV=production node server.js",
     "cap:sync": "npm run build && cap sync android",
     "cap:android": "cap open android"
   },

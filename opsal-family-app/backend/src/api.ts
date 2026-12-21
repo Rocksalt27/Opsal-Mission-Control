@@ -143,6 +143,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       handleSession(req, res)
       return true
     }
+    if (url === '/api/health' && method === 'GET') {
+      const { passwordConfigured } = await import('./auth.ts')
+      json(res, 200, { ok: true, passwordConfigured: passwordConfigured(), dialect: db.dialect })
+      return true
+    }
     if (url === '/api/unlock' && method === 'POST') {
       await handleUnlock(req, res, db)
       return true

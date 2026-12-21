@@ -19,6 +19,14 @@ export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
       })
+      if (response.status === 503) {
+        setError('The family password is not configured on this server yet.')
+        return
+      }
+      if (response.status === 403) {
+        setError('This unlock request was blocked. Reload and try again.')
+        return
+      }
       if (!response.ok) {
         setError('That password did not unlock the family board.')
         return
