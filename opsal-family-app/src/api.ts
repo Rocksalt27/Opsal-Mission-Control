@@ -53,6 +53,48 @@ export type BoardState = {
   items: ModuleItem[]
 }
 
+export type FinanceCategory = {
+  name: string
+  actual: number
+  plan: number
+  remaining: number
+  rollover?: number
+  available?: number
+  watch?: boolean
+}
+
+export type FinanceGroup = {
+  id: 'fixed' | 'guilt-free'
+  title: string
+  actual: number
+  plan: number
+  remaining: number
+  status: 'under' | 'over'
+  rollover?: number
+  available?: number
+  categories: FinanceCategory[]
+}
+
+export type FinanceSnapshot = {
+  month: string
+  monthLabel: string
+  asOf: string
+  day: number
+  daysInMonth: number
+  source: 'monarch'
+  groups: FinanceGroup[]
+  creditCard: {
+    account: string
+    mask: string
+    institution: string
+    ownership: string
+    balance: number
+    lastSyncedAt: string
+  }
+  updatedAt: string
+  updatedBy: string
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -82,6 +124,7 @@ export const api = {
   lock: () => req('/api/lock', { method: 'POST' }),
   me: () => req<{ person: PersonId; displayName: string; fullAdmin: boolean }>('/api/me'),
   board: () => req<BoardState>('/api/board'),
+  finance: () => req<FinanceSnapshot>('/api/finance'),
   createTodo: (input: { title: string; tags: string[]; ownerId: PersonId }) =>
     req<ModuleItem>('/api/modules/todos/items', {
       method: 'POST',

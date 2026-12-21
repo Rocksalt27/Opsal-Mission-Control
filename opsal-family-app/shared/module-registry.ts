@@ -209,7 +209,7 @@ export const MODULE_REGISTRY: Record<ModuleSlotId, ModuleSlotManifest> = {
     id: "finance",
     title: "Finance & Money Ladder",
     description: "Conscious Spending Plan, Monarch check-ins, budget lines, sinking funds.",
-    status: "empty",
+    status: "live",
     boardOrder: 2,
     suggestedFillPhase: 4,
     visual: { icon: "🪜", theme: "emerald", railLabel: "Money", emptyStateCopy: "The money ladder climbs here. Slot reserved." },

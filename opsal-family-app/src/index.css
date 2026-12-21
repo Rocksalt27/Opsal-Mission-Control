@@ -814,6 +814,107 @@ button { cursor: pointer; }
 
 .lock-btn:disabled { opacity: 0.55; cursor: default; }
 
+.money-pace-label {
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+.money-stack { display: grid; gap: 12px; }
+.money-bar, .card-balance {
+  border-radius: 22px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+}
+.money-bar.fixed { box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.25); }
+.money-bar.guilt-free { box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.28); }
+.money-bar-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-end;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  min-height: 44px;
+}
+.money-bar-head em {
+  display: block;
+  font-style: normal;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.money-bar-head strong, .card-balance strong {
+  font-family: Fredoka, Nunito, sans-serif;
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  line-height: 1;
+}
+.money-remain { text-align: right; }
+.money-remain b { display: block; color: #6ee7b7; }
+.money-remain small, .money-cats small, .money-caption, .card-balance p {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.money-track {
+  position: relative;
+  height: 18px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow: visible;
+}
+.money-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #14b8a6, #34d399);
+}
+.money-bar.guilt-free .money-fill { background: linear-gradient(90deg, #f59e0b, #fde68a); }
+.money-pace {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 24px;
+  border-radius: 99px;
+  background: white;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+.money-caption { margin: 8px 0 0; }
+.money-cats { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.money-cats li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 800;
+}
+.money-cats li span:last-child { text-align: right; }
+.money-cats small { display: block; font-weight: 700; }
+.watch-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.2);
+  color: #fde68a;
+  font-style: normal;
+  font-size: 0.72rem;
+}
+.card-balance h3 { margin: 4px 0 8px; font-size: 1rem; }
+.card-balance h3 span { color: var(--muted); font-weight: 700; }
+.card-balance strong { display: block; margin-bottom: 6px; }
+
+@media (min-width: 820px) {
+  .money-stack { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
 @media (max-width: 819px) {
   .brand-art { display: none; }
   .brand-row { grid-template-columns: minmax(0, 1fr); }

@@ -18,6 +18,7 @@ import { writeAudit, personActor } from './audit.ts'
 import { assembleBrief, getBrief, latestBrief, publishBrief, recordStandup } from './brief.ts'
 import type { Db } from './db.ts'
 import { jsonParam } from './db.ts'
+import { handleFinance } from './finance.ts'
 import { decideDispatch, getDispatch, ingestEvent, reportBotResult, verifyBotRequest } from './hub.ts'
 import { dispatchPush, policyFromRow } from './push.ts'
 import { dispatchFromRow, eventFromRow, itemFromRow, ruleFromRow } from './rows.ts'
@@ -82,6 +83,14 @@ async function boardState(db: Db) {
     },
     slots: slots.sort((a, b) => layoutOrder.indexOf(a.id) - layoutOrder.indexOf(b.id) || a.boardOrder - b.boardOrder),
     summaries: slots.map((slot) => {
+      if (slot.id === 'finance') {
+        return {
+          slotId: 'finance',
+          headline: 'December money check-in',
+          chips: [{ label: 'Source', value: 'Monarch', tone: 'good' }],
+          updatedAt: nowIso(),
+        }
+      }
       if (slot.id === 'todos') {
         return {
           slotId: 'todos',
@@ -158,6 +167,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
     }
     if (url === '/api/identity' && method === 'POST') {
       await handleIdentity(req, res, db)
+      return true
+    }
+
+    if ((url === '/api/finance' || url === '/api/v1/finance') && (method === 'GET' || method === 'POST')) {
+      await handleFinance(req, res, db)
       return true
     }
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type BoardState, type Dispatch, type ModuleItem, type PersonId, type SlotManifest } from './api'
 import { HeaderBanner } from './art'
+import { FinanceDeck } from './FinanceDeck'
 import { readDeepLink, registerNativePush } from './native'
 import { Confetti, ProgressRing, SectionTitle } from './ui'
 import './index.css'
@@ -192,7 +193,9 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
         </button>
         <div className="deck-track" ref={trackRef}>
           {slots.map((slot) =>
-            slot.id === 'todos' ? (
+            slot.id === 'finance' ? (
+              <FinanceDeck key={slot.id} slot={slot} />
+            ) : slot.id === 'todos' ? (
               <TodosDeck
                 key={slot.id}
                 slot={slot}

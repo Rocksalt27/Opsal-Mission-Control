@@ -924,7 +924,7 @@ var MODULE_REGISTRY = {
     id: "finance",
     title: "Finance & Money Ladder",
     description: "Conscious Spending Plan, Monarch check-ins, budget lines, sinking funds.",
-    status: "empty",
+    status: "live",
     boardOrder: 2,
     suggestedFillPhase: 4,
     visual: { icon: "\u{1FA9C}", theme: "emerald", railLabel: "Money", emptyStateCopy: "The money ladder climbs here. Slot reserved." },
@@ -2102,6 +2102,9 @@ async function publishBrief(db, briefDate) {
   return await getBrief(db, briefDate);
 }
 
+// backend/src/finance.ts
+init_auth();
+
 // shared/event-bus.ts
 var DISPATCH_TRANSITIONS = {
   queued: ["awaiting_approval", "dispatched", "cancelled"],
@@ -2919,6 +2922,258 @@ async function verifyBotRequest(db, headers, rawBody) {
   return { botId };
 }
 
+// backend/src/finance.ts
+init_util();
+var BOT_WRITERS = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot"]);
+var DECEMBER_2026_SNAPSHOT = {
+  month: "2026-12",
+  monthLabel: "December 2026",
+  asOf: "2026-12-21",
+  day: 21,
+  daysInMonth: 31,
+  source: "monarch",
+  groups: [
+    {
+      id: "fixed",
+      title: "Fixed Costs",
+      actual: 4951.59,
+      plan: 6742,
+      rollover: -440.13,
+      available: 6301.87,
+      remaining: 1350.28,
+      status: "under",
+      categories: [
+        { name: "Housing", actual: 2478.71, plan: 2478, remaining: -0.71 },
+        { name: "Groceries", actual: 1655.94, plan: 1200, remaining: -455.94, watch: true },
+        { name: "Down To Earth", actual: 935, plan: 720, remaining: -215, watch: true },
+        { name: "Utilities", actual: 297.49, plan: 720, rollover: -272.16, available: 447.84, remaining: 150.35 },
+        { name: "Transportation", actual: 191.92, plan: 400, remaining: 208.08 },
+        { name: "Rental expense (garbage)", actual: 50.7, plan: 0, remaining: -50.7 },
+        { name: "Rental Maintenance", actual: 38.97, plan: 0, remaining: -38.97 },
+        { name: "Miscellaneous", actual: 11.98, plan: 140, remaining: 128.02 },
+        { name: "Clothing", actual: 0, plan: 80, remaining: 80 },
+        { name: "Phone", actual: 0, plan: 94, remaining: 94 },
+        { name: "Subscriptions", actual: -31.21, plan: 200, rollover: -167.97, available: 32.03, remaining: 63.24 },
+        { name: "Insurance", actual: -677.91, plan: 710, remaining: 1387.91 }
+      ]
+    },
+    {
+      id: "guilt-free",
+      title: "Guilt-Free Spending",
+      actual: 450.22,
+      plan: 2210,
+      remaining: 1759.78,
+      status: "under",
+      categories: [
+        { name: "Shopping", actual: 185.74, plan: 920, remaining: 734.26 },
+        { name: "Dining Out", actual: 183.49, plan: 350, remaining: 166.51 },
+        { name: "Personal AI subscriptions", actual: 60, plan: 0, remaining: -60 },
+        { name: "Extracurricular", actual: 20.99, plan: 0, remaining: -20.99 },
+        { name: "Travel & Vacation", actual: 0, plan: 720, remaining: 720 },
+        { name: "Other", actual: 0, plan: 220, remaining: 220 }
+      ]
+    }
+  ],
+  creditCard: {
+    account: "Costco Anywhere Visa\xAE Card by Citi",
+    mask: "2713",
+    institution: "Citibank Online",
+    ownership: "Joint",
+    balance: 5118.78,
+    lastSyncedAt: "2026-12-21T00:50:31Z"
+  },
+  updatedAt: "2026-12-21T00:50:31Z",
+  updatedBy: "monarch"
+};
+function finite(value) {
+  return typeof value === "number" && Number.isFinite(value) && Math.abs(value) < 1e9 ? value : null;
+}
+function category(value) {
+  if (!value || typeof value !== "object") return null;
+  const row = value;
+  const name = typeof row.name === "string" ? row.name.trim() : "";
+  const actual = finite(row.actual);
+  const plan = finite(row.plan);
+  const remaining = finite(row.remaining);
+  if (!name || name.length > 80 || actual == null || plan == null || remaining == null) return null;
+  const next = { name, actual, plan, remaining, watch: row.watch === true };
+  const rollover = row.rollover == null ? void 0 : finite(row.rollover);
+  const available = row.available == null ? void 0 : finite(row.available);
+  if (row.rollover != null && rollover == null) return null;
+  if (row.available != null && available == null) return null;
+  if (rollover != null) next.rollover = rollover;
+  if (available != null) next.available = available;
+  return next;
+}
+function parseFinanceSnapshot(value) {
+  if (!value || typeof value !== "object") return null;
+  const body = value;
+  if (!/^\d{4}-\d{2}$/.test(String(body.month ?? ""))) return null;
+  if (typeof body.monthLabel !== "string" || body.monthLabel.length > 40) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.asOf ?? ""))) return null;
+  const day = finite(body.day);
+  const daysInMonth = finite(body.daysInMonth);
+  if (day == null || daysInMonth == null || day < 1 || day > 31 || daysInMonth < 28 || daysInMonth > 31 || day > daysInMonth) return null;
+  if (!Array.isArray(body.groups) || body.groups.length !== 2) return null;
+  const groups = [];
+  for (const groupValue of body.groups) {
+    if (!groupValue || typeof groupValue !== "object") return null;
+    const group = groupValue;
+    if (group.id !== "fixed" && group.id !== "guilt-free") return null;
+    if (typeof group.title !== "string" || group.title.length > 40) return null;
+    const actual = finite(group.actual);
+    const plan = finite(group.plan);
+    const remaining = finite(group.remaining);
+    if (actual == null || plan == null || remaining == null) return null;
+    if (group.status !== "under" && group.status !== "over") return null;
+    if (!Array.isArray(group.categories) || group.categories.length > 40) return null;
+    const categories = group.categories.map(category);
+    if (categories.some((item) => item == null)) return null;
+    const next = {
+      id: group.id,
+      title: group.title,
+      actual,
+      plan,
+      remaining,
+      status: group.status,
+      categories
+    };
+    const rollover = group.rollover == null ? void 0 : finite(group.rollover);
+    const available = group.available == null ? void 0 : finite(group.available);
+    if (group.rollover != null && rollover == null) return null;
+    if (group.available != null && available == null) return null;
+    if (rollover != null) next.rollover = rollover;
+    if (available != null) next.available = available;
+    groups.push(next);
+  }
+  if (groups[0]?.id !== "fixed" || groups[1]?.id !== "guilt-free") return null;
+  const card = body.creditCard;
+  if (!card || typeof card !== "object") return null;
+  const credit = card;
+  const balance = finite(credit.balance);
+  if (balance == null || typeof credit.account !== "string" || credit.account.length > 80 || typeof credit.mask !== "string" || !/^\d{4}$/.test(credit.mask) || typeof credit.institution !== "string" || credit.institution.length > 80 || typeof credit.ownership !== "string" || credit.ownership.length > 40 || typeof credit.lastSyncedAt !== "string" || Number.isNaN(Date.parse(credit.lastSyncedAt))) {
+    return null;
+  }
+  return {
+    month: String(body.month),
+    monthLabel: body.monthLabel,
+    asOf: String(body.asOf),
+    day,
+    daysInMonth,
+    source: "monarch",
+    groups,
+    creditCard: {
+      account: credit.account,
+      mask: credit.mask,
+      institution: credit.institution,
+      ownership: credit.ownership,
+      balance,
+      lastSyncedAt: credit.lastSyncedAt
+    },
+    updatedAt: nowIso(),
+    updatedBy: "pending"
+  };
+}
+async function ensureFinance(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS finance_snapshots (
+      id TEXT PRIMARY KEY,
+      month TEXT NOT NULL,
+      payload TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+  `);
+  const existing = await db.queryOne("SELECT id FROM finance_snapshots WHERE id = ?", ["current"]);
+  if (existing) return;
+  await db.run("INSERT INTO finance_snapshots (id, month, payload, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)", [
+    "current",
+    DECEMBER_2026_SNAPSHOT.month,
+    jsonParam(db, DECEMBER_2026_SNAPSHOT),
+    DECEMBER_2026_SNAPSHOT.updatedAt,
+    DECEMBER_2026_SNAPSHOT.updatedBy
+  ]);
+}
+async function readFinance(db) {
+  await ensureFinance(db);
+  const row = await db.queryOne("SELECT payload FROM finance_snapshots WHERE id = ?", ["current"]);
+  return parseJson(row?.payload, DECEMBER_2026_SNAPSHOT);
+}
+async function saveFinance(db, snapshot, updatedBy) {
+  const next = { ...snapshot, updatedAt: nowIso(), updatedBy };
+  await db.run(
+    "UPDATE finance_snapshots SET month = ?, payload = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+    [next.month, jsonParam(db, next), next.updatedAt, updatedBy, "current"]
+  );
+  return next;
+}
+function headerMap(req) {
+  const out = {};
+  for (const [key, value] of Object.entries(req.headers)) {
+    out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
+  }
+  return out;
+}
+async function handleFinance(req, res, db) {
+  await ensureFinance(db);
+  if (req.method === "GET") {
+    const person = await requireMember(req, res);
+    if (!person) return;
+    json(res, 200, await readFinance(db));
+    return;
+  }
+  if (req.method !== "POST") {
+    json(res, 405, { error: "method_not_allowed" });
+    return;
+  }
+  const raw = (await readRaw(req)).toString("utf8");
+  const headers = headerMap(req);
+  let updatedBy = "";
+  let actor = null;
+  if (headers["x-opsal-bot-id"]) {
+    const verified = await verifyBotRequest(db, headers, raw);
+    if ("error" in verified) {
+      json(res, verified.status, { error: verified.error });
+      return;
+    }
+    if (!BOT_WRITERS.has(verified.botId)) {
+      json(res, 403, { error: "forbidden" });
+      return;
+    }
+    updatedBy = verified.botId;
+    actor = { kind: "bot", botId: verified.botId };
+  } else {
+    const person = await verifiedMember(req) ?? await requireMember(req, res);
+    if (!person) return;
+    updatedBy = person;
+    actor = { kind: "person", personId: person };
+  }
+  let parsed;
+  try {
+    parsed = raw ? JSON.parse(raw) : {};
+  } catch {
+    json(res, 400, { error: "invalid_snapshot" });
+    return;
+  }
+  const snapshot = parseFinanceSnapshot(parsed);
+  if (!snapshot) {
+    json(res, 400, { error: "invalid_snapshot" });
+    return;
+  }
+  const saved = await saveFinance(db, snapshot, updatedBy);
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "update",
+    entityType: "finance_snapshot",
+    entityId: saved.month,
+    moduleSlot: "finance",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after: { month: saved.month, updatedBy },
+    summary: `Updated the ${saved.monthLabel} money snapshot`
+  });
+  json(res, 200, saved);
+}
+
 // backend/src/api.ts
 init_util();
 function pathOf(req) {
@@ -2927,7 +3182,7 @@ function pathOf(req) {
 function queryOf(req) {
   return new URL(req.url || "/", "http://local").searchParams;
 }
-function headerMap(req) {
+function headerMap2(req) {
   const out = {};
   for (const [key, value] of Object.entries(req.headers)) {
     out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
@@ -2976,6 +3231,14 @@ async function boardState(db) {
     },
     slots: slots.sort((a, b) => layoutOrder.indexOf(a.id) - layoutOrder.indexOf(b.id) || a.boardOrder - b.boardOrder),
     summaries: slots.map((slot) => {
+      if (slot.id === "finance") {
+        return {
+          slotId: "finance",
+          headline: "December money check-in",
+          chips: [{ label: "Source", value: "Monarch", tone: "good" }],
+          updatedAt: nowIso()
+        };
+      }
       if (slot.id === "todos") {
         return {
           slotId: "todos",
@@ -3051,9 +3314,13 @@ async function handleApi(req, res, db) {
       await handleIdentity(req, res, db);
       return true;
     }
+    if ((url === "/api/finance" || url === "/api/v1/finance") && (method === "GET" || method === "POST")) {
+      await handleFinance(req, res, db);
+      return true;
+    }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
       const raw = (await readRaw(req)).toString("utf8");
-      const verified = await verifyBotRequest(db, headerMap(req), raw);
+      const verified = await verifyBotRequest(db, headerMap2(req), raw);
       if ("error" in verified) {
         json(res, verified.status, { error: verified.error });
         return true;
@@ -3094,7 +3361,7 @@ async function handleApi(req, res, db) {
         tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
         source: { kind: "bot", botId: verified.botId },
         actor: { kind: "bot", botId: verified.botId },
-        idempotencyKey: headerMap(req)["x-opsal-idempotency-key"]
+        idempotencyKey: headerMap2(req)["x-opsal-idempotency-key"]
       });
       json(res, 202, { eventId: event.id, correlationId: event.correlationId, status: event.status });
       return true;
@@ -3708,7 +3975,7 @@ async function seedDatabase(db) {
           at
         ]
       );
-    } else if (id === "todos") {
+    } else if (id === "todos" || id === "finance") {
       await db.run("UPDATE module_slots SET status = ?, title = ?, description = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?", [
         "live",
         manifest.title,
@@ -3716,10 +3983,11 @@ async function seedDatabase(db) {
         jsonParam(db, manifest.visual),
         jsonParam(db, manifest.permissions),
         jsonParam(db, manifest.notifications),
-        "todos"
+        id
       ]);
     }
   }
+  await ensureFinance(db);
   const layout = await db.queryOne("SELECT id FROM board_layout WHERE id = 1");
   if (!layout) {
     await db.run(

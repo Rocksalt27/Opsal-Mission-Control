@@ -60,6 +60,7 @@ const routes = [
   'api/notifications/test.js',
   'api/bots.js',
   'api/bots/webhook.js',
+  'api/finance.js',
   'api/devices.js',
   'api/audit.js',
   'api/bus/events.js',

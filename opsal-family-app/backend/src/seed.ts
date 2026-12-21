@@ -7,6 +7,7 @@ import { DEFAULT_ROUTING_RULES } from '../../shared/event-bus.ts'
 import { MODULE_REGISTRY, MODULE_SLOT_IDS } from '../../shared/module-registry.ts'
 import { DEFAULT_QUIET_HOURS } from '../../shared/notifications.ts'
 import type { Db } from './db.ts'
+import { ensureFinance } from './finance.ts'
 import { jsonParam } from './db.ts'
 import { nowIso } from './util.ts'
 
@@ -108,7 +109,7 @@ export async function seedDatabase(db: Db): Promise<void> {
           at,
         ],
       )
-    } else if (id === 'todos') {
+    } else if (id === 'todos' || id === 'finance') {
       await db.run('UPDATE module_slots SET status = ?, title = ?, description = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?', [
         'live',
         manifest.title,
@@ -116,10 +117,12 @@ export async function seedDatabase(db: Db): Promise<void> {
         jsonParam(db, manifest.visual),
         jsonParam(db, manifest.permissions),
         jsonParam(db, manifest.notifications),
-        'todos',
+        id,
       ])
     }
   }
+
+  await ensureFinance(db)
 
   const layout = await db.queryOne('SELECT id FROM board_layout WHERE id = 1')
   if (!layout) {
