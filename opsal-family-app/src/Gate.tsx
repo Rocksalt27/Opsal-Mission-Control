@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import App from './App.tsx'
-import { api, type PersonId } from './api'
+import { api, readSession, type PersonId } from './api'
 import { HeaderBanner } from './art'
 import { LockScreen } from './LockScreen'
 import './index.css'
@@ -9,22 +9,31 @@ export default function Gate() {
   const [ready, setReady] = useState(false)
   const [unlocked, setUnlocked] = useState(false)
   const [person, setPerson] = useState<PersonId | null>(null)
-  const [forbidden, setForbidden] = useState(false)
   const [allowDevSwitcher, setAllowDevSwitcher] = useState(false)
+  const [production, setProduction] = useState(false)
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null)
+  const [identityReason, setIdentityReason] = useState<string | null>(null)
+  const [sessionError, setSessionError] = useState('')
 
   const loadSession = useCallback(async () => {
     try {
-      const session = await api.session()
+      const session = await readSession()
       setUnlocked(Boolean(session.unlocked))
       setPerson(session.person)
-      setForbidden(Boolean(session.forbidden))
       setAllowDevSwitcher(Boolean(session.allowDevSwitcher))
+      setProduction(Boolean(session.production))
+      setSignedInEmail(session.signedInEmail ?? null)
+      setIdentityReason(session.identityReason ?? null)
+      setSessionError('')
       setReady(true)
-    } catch {
+    } catch (error) {
       setUnlocked(false)
       setPerson(null)
-      setForbidden(false)
       setAllowDevSwitcher(false)
+      setProduction(true)
+      setSignedInEmail(null)
+      setIdentityReason(null)
+      setSessionError(error instanceof Error ? error.message : 'Session check failed')
       setReady(true)
     }
   }, [])
@@ -51,13 +60,27 @@ export default function Gate() {
     )
   }
 
-  if (forbidden) {
+  if (sessionError) {
     return (
       <div className="lock-screen">
         <div className="lock-card">
           <p className="kicker">Family board</p>
           <h1>Opsal Family</h1>
-          <p className="lock-copy">This signed-in account is not Bruce or Summer.</p>
+          <p className="lock-copy">{sessionError}</p>
+        </div>
+      </div>
+    )
+  }
+  if (production && !person) {
+    return (
+      <div className="lock-screen">
+        <div className="lock-card">
+          <p className="kicker">Family board</p>
+          <h1>Opsal Family</h1>
+          <p className="lock-copy">
+            Detected signed-in email: {signedInEmail || 'not signed in'}
+            {identityReason ? ` (${identityReason})` : ''}
+          </p>
         </div>
       </div>
     )

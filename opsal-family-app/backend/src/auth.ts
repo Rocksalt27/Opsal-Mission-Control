@@ -59,8 +59,29 @@ export async function grokPersonSignedIn(req: IncomingMessage): Promise<boolean>
 
 export async function verifiedMember(req: IncomingMessage): Promise<PersonId | null> {
   const identity = await getIdentity(req)
-  if (!identity.verified || identity.kind !== 'person' || !identity.emailVerified) return null
+  if (!identity.verified || identity.kind !== 'person') return null
   return FAMILY_EMAILS[identity.email.trim().toLowerCase()] ?? null
+}
+
+export async function identityStatus(req: IncomingMessage): Promise<{
+  signedInEmail: string | null
+  identityReason: string | null
+  person: PersonId | null
+}> {
+  const identity = await getIdentity(req)
+  if (!identity.verified || identity.kind !== 'person') {
+    return {
+      signedInEmail: null,
+      identityReason: identity.verified ? 'not_a_person' : identity.reason,
+      person: null,
+    }
+  }
+  const email = identity.email.trim()
+  return {
+    signedInEmail: email || null,
+    identityReason: null,
+    person: FAMILY_EMAILS[email.toLowerCase()] ?? null,
+  }
 }
 
 export async function boardUnlocked(req: IncomingMessage): Promise<boolean> {
@@ -198,14 +219,18 @@ export async function handleSession(req: IncomingMessage, res: ServerResponse): 
   const grokSignedIn = await grokPersonSignedIn(req)
   const verified = await verifiedMember(req)
   if (productionAuth()) {
+    const status = await identityStatus(req)
     json(res, 200, {
-      unlocked: Boolean(verified),
-      person: verified,
+      unlocked: Boolean(status.person),
+      person: status.person,
       needsIdentity: false,
-      forbidden: grokSignedIn && !verified,
+      forbidden: false,
       grokSignedIn,
       allowDevSwitcher: false,
-      member: verified ? FAMILY_MEMBERS[verified] : null,
+      production: true,
+      signedInEmail: status.signedInEmail,
+      identityReason: status.identityReason,
+      member: status.person ? FAMILY_MEMBERS[status.person] : null,
     })
     return
   }
@@ -218,6 +243,9 @@ export async function handleSession(req: IncomingMessage, res: ServerResponse): 
     forbidden: false,
     grokSignedIn,
     allowDevSwitcher: devIdentitySwitcher(),
+    production: false,
+    signedInEmail: null,
+    identityReason: null,
     member: person ? FAMILY_MEMBERS[person] : null,
   })
 }

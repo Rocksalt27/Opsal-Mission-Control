@@ -7,6 +7,19 @@ export type SessionInfo = {
   grokSignedIn?: boolean
   forbidden?: boolean
   allowDevSwitcher?: boolean
+  production?: boolean
+  signedInEmail?: string | null
+  identityReason?: string | null
+}
+
+export async function readSession(): Promise<SessionInfo> {
+  const response = await fetch('/api/session', { credentials: 'include', cache: 'no-store' })
+  const contentType = response.headers.get('content-type') || ''
+  if (!response.ok || !contentType.includes('application/json')) {
+    const detail = (await response.text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 180)
+    throw new Error(`Session check failed (${response.status}${contentType ? `, ${contentType}` : ''}${detail ? `: ${detail}` : ''})`)
+  }
+  return (await response.json()) as SessionInfo
 }
 
 export type SlotManifest = {
