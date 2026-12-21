@@ -20,7 +20,7 @@ export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
         body: JSON.stringify({ password }),
       })
       if (!response.ok) {
-        setError('That password did not unlock Mission Control.')
+        setError('That password did not unlock the family board.')
         return
       }
       setPassword('')
@@ -37,8 +37,8 @@ export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       <div className="lock-card">
         <HeaderBanner className="lock-art" />
         <p className="kicker">Family board</p>
-        <h1>Opsal Family Mission Control</h1>
-        <p className="lock-copy">Enter the family password to open today’s decks.</p>
+        <h1>Opsal Family</h1>
+        <p className="lock-copy">Enter the family password, then pick Bruce or Summer.</p>
         <form className="lock-form" onSubmit={submit}>
           <label htmlFor="mission-password">Password</label>
           <input
@@ -51,7 +51,7 @@ export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
             placeholder="Family password"
           />
           <button type="submit" className="solid-btn lock-btn" disabled={busy || !password}>
-            {busy ? 'Unlocking…' : 'Unlock Mission Control'}
+            {busy ? 'Unlocking…' : 'Unlock the family board'}
           </button>
         </form>
         {error ? <p className="lock-error" role="alert">{error}</p> : null}

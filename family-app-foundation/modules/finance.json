@@ -1,0 +1,56 @@
+{
+  "id": "finance",
+  "title": "Finance & Money Ladder",
+  "description": "Conscious Spending Plan, Monarch check-ins, budget lines, sinking funds.",
+  "status": "empty",
+  "boardOrder": 2,
+  "suggestedFillPhase": 4,
+  "visual": {
+    "icon": "🪜",
+    "theme": "emerald",
+    "railLabel": "Money",
+    "emptyStateCopy": "The money ladder climbs here. Slot reserved."
+  },
+  "permissions": {
+    "view": [
+      "bruce",
+      "summer"
+    ],
+    "update": [
+      "bruce",
+      "summer"
+    ],
+    "configure": [
+      "bruce",
+      "summer"
+    ],
+    "botWriters": [
+      "ramit-bot",
+      "cal",
+      "chief-bot"
+    ]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/finance",
+  "migratesFromDecks": [
+    "money"
+  ],
+  "currentSourceOfTruth": [
+    "Monarch Money",
+    "Opsal Family Mission Control (Money Ladder deck)"
+  ],
+  "emitsEvents": [
+    "finance.budget_line_changed"
+  ],
+  "acceptsEvents": [
+    "finance.checkin_ready"
+  ],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": null,
+  "notes": "Empty placeholder stub. Fill this slot later, one module at a time."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "homeschool",
+  "title": "Homeschool Studio",
+  "description": "Kids' lessons, printable sheets, and weekly homeschool rhythm.",
+  "status": "empty",
+  "boardOrder": 3,
+  "suggestedFillPhase": 6,
+  "visual": {
+    "icon": "🎨",
+    "theme": "sky",
+    "railLabel": "Studio",
+    "emptyStateCopy": "Learning adventures land here. Slot reserved."
+  },
+  "permissions": {
+    "view": [
+      "bruce",
+      "summer"
+    ],
+    "update": [
+      "bruce",
+      "summer"
+    ],
+    "configure": [
+      "bruce",
+      "summer"
+    ],
+    "botWriters": [
+      "homeschool-bot",
+      "summer-boss-bot"
+    ]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/homeschool",
+  "migratesFromDecks": [
+    "school"
+  ],
+  "currentSourceOfTruth": [
+    "Summer's Homeschool 2026 Google Drive folder"
+  ],
+  "emitsEvents": [
+    "homeschool.week_planned"
+  ],
+  "acceptsEvents": [
+    "homeschool.sheets_ready"
+  ],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": null,
+  "notes": "Empty placeholder stub. Fill this slot later, one module at a time."
+}
