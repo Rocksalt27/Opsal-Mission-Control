@@ -85,6 +85,13 @@ export const LADDER = [
   { step: 2, title: 'Abby Fund', amount: '$3,500', when: 'Apr + 2026 tax refund', note: 'Next stepping stone' },
   { step: 3, title: '57th Ave Rental', amount: '$17,000', when: 'Jun 30', note: '~$9K roof in Apr' },
   { step: 4, title: 'Membership Savings', amount: '$8,000 / $12,000', when: 'Buffer', note: 'Keep the cushion glowing' },
+  {
+    step: 5,
+    title: '1% Home Maintenance Sinking Fund',
+    amount: '1% of home value',
+    when: 'Ongoing',
+    note: "1% of the value of the family's homes, set aside for ongoing home maintenance",
+  },
 ]
 
 export const MEALS = {
@@ -93,10 +100,17 @@ export const MEALS = {
     blurb: 'Kid-first family plate. Simple, familiar, easy to share.',
   },
   bruce: { kcal: 1753, p: 193, f: 58, c: 113, note: 'Low-dairy · whole-food protein · station-friendly' },
-  summer: { kcal: 2350, p: 130, f: 78, c: 280, note: 'Pregnancy-safe maintenance' },
+  summer: {
+    kcal: 2350,
+    p: 130,
+    f: 78,
+    c: 280,
+    note: 'Static mode at 2,350 kcal/day (Maintain Weight) for now while dialing in food quantities and preferred meals (Dynamic optional later)',
+  },
   fallback: ['Costco Kirkland canned chicken', "Trader Joe's canned fish", 'Eggs', 'Cooked chicken'],
   bruceLine: 'Bruce · 1,753 kcal · 193g P · 58g F · 113g C · low-dairy whole-food protein',
-  summerLine: 'Summer · 2,350 kcal · 130g P · 78g F · 280g C · pregnancy-safe maintenance',
+  summerLine:
+    'Summer · Static mode · 2,350 kcal/day (Maintain Weight) · 130g P · 78g F · 280g C · dialing in quantities and preferred meals · Dynamic optional later',
 }
 
 export const COUNTDOWNS = [
