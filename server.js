@@ -76,7 +76,7 @@ function serveStatic(req, res, vite) {
 }
 
 async function handleApi(req, res) {
-  const url = (req.url || '/').split('?')[0]
+  const url = ((req.url || '/').split('?')[0] || '/').replace(/\/+$/, '') || '/'
 
   if (url === '/api/session' && req.method === 'GET') {
     handleSession(req, res)

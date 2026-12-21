@@ -15,6 +15,7 @@ export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
       const response = await fetch('/api/unlock', {
         method: 'POST',
         credentials: 'include',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
       })

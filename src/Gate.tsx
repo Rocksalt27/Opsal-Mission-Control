@@ -10,7 +10,7 @@ export default function Gate() {
 
   const loadBoard = useCallback(async () => {
     try {
-      const session = await fetch('/api/session', { credentials: 'include' })
+      const session = await fetch('/api/session', { credentials: 'include', cache: 'no-store' })
       if (!session.ok) {
         setBoard(null)
         setReady(true)
@@ -22,7 +22,7 @@ export default function Gate() {
         setReady(true)
         return
       }
-      const response = await fetch('/api/board', { credentials: 'include' })
+      const response = await fetch('/api/board', { credentials: 'include', cache: 'no-store' })
       if (!response.ok) {
         setBoard(null)
         setReady(true)
@@ -41,7 +41,7 @@ export default function Gate() {
   }, [loadBoard])
 
   async function lock() {
-    await fetch('/api/lock', { method: 'POST', credentials: 'include' })
+    await fetch('/api/lock', { method: 'POST', credentials: 'include', cache: 'no-store' })
     setBoard(null)
   }
 

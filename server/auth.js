@@ -2,7 +2,8 @@ import crypto from 'node:crypto'
 import { BOARD } from './board-data.js'
 
 const COOKIE = 'mc_session'
-const SESSION_MS = 1000 * 60 * 60 * 24 * 30
+const COOKIE_MAX_AGE = 15552000
+const AUTH_TOKEN_DATA = 'opsal-mission-control-auth-v1'
 const attempts = new Map()
 
 export function isProd() {
@@ -13,17 +14,16 @@ export function passwordConfigured() {
   return typeof process.env.MISSION_CONTROL_PASSWORD === 'string' && process.env.MISSION_CONTROL_PASSWORD.length > 0
 }
 
-function signingKey() {
-  return crypto.createHash('sha256').update(`mission-control-session:${process.env.MISSION_CONTROL_PASSWORD}`).digest()
-}
-
-function sign(payload) {
-  return crypto.createHmac('sha256', signingKey()).update(payload).digest('base64url')
+function authToken() {
+  return crypto
+    .createHmac('sha256', process.env.MISSION_CONTROL_PASSWORD)
+    .update(AUTH_TOKEN_DATA)
+    .digest('base64url')
 }
 
 function safeEqual(a, b) {
-  const left = Buffer.from(a)
-  const right = Buffer.from(b)
+  const left = Buffer.from(String(a))
+  const right = Buffer.from(String(b))
   if (left.length !== right.length) {
     crypto.timingSafeEqual(left, left)
     return false
@@ -38,13 +38,6 @@ function passwordsMatch(input) {
   return crypto.timingSafeEqual(given, expected)
 }
 
-function makeSession() {
-  const exp = String(Date.now() + SESSION_MS)
-  const nonce = crypto.randomBytes(16).toString('base64url')
-  const payload = `${exp}.${nonce}`
-  return `${payload}.${sign(payload)}`
-}
-
 export function readCookie(req, name) {
   const raw = req.headers.cookie
   if (!raw) return ''
@@ -52,7 +45,7 @@ export function readCookie(req, name) {
     const idx = part.indexOf('=')
     if (idx === -1) continue
     const key = part.slice(0, idx).trim()
-    if (key === name) return part.slice(idx + 1).trim()
+    if (key === name) return decodeURIComponent(part.slice(idx + 1).trim())
   }
   return ''
 }
@@ -60,23 +53,34 @@ export function readCookie(req, name) {
 export function sessionValid(req) {
   if (!passwordConfigured()) return false
   const token = readCookie(req, COOKIE)
-  const parts = token.split('.')
-  if (parts.length !== 3) return false
-  const [exp, nonce, mac] = parts
-  if (!/^\d+$/.test(exp) || !nonce || !mac) return false
-  if (!safeEqual(mac, sign(`${exp}.${nonce}`))) return false
-  return Number(exp) > Date.now()
+  if (!token) return false
+  return safeEqual(token, authToken())
 }
 
-export function cookieHeader(value, clear = false) {
+function requestIsHttps(req) {
+  const forwarded = String(req.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase()
+  if (forwarded === 'https') return true
+  if (forwarded === 'http') return false
+  if (String(req.headers['x-forwarded-ssl'] || '').toLowerCase() === 'on') return true
+  if (req.socket?.encrypted) return true
+  return isProd()
+}
+
+export function cookieHeader(req, value, clear = false) {
+  const maxAge = clear ? 0 : COOKIE_MAX_AGE
+  const expires = clear ? new Date(0).toUTCString() : new Date(Date.now() + COOKIE_MAX_AGE * 1000).toUTCString()
   const parts = [
     `${COOKIE}=${clear ? '' : value}`,
     'Path=/',
     'HttpOnly',
     'SameSite=Lax',
-    clear ? 'Max-Age=0' : `Max-Age=${Math.floor(SESSION_MS / 1000)}`,
+    `Max-Age=${maxAge}`,
+    `Expires=${expires}`,
   ]
-  if (isProd()) parts.push('Secure')
+  if (requestIsHttps(req)) parts.push('Secure')
   return parts.join('; ')
 }
 
@@ -114,7 +118,9 @@ export function sameSiteOk(req) {
 
 export function json(res, status, body, headers = {}) {
   res.statusCode = status
-  res.setHeader('Cache-Control', 'no-store')
+  res.setHeader('Cache-Control', 'private, no-store, no-cache, must-revalidate')
+  res.setHeader('CDN-Cache-Control', 'no-store')
+  res.setHeader('Vary', 'Cookie')
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   for (const [key, value] of Object.entries(headers)) res.setHeader(key, value)
@@ -181,7 +187,7 @@ export async function handleUnlock(req, res) {
     json(res, 401, { error: 'denied' })
     return
   }
-  json(res, 200, { unlocked: true }, { 'Set-Cookie': cookieHeader(makeSession()) })
+  json(res, 200, { unlocked: true }, { 'Set-Cookie': cookieHeader(req, authToken()) })
 }
 
 export function handleLock(req, res) {
@@ -189,5 +195,5 @@ export function handleLock(req, res) {
     json(res, 403, { error: 'forbidden' })
     return
   }
-  json(res, 200, { unlocked: false }, { 'Set-Cookie': cookieHeader('', true) })
+  json(res, 200, { unlocked: false }, { 'Set-Cookie': cookieHeader(req, '', true) })
 }
