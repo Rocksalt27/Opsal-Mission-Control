@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "tsx server.ts",
-    "build": "tsc -b && vite build && node scripts/assert-bundle-clean.mjs && node scripts/migrate.mjs",
+    "build": "tsc -b && vite build && node scripts/bundle-api.mjs && node scripts/assert-bundle-clean.mjs && node scripts/migrate.mjs",
     "lint": "oxlint",
     "typecheck": "tsc -b --pretty false",
     "test": "tsx --test tests/*.test.ts",

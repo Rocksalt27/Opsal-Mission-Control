@@ -3,6 +3,7 @@ import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import pg from 'pg'
 import { fileURLToPath } from 'node:url'
+import { POSTGRES_SCHEMA, SQLITE_SCHEMA } from './schema-text.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -86,7 +87,15 @@ class PostgresDb implements Db {
 }
 
 export function sqlitePath(): string {
-  return process.env.SQLITE_PATH || path.join(ROOT, 'data', 'opsal-family.sqlite')
+  if (process.env.SQLITE_PATH) return process.env.SQLITE_PATH
+  const preferred = path.join(ROOT, 'data', 'opsal-family.sqlite')
+  try {
+    fs.mkdirSync(path.dirname(preferred), { recursive: true })
+    fs.accessSync(path.dirname(preferred), fs.constants.W_OK)
+    return preferred
+  } catch {
+    return path.join('/tmp', 'opsal-family.sqlite')
+  }
 }
 
 export async function openDatabase(): Promise<Db> {
@@ -100,8 +109,7 @@ export async function openDatabase(): Promise<Db> {
     const db = new PostgresDb(pool)
     const ready = await db.queryOne("SELECT to_regclass('public.users') as name")
     if (!ready?.name) {
-      const schema = fs.readFileSync(path.join(ROOT, 'backend', 'schema.sql'), 'utf8')
-      await db.exec(schema)
+      await db.exec(POSTGRES_SCHEMA)
     }
     await db.exec(`
       ALTER TABLE sessions DROP CONSTRAINT IF EXISTS sessions_auth_method_check;
@@ -121,8 +129,7 @@ export async function openDatabase(): Promise<Db> {
   const sqlite = new DatabaseSync(file)
   sqlite.exec('PRAGMA foreign_keys = ON;')
   const db = new SqliteDb(sqlite)
-  const schema = fs.readFileSync(path.join(ROOT, 'backend', 'schema.sqlite.sql'), 'utf8')
-  await db.exec(schema)
+  await db.exec(SQLITE_SCHEMA)
   await db.exec(`
     CREATE TABLE IF NOT EXISTS bot_credentials (
       bot_id TEXT PRIMARY KEY REFERENCES bot_sources(id),

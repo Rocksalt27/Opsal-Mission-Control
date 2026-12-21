@@ -1,0 +1,3909 @@
+import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);
+var __defProp = Object.defineProperty;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __esm = (fn, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  } catch (e) {
+    throw err = [e], e;
+  }
+};
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+
+// shared/auth-roles.ts
+var FAMILY_MEMBERS, ADMIN_CAPABILITIES;
+var init_auth_roles = __esm({
+  "shared/auth-roles.ts"() {
+    FAMILY_MEMBERS = {
+      bruce: {
+        id: "bruce",
+        displayName: "Bruce",
+        role: "admin",
+        fullAdmin: true,
+        timezone: "America/Los_Angeles"
+      },
+      summer: {
+        id: "summer",
+        displayName: "Summer",
+        role: "admin",
+        fullAdmin: true,
+        timezone: "America/Los_Angeles"
+      }
+    };
+    ADMIN_CAPABILITIES = [
+      "board.view",
+      "board.edit_layout",
+      "content.view",
+      "content.update",
+      "content.delete",
+      "module.configure",
+      "notifications.manage_rules",
+      "notifications.manage_own_devices",
+      "bots.manage_sources",
+      "bots.edit_routing_rules",
+      "bots.approve_dispatch",
+      "brief.manage",
+      "audit.view",
+      "members.manage_sessions"
+    ];
+  }
+});
+
+// cursor/identity.dev.ts
+var DEV_VIEWER;
+var init_identity_dev = __esm({
+  "cursor/identity.dev.ts"() {
+    DEV_VIEWER = {
+      sub: "user:dev",
+      email: "dev@example.com",
+      name: "Dev Viewer",
+      teamId: 1,
+      teamRole: "admin"
+    };
+  }
+});
+
+// cursor/identity.ts
+async function getIdentity(request) {
+  const token = identityHeader(request, IDENTITY_HEADER);
+  if (token !== void 0 && token !== "") {
+    return verifyToken(token, "v2");
+  }
+  const personToken = identityHeader(request, PERSON_HEADER);
+  if (personToken === void 0 || personToken === "") {
+    return devViewer();
+  }
+  return verifyToken(personToken, "person");
+}
+async function verifyToken(token, source) {
+  const appId = trimmed(typeof process === "undefined" ? void 0 : process.env.CURSOR_APP_ID);
+  if (appId === "") {
+    return { verified: false, reason: "app_id_unset" };
+  }
+  if (typeof token !== "string" || token === "") {
+    return { verified: false, reason: "malformed_token" };
+  }
+  const issuer = (trimmed(typeof process === "undefined" ? void 0 : process.env.CURSOR_APP_IDENTITY_ISSUER) || DEFAULT_ISSUER).replace(/\/$/, "");
+  const parsed = parseToken(token);
+  if (parsed === void 0) {
+    return { verified: false, reason: "malformed_token" };
+  }
+  let key;
+  try {
+    key = await keyFor(issuer, parsed.kid);
+  } catch {
+    return { verified: false, reason: "issuer_unreachable" };
+  }
+  if (key === void 0) {
+    return { verified: false, reason: "unknown_key" };
+  }
+  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, parsed.signature, parsed.signed);
+  if (!valid) {
+    return { verified: false, reason: "bad_signature" };
+  }
+  const { iss, aud, exp, nbf } = parsed.claims;
+  if (iss !== issuer) {
+    return { verified: false, reason: "wrong_issuer" };
+  }
+  if (!(aud === appId || Array.isArray(aud) && aud.includes(appId))) {
+    return { verified: false, reason: "wrong_audience" };
+  }
+  const now = Date.now() / 1e3;
+  if (typeof exp !== "number" || nbf !== void 0 && typeof nbf !== "number") {
+    return { verified: false, reason: "invalid_claims" };
+  }
+  if (exp + CLOCK_TOLERANCE_SECONDS < now) {
+    return { verified: false, reason: "expired" };
+  }
+  if (typeof nbf === "number" && nbf - CLOCK_TOLERANCE_SECONDS > now) {
+    return { verified: false, reason: "invalid_claims" };
+  }
+  return identityFromClaims(token, parsed.claims, source);
+}
+function trimmed(value) {
+  return typeof value === "string" ? value.trim() : "";
+}
+function devViewer() {
+  if (typeof process === "undefined") {
+    return { verified: false, reason: "missing_header" };
+  }
+  if (trimmed(process.env.CURSOR_APP_ID) !== "" || trimmed(process.env.VERCEL) !== "") {
+    return { verified: false, reason: "missing_header" };
+  }
+  const value = DEV_VIEWER;
+  if (value === null || value === void 0) {
+    return { verified: false, reason: "missing_header" };
+  }
+  if (typeof value !== "object" || Array.isArray(value)) {
+    return { verified: false, reason: "dev_viewer_invalid" };
+  }
+  const { sub, email, name, teamId, teamRole } = value;
+  if (typeof sub !== "string" || sub === "" || typeof email !== "string" || name !== void 0 && typeof name !== "string") {
+    return { verified: false, reason: "dev_viewer_invalid" };
+  }
+  const now = Date.now();
+  const idpSub = sub.startsWith("user:") ? sub.slice("user:".length) : sub;
+  const claims = {
+    iss: DEV_ISSUER,
+    sub,
+    iat: Math.floor(now / 1e3),
+    exp: Math.floor((now + DEV_VIEWER_TTL_MS) / 1e3),
+    email,
+    email_verified: email !== "",
+    name: name ?? "",
+    idp: { provider: "cursor", sub: idpSub },
+    kind: "person",
+    ver: IDENTITY_VERSION
+  };
+  const base = {
+    verified: true,
+    simulated: true,
+    token: "",
+    sub,
+    kind: "person",
+    userId: Number(/^user:(\d+)$/.exec(sub)?.[1] ?? 0),
+    email,
+    emailVerified: email !== "",
+    name: name ?? "",
+    idp: { provider: "cursor", sub: idpSub },
+    stage: "production",
+    expiresAt: new Date(now + DEV_VIEWER_TTL_MS),
+    claims
+  };
+  if (teamId === void 0 && teamRole === void 0) {
+    claims.app_visibility = "private";
+    return { ...base, appVisibility: "private" };
+  }
+  if (typeof teamId === "number" && (teamRole === "admin" || teamRole === "member")) {
+    claims.app_visibility = "team";
+    claims.team_id = teamId;
+    claims.team_role = teamRole;
+    return { ...base, appVisibility: "team", teamId, teamRole };
+  }
+  return { verified: false, reason: "dev_viewer_invalid" };
+}
+function identityHeader(request, header) {
+  if (typeof request !== "object" || request === null) {
+    return void 0;
+  }
+  const headers = headersOf(request);
+  if (hasGet(headers)) {
+    const value2 = headers.get(header);
+    return typeof value2 === "string" ? value2 : void 0;
+  }
+  let value = headers[header];
+  if (value === void 0) {
+    const key = Object.keys(headers).find((name) => name.toLowerCase() === header);
+    value = key === void 0 ? void 0 : headers[key];
+  }
+  if (Array.isArray(value)) {
+    value = value.join(", ");
+  }
+  return typeof value === "string" ? value : void 0;
+}
+function headersOf(request) {
+  const nested = request.headers;
+  if (typeof nested === "object" && nested !== null && !Array.isArray(nested)) {
+    return nested;
+  }
+  return request;
+}
+function hasGet(headers) {
+  return typeof headers.get === "function";
+}
+function parseToken(token) {
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    return void 0;
+  }
+  const [headerPart, payloadPart, signaturePart] = parts;
+  const header = decodeJson(headerPart);
+  const claims = decodeJson(payloadPart);
+  const signature = decodeBase64Url(signaturePart);
+  if (header === void 0 || claims === void 0 || signature === void 0) {
+    return void 0;
+  }
+  if (header.alg !== "RS256" || header.kid !== void 0 && typeof header.kid !== "string") {
+    return void 0;
+  }
+  return {
+    kid: header.kid,
+    claims,
+    signed: new TextEncoder().encode(headerPart + "." + payloadPart),
+    signature
+  };
+}
+function decodeJson(part) {
+  const bytes = decodeBase64Url(part);
+  if (bytes === void 0) {
+    return void 0;
+  }
+  try {
+    const value = JSON.parse(new TextDecoder().decode(bytes));
+    return typeof value === "object" && value !== null && !Array.isArray(value) ? value : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function decodeBase64Url(part) {
+  if (part === "" || !/^[A-Za-z0-9_-]+$/.test(part)) {
+    return void 0;
+  }
+  const base64 = part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - part.length % 4) % 4);
+  try {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(new ArrayBuffer(binary.length));
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
+  } catch {
+    return void 0;
+  }
+}
+async function keyFor(issuer, kid) {
+  const cached = loadKeySet(issuer);
+  let keySet = await cached;
+  let key = pickKey(keySet, kid);
+  if (key === void 0 && Date.now() - keySet.fetchedAt > JWKS_REFETCH_COOLDOWN_MS) {
+    if (keySets.get(issuer) === cached) {
+      keySets.delete(issuer);
+    }
+    keySet = await loadKeySet(issuer);
+    key = pickKey(keySet, kid);
+  }
+  return key;
+}
+function pickKey(keySet, kid) {
+  if (kid !== void 0) {
+    return keySet.keys.get(kid);
+  }
+  return keySet.keys.size === 1 ? keySet.keys.values().next().value : void 0;
+}
+function loadKeySet(issuer) {
+  let pending = keySets.get(issuer);
+  if (pending === void 0) {
+    const lastFailure = failedAt.get(issuer);
+    if (lastFailure !== void 0 && Date.now() - lastFailure < JWKS_REFETCH_COOLDOWN_MS) {
+      return Promise.reject(new Error("identity issuer fetch failed recently; not retrying yet"));
+    }
+    pending = fetchKeySet(issuer).catch((error) => {
+      keySets.delete(issuer);
+      failedAt.set(issuer, Date.now());
+      throw error;
+    });
+    keySets.set(issuer, pending);
+  }
+  return pending;
+}
+async function fetchKeySet(issuer) {
+  const jwks = await fetchJson(issuer + "/keys");
+  if (!Array.isArray(jwks.keys)) {
+    throw new Error("identity issuer JWKS has no keys");
+  }
+  const keys = /* @__PURE__ */ new Map();
+  for (const candidate of jwks.keys) {
+    const jwk = candidate;
+    if (jwk.kty !== "RSA" || typeof jwk.kid !== "string" || typeof jwk.n !== "string" || typeof jwk.e !== "string" || jwk.alg !== void 0 && jwk.alg !== "RS256" || jwk.use !== void 0 && jwk.use !== "sig") {
+      continue;
+    }
+    keys.set(
+      jwk.kid,
+      await crypto.subtle.importKey(
+        "jwk",
+        { kty: "RSA", n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
+        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+        false,
+        ["verify"]
+      )
+    );
+  }
+  return { keys, fetchedAt: Date.now() };
+}
+async function fetchJson(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error("identity issuer returned " + response.status + " for " + url);
+    }
+    const value = await response.json();
+    if (typeof value !== "object" || value === null) {
+      throw new Error("identity issuer returned a non-object document");
+    }
+    return value;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function identityFromClaims(token, claims, source) {
+  const {
+    sub,
+    exp,
+    email,
+    email_verified: emailVerified,
+    name,
+    idp,
+    app_visibility: appVisibility
+  } = claims;
+  const stage = claims.stage === "preview" ? "preview" : "production";
+  if (typeof sub !== "string" || typeof exp !== "number" || typeof email !== "string" || typeof emailVerified !== "boolean" || typeof name !== "string" || typeof idp !== "object" || idp === null || !("provider" in idp) || idp.provider !== "cursor" || !("sub" in idp) || typeof idp.sub !== "string") {
+    return { verified: false, reason: "invalid_claims" };
+  }
+  const base = {
+    verified: true,
+    simulated: false,
+    token,
+    sub,
+    email,
+    emailVerified,
+    name,
+    idp: { provider: "cursor", sub: idp.sub },
+    stage,
+    expiresAt: new Date(exp * 1e3),
+    claims
+  };
+  const personFormat = source === "person" || source === "forwarded" && claims.ver === void 0 && claims.kind === void 0;
+  if (personFormat) {
+    if (claims.kind !== void 0 && claims.kind !== "person") {
+      return { verified: false, reason: "invalid_claims" };
+    }
+  } else if (claims.ver !== IDENTITY_VERSION) {
+    return { verified: false, reason: "invalid_claims" };
+  } else if (claims.kind === "key") {
+    return keyIdentityFromClaims(base, claims);
+  } else if (claims.kind !== "person") {
+    return { verified: false, reason: "invalid_claims" };
+  }
+  const userId = /^user:(\d+)$/.exec(sub);
+  if (userId === null) {
+    return { verified: false, reason: "invalid_claims" };
+  }
+  const person = { ...base, kind: "person", userId: Number(userId[1]) };
+  if (appVisibility === "private") {
+    return { ...person, appVisibility };
+  }
+  const { team_id: teamId, team_role: teamRole } = claims;
+  if (appVisibility === "team" && typeof teamId === "number" && (teamRole === "admin" || teamRole === "member")) {
+    return { ...person, appVisibility, teamId, teamRole };
+  }
+  return { verified: false, reason: "invalid_claims" };
+}
+function keyIdentityFromClaims(base, claims) {
+  const {
+    owner_user_id: ownerUserId,
+    owner_team_id: ownerTeamId,
+    app_visibility: appVisibility,
+    team_id: teamId,
+    team_role: teamRole,
+    requested_by: requestedBy
+  } = claims;
+  const owner = typeof ownerUserId === "number" && ownerTeamId === void 0 ? { ownerUserId } : typeof ownerTeamId === "number" && ownerUserId === void 0 ? { ownerTeamId } : void 0;
+  if (base.email !== "" || base.emailVerified !== false || owner === void 0) {
+    return { verified: false, reason: "invalid_claims" };
+  }
+  const asked = typeof requestedBy === "object" && requestedBy !== null && "sub" in requestedBy && typeof requestedBy.sub === "string" && "name" in requestedBy && typeof requestedBy.name === "string" ? { requestedBy: { sub: requestedBy.sub, name: requestedBy.name } } : {};
+  const key = { ...base, email: "", emailVerified: false, kind: "key", ...owner, ...asked };
+  if (appVisibility === "team" && typeof teamId === "number" && teamRole === "service") {
+    return { ...key, appVisibility, teamId, teamRole };
+  }
+  if ((appVisibility === "private" || appVisibility === "public") && teamId === void 0 && teamRole === void 0) {
+    return { ...key, appVisibility };
+  }
+  return { verified: false, reason: "invalid_claims" };
+}
+var IDENTITY_HEADER, DEFAULT_ISSUER, DEV_ISSUER, PERSON_HEADER, IDENTITY_VERSION, CLOCK_TOLERANCE_SECONDS, FETCH_TIMEOUT_MS, JWKS_REFETCH_COOLDOWN_MS, DEV_VIEWER_TTL_MS, keySets, failedAt;
+var init_identity = __esm({
+  "cursor/identity.ts"() {
+    init_identity_dev();
+    IDENTITY_HEADER = "x-cursor-identity-v2";
+    DEFAULT_ISSUER = "https://api.cursor.com/apps/identity";
+    DEV_ISSUER = "cursor:dev";
+    PERSON_HEADER = "x-cursor-identity";
+    IDENTITY_VERSION = 2;
+    CLOCK_TOLERANCE_SECONDS = 60;
+    FETCH_TIMEOUT_MS = 5e3;
+    JWKS_REFETCH_COOLDOWN_MS = 6e4;
+    DEV_VIEWER_TTL_MS = 3e5;
+    keySets = /* @__PURE__ */ new Map();
+    failedAt = /* @__PURE__ */ new Map();
+  }
+});
+
+// backend/src/util.ts
+import crypto2 from "node:crypto";
+function nowIso() {
+  return (/* @__PURE__ */ new Date()).toISOString();
+}
+function uuid() {
+  return crypto2.randomUUID();
+}
+function sha256(value) {
+  return crypto2.createHash("sha256").update(value).digest("hex");
+}
+function hmacHex(secret, value) {
+  return crypto2.createHmac("sha256", secret).update(value).digest("hex");
+}
+function safeEqual(a, b) {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  if (left.length !== right.length) {
+    crypto2.timingSafeEqual(left, left);
+    return false;
+  }
+  return crypto2.timingSafeEqual(left, right);
+}
+function parseJson(value, fallback) {
+  if (value == null) return fallback;
+  if (typeof value === "object") return value;
+  if (typeof value !== "string") return fallback;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+function asArray(value) {
+  if (Array.isArray(value)) return value.map(String);
+  if (typeof value === "string") {
+    const parsed = parseJson(value, null);
+    if (Array.isArray(parsed)) return parsed.map(String);
+  }
+  return [];
+}
+function todayInPt(date = /* @__PURE__ */ new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+}
+function weekdayInPt(date = /* @__PURE__ */ new Date()) {
+  const label = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    weekday: "short"
+  }).format(date);
+  const map = {
+    Mon: "mon",
+    Tue: "tue",
+    Wed: "wed",
+    Thu: "thu",
+    Fri: "fri",
+    Sat: "sat",
+    Sun: "sun"
+  };
+  return map[label] ?? "mon";
+}
+function minutesInPt(date = /* @__PURE__ */ new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
+  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
+  return hour * 60 + minute;
+}
+function parseHm(value) {
+  const [h, m] = value.split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+var init_util = __esm({
+  "backend/src/util.ts"() {
+  }
+});
+
+// backend/src/auth.ts
+var auth_exports = {};
+__export(auth_exports, {
+  boardUnlocked: () => boardUnlocked,
+  cookieHeader: () => cookieHeader,
+  currentPerson: () => currentPerson,
+  devIdentitySwitcher: () => devIdentitySwitcher,
+  familyPassword: () => familyPassword,
+  grokPersonSignedIn: () => grokPersonSignedIn,
+  handleIdentity: () => handleIdentity,
+  handleLock: () => handleLock,
+  handleSession: () => handleSession,
+  handleUnlock: () => handleUnlock,
+  identityStatus: () => identityStatus,
+  isProd: () => isProd,
+  json: () => json,
+  passwordConfigured: () => passwordConfigured,
+  productionAuth: () => productionAuth,
+  readCookie: () => readCookie,
+  readJson: () => readJson,
+  readRaw: () => readRaw,
+  requireMember: () => requireMember,
+  sameSiteOk: () => sameSiteOk,
+  sessionValid: () => sessionValid,
+  verifiedMember: () => verifiedMember
+});
+function isProd() {
+  return process.env.NODE_ENV === "production";
+}
+function productionAuth() {
+  return isProd() || Boolean(process.env.CURSOR_APP_ID?.trim());
+}
+function devIdentitySwitcher() {
+  return !productionAuth();
+}
+function familyPassword() {
+  const configured = process.env.MISSION_CONTROL_PASSWORD;
+  if (typeof configured === "string" && configured.length > 0) return configured;
+  if (!isProd()) return process.env.FAMILY_APP_DEV_PASSWORD || "family";
+  return "";
+}
+function passwordConfigured() {
+  return typeof process.env.MISSION_CONTROL_PASSWORD === "string" && process.env.MISSION_CONTROL_PASSWORD.length > 0 ? true : !isProd() && familyPassword().length > 0;
+}
+function authToken() {
+  return hmacHex(familyPassword(), AUTH_TOKEN_DATA);
+}
+function passwordsMatch(input) {
+  if (!passwordConfigured()) return false;
+  const given = sha256(input);
+  const expected = sha256(familyPassword());
+  return safeEqual(given, expected);
+}
+async function grokPersonSignedIn(req) {
+  const identity = await getIdentity(req);
+  return identity.verified && identity.kind === "person";
+}
+async function verifiedMember(req) {
+  const identity = await getIdentity(req);
+  if (!identity.verified || identity.kind !== "person") return null;
+  return FAMILY_EMAILS[identity.email.trim().toLowerCase()] ?? null;
+}
+async function identityStatus(req) {
+  const identity = await getIdentity(req);
+  if (!identity.verified || identity.kind !== "person") {
+    return {
+      signedInEmail: null,
+      identityReason: identity.verified ? "not_a_person" : identity.reason,
+      person: null
+    };
+  }
+  const email = identity.email.trim();
+  return {
+    signedInEmail: email || null,
+    identityReason: null,
+    person: FAMILY_EMAILS[email.toLowerCase()] ?? null
+  };
+}
+async function boardUnlocked(req) {
+  if (await verifiedMember(req)) return true;
+  if (productionAuth()) return false;
+  if (sessionValid(req)) return true;
+  return grokPersonSignedIn(req);
+}
+function readCookie(req, name) {
+  const raw = req.headers.cookie;
+  if (!raw) return "";
+  for (const part of raw.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) return decodeURIComponent(part.slice(idx + 1).trim());
+  }
+  return "";
+}
+function sessionValid(req) {
+  if (!passwordConfigured()) return false;
+  const token = readCookie(req, COOKIE);
+  if (!token) return false;
+  return safeEqual(token, authToken());
+}
+function currentPerson(req) {
+  const person = readCookie(req, PERSON_COOKIE);
+  if (person === "bruce" || person === "summer") return person;
+  return null;
+}
+function requestIsHttps(req) {
+  const forwarded = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  if (forwarded === "https") return true;
+  if (forwarded === "http") return false;
+  if (String(req.headers["x-forwarded-ssl"] || "").toLowerCase() === "on") return true;
+  const socket = req.socket;
+  if (socket?.encrypted) return true;
+  return isProd();
+}
+function cookieHeader(req, name, value, clear = false) {
+  const maxAge = clear ? 0 : COOKIE_MAX_AGE;
+  const expires = clear ? (/* @__PURE__ */ new Date(0)).toUTCString() : new Date(Date.now() + COOKIE_MAX_AGE * 1e3).toUTCString();
+  const parts = [
+    `${name}=${clear ? "" : encodeURIComponent(value)}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+    `Max-Age=${maxAge}`,
+    `Expires=${expires}`
+  ];
+  if (requestIsHttps(req)) parts.push("Secure");
+  return parts.join("; ");
+}
+function clientIp(req) {
+  return req.socket?.remoteAddress || String(req.headers["x-forwarded-for"] || "unknown");
+}
+function tooManyAttempts(ip) {
+  const now = Date.now();
+  const row = attempts.get(ip);
+  if (!row || row.reset < now) {
+    attempts.set(ip, { count: 0, reset: now + 15 * 60 * 1e3 });
+    return false;
+  }
+  return row.count >= 12;
+}
+function recordAttempt(ip) {
+  const now = Date.now();
+  const row = attempts.get(ip);
+  if (!row || row.reset < now) {
+    attempts.set(ip, { count: 1, reset: now + 15 * 60 * 1e3 });
+    return;
+  }
+  row.count += 1;
+}
+function sameSiteOk(req) {
+  const site = req.headers["sec-fetch-site"];
+  if (site === "same-origin" || site === "none") return true;
+  if (site) return false;
+  const origin = req.headers.origin;
+  return Boolean(origin) && origin !== "null";
+}
+function json(res, status, body, headers = {}) {
+  res.statusCode = status;
+  res.setHeader("Cache-Control", "private, no-store, no-cache, must-revalidate");
+  res.setHeader("CDN-Cache-Control", "no-store");
+  res.setHeader("Vary", "Cookie");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  for (const [key, value] of Object.entries(headers)) res.setHeader(key, value);
+  res.end(JSON.stringify(body));
+}
+async function readRaw(req, limit = 256e3) {
+  const existing = req.body;
+  if (Buffer.isBuffer(existing)) return existing;
+  if (typeof existing === "string") return Buffer.from(existing);
+  if (existing && typeof existing === "object") return Buffer.from(JSON.stringify(existing));
+  const chunks = [];
+  let size = 0;
+  await new Promise((resolve, reject) => {
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(new Error("too_large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => resolve());
+    req.on("error", reject);
+  });
+  return Buffer.concat(chunks);
+}
+async function readJson(req, limit = 256e3) {
+  const parsedBody = req.body;
+  if (parsedBody && typeof parsedBody === "object") return parsedBody;
+  if (typeof parsedBody === "string") return JSON.parse(parsedBody || "{}");
+  const raw = await readRaw(req, limit);
+  if (!raw.length) return {};
+  return JSON.parse(raw.toString("utf8"));
+}
+async function handleSession(req, res) {
+  const grokSignedIn = await grokPersonSignedIn(req);
+  const verified = await verifiedMember(req);
+  if (productionAuth()) {
+    const status = await identityStatus(req);
+    json(res, 200, {
+      unlocked: Boolean(status.person),
+      person: status.person,
+      needsIdentity: false,
+      forbidden: false,
+      grokSignedIn,
+      allowDevSwitcher: false,
+      production: true,
+      signedInEmail: status.signedInEmail,
+      identityReason: status.identityReason,
+      member: status.person ? FAMILY_MEMBERS[status.person] : null
+    });
+    return;
+  }
+  const unlocked = Boolean(verified) || grokSignedIn || sessionValid(req);
+  const person = verified ?? (unlocked ? currentPerson(req) : null);
+  json(res, 200, {
+    unlocked,
+    person,
+    needsIdentity: unlocked && !person,
+    forbidden: false,
+    grokSignedIn,
+    allowDevSwitcher: devIdentitySwitcher(),
+    production: false,
+    signedInEmail: null,
+    identityReason: null,
+    member: person ? FAMILY_MEMBERS[person] : null
+  });
+}
+async function handleUnlock(req, res, db) {
+  if (productionAuth()) {
+    json(res, 403, { error: "identity_required" });
+    return;
+  }
+  if (!sameSiteOk(req)) {
+    json(res, 403, { error: "forbidden" });
+    return;
+  }
+  const ip = clientIp(req);
+  if (tooManyAttempts(ip)) {
+    json(res, 429, { error: "try_later" });
+    return;
+  }
+  recordAttempt(ip);
+  if (!passwordConfigured()) {
+    json(res, 503, { error: "locked" });
+    return;
+  }
+  let parsed;
+  try {
+    parsed = await readJson(req);
+  } catch {
+    json(res, 400, { error: "bad_request" });
+    return;
+  }
+  const password = typeof parsed.password === "string" ? parsed.password : "";
+  if (password.length > 256 || !passwordsMatch(password)) {
+    json(res, 401, { error: "denied" });
+    return;
+  }
+  json(
+    res,
+    200,
+    { unlocked: true, needsIdentity: true },
+    { "Set-Cookie": cookieHeader(req, COOKIE, authToken()) }
+  );
+  void db;
+}
+async function handleIdentity(req, res, db) {
+  if (productionAuth() || !devIdentitySwitcher()) {
+    json(res, 403, { error: "identity_locked" });
+    return;
+  }
+  if (!await boardUnlocked(req)) {
+    json(res, 401, { error: "locked" });
+    return;
+  }
+  if (!sameSiteOk(req)) {
+    json(res, 403, { error: "forbidden" });
+    return;
+  }
+  let parsed;
+  try {
+    parsed = await readJson(req);
+  } catch {
+    json(res, 400, { error: "bad_request" });
+    return;
+  }
+  const person = parsed.person;
+  if (person !== "bruce" && person !== "summer") {
+    json(res, 400, { error: "bad_person" });
+    return;
+  }
+  const token = uuid();
+  const issued = nowIso();
+  const expires = new Date(Date.now() + COOKIE_MAX_AGE * 1e3).toISOString();
+  await db.run(
+    `INSERT INTO sessions (id, user_id, platform, auth_method, token_hash, issued_at, expires_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [uuid(), person, "web_other", "password", sha256(token), issued, expires]
+  );
+  json(
+    res,
+    200,
+    { person, role: "admin", fullAdmin: true, member: FAMILY_MEMBERS[person] },
+    {
+      "Set-Cookie": [cookieHeader(req, COOKIE, authToken()), cookieHeader(req, PERSON_COOKIE, person)]
+    }
+  );
+}
+function handleLock(req, res) {
+  if (!sameSiteOk(req)) {
+    json(res, 403, { error: "forbidden" });
+    return;
+  }
+  json(
+    res,
+    200,
+    { unlocked: false },
+    { "Set-Cookie": [cookieHeader(req, COOKIE, "", true), cookieHeader(req, PERSON_COOKIE, "", true)] }
+  );
+}
+async function requireMember(req, res) {
+  const verified = await verifiedMember(req);
+  if (verified) return verified;
+  if (productionAuth()) {
+    const signedIn = await grokPersonSignedIn(req);
+    json(res, signedIn ? 403 : 401, { error: signedIn ? "forbidden" : "locked" });
+    return null;
+  }
+  if (!await boardUnlocked(req)) {
+    json(res, 401, { error: "locked" });
+    return null;
+  }
+  const person = currentPerson(req);
+  if (!person) {
+    json(res, 401, { error: "identity_required" });
+    return null;
+  }
+  return person;
+}
+var COOKIE, PERSON_COOKIE, COOKIE_MAX_AGE, AUTH_TOKEN_DATA, attempts, FAMILY_EMAILS;
+var init_auth = __esm({
+  "backend/src/auth.ts"() {
+    init_auth_roles();
+    init_identity();
+    init_util();
+    COOKIE = "mc_session";
+    PERSON_COOKIE = "opsal_person";
+    COOKIE_MAX_AGE = 15552e3;
+    AUTH_TOKEN_DATA = "opsal-mission-control-auth-v1";
+    attempts = /* @__PURE__ */ new Map();
+    FAMILY_EMAILS = {
+      "bopsal3@gmail.com": "bruce",
+      "summer.opsal@gmail.com": "summer"
+    };
+  }
+});
+
+// server/hosted-api.ts
+import { Readable } from "node:stream";
+
+// backend/src/api.ts
+init_auth_roles();
+
+// shared/module-registry.ts
+var MODULE_SLOT_IDS = [
+  "goals",
+  "finance",
+  "homeschool",
+  "todos",
+  "groceries",
+  "purchases",
+  "vacation",
+  "retirement"
+];
+var BOTH = ["bruce", "summer"];
+function perms(botWriters) {
+  return { view: BOTH, update: BOTH, configure: BOTH, botWriters };
+}
+var MODULE_REGISTRY = {
+  goals: {
+    id: "goals",
+    title: "Goals & Horizon",
+    description: "Family goals, countdowns, and registration/planning deadlines.",
+    status: "empty",
+    boardOrder: 1,
+    suggestedFillPhase: 5,
+    visual: { icon: "\u{1F3AF}", theme: "sunset", railLabel: "Goals", emptyStateCopy: "Big goals will live here. Slot reserved." },
+    permissions: perms(["chief-bot", "summer-boss-bot", "cal"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/goals",
+    migratesFromDecks: ["horizon"],
+    currentSourceOfTruth: ["Opsal Family Mission Control (Horizon Countdowns deck)"],
+    emitsEvents: ["goal.deadline_approaching"],
+    acceptsEvents: ["goal.updated"],
+    manifestVersion: 1
+  },
+  finance: {
+    id: "finance",
+    title: "Finance & Money Ladder",
+    description: "Conscious Spending Plan, Monarch check-ins, budget lines, sinking funds.",
+    status: "empty",
+    boardOrder: 2,
+    suggestedFillPhase: 4,
+    visual: { icon: "\u{1FA9C}", theme: "emerald", railLabel: "Money", emptyStateCopy: "The money ladder climbs here. Slot reserved." },
+    permissions: perms(["ramit-bot", "cal", "chief-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/finance",
+    migratesFromDecks: ["money"],
+    currentSourceOfTruth: ["Monarch Money", "Opsal Family Mission Control (Money Ladder deck)"],
+    emitsEvents: ["finance.budget_line_changed"],
+    acceptsEvents: ["finance.checkin_ready"],
+    manifestVersion: 1
+  },
+  homeschool: {
+    id: "homeschool",
+    title: "Homeschool Studio",
+    description: "Kids' lessons, printable sheets, and weekly homeschool rhythm.",
+    status: "empty",
+    boardOrder: 3,
+    suggestedFillPhase: 6,
+    visual: { icon: "\u{1F3A8}", theme: "sky", railLabel: "Studio", emptyStateCopy: "Learning adventures land here. Slot reserved." },
+    permissions: perms(["homeschool-bot", "summer-boss-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/homeschool",
+    migratesFromDecks: ["school"],
+    currentSourceOfTruth: ["Summer's Homeschool 2026 Google Drive folder"],
+    emitsEvents: ["homeschool.week_planned"],
+    acceptsEvents: ["homeschool.sheets_ready"],
+    manifestVersion: 1
+  },
+  todos: {
+    id: "todos",
+    title: "Family To-Dos & Doable Wins",
+    description: "One shared Family To-Do List (to-do, errands, maintenance) with 1\u20132 daily wins.",
+    status: "live",
+    boardOrder: 4,
+    suggestedFillPhase: 1,
+    visual: { icon: "\u2705", theme: "coral", railLabel: "Wins", emptyStateCopy: "Today's doable wins show up here." },
+    permissions: perms(["chief-bot", "summer-boss-bot", "cal", "mark"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/todos",
+    migratesFromDecks: ["wins"],
+    currentSourceOfTruth: ["Shared Google Sheet (Family To-Do List)", "Opsal Family Mission Control (Doable Wins deck)"],
+    emitsEvents: ["todo.created", "todo.updated", "todo.completed", "todo.tagged"],
+    acceptsEvents: ["todo.status_updated", "todo.suggested"],
+    manifestVersion: 1
+  },
+  groceries: {
+    id: "groceries",
+    title: "Groceries & Meals",
+    description: "Grocery list by store plus the 14-day rolling meal plan.",
+    status: "empty",
+    boardOrder: 5,
+    suggestedFillPhase: 2,
+    visual: { icon: "\u{1F955}", theme: "amber", railLabel: "Meals", emptyStateCopy: "Meals and grocery runs gather here. Slot reserved." },
+    permissions: perms(["meal-bot", "cal"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/groceries",
+    migratesFromDecks: ["meals"],
+    currentSourceOfTruth: ["Shared Google Sheet (Groceries)", "Shared Google Calendar (meal plan)"],
+    emitsEvents: ["grocery.list_ready", "meal.plan_day_due"],
+    acceptsEvents: ["meal.plan_updated", "grocery.order_status"],
+    manifestVersion: 1
+  },
+  purchases: {
+    id: "purchases",
+    title: "Purchases & Sales",
+    description: "Things to buy, sell, or research (e.g., Marketplace listings handled by Mark).",
+    status: "empty",
+    boardOrder: 6,
+    suggestedFillPhase: 3,
+    visual: { icon: "\u{1F3F7}\uFE0F", theme: "violet", railLabel: "Buy/Sell", emptyStateCopy: "Buy and sell quests appear here. Slot reserved." },
+    permissions: perms(["mark", "chief-bot", "summer-boss-bot"]),
+    notifications: { defaultChannel: "bot_updates", respectQuietHours: true },
+    deepLink: "opsalfamily://module/purchases",
+    migratesFromDecks: ["horizon"],
+    currentSourceOfTruth: ["Shared Google Sheet (Family To-Do List, Purchase Goals)"],
+    emitsEvents: ["purchase.sell_requested", "purchase.buy_requested", "purchase.research_requested"],
+    acceptsEvents: ["listing.drafted", "listing.posted", "listing.sold", "purchase.status_updated"],
+    manifestVersion: 1
+  },
+  vacation: {
+    id: "vacation",
+    title: "Vacation & Trips",
+    description: "Trip planning, packing, and travel countdowns.",
+    status: "empty",
+    boardOrder: 7,
+    suggestedFillPhase: 7,
+    visual: { icon: "\u{1F690}", theme: "teal", railLabel: "Trips", emptyStateCopy: "Trip maps unfold here. Slot reserved." },
+    permissions: perms(["vacation-planner", "cal", "chief-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/vacation",
+    migratesFromDecks: ["horizon"],
+    currentSourceOfTruth: ["Shared Google Calendar"],
+    emitsEvents: ["trip.planning_started"],
+    acceptsEvents: ["trip.itinerary_ready"],
+    manifestVersion: 1
+  },
+  retirement: {
+    id: "retirement",
+    title: "Retirement & Freedom",
+    description: "Long-range retirement plan (target age 53, work-back option) and financial freedom milestones.",
+    status: "empty",
+    boardOrder: 8,
+    suggestedFillPhase: 8,
+    visual: { icon: "\u{1F305}", theme: "indigo", railLabel: "Freedom", emptyStateCopy: "The long road to freedom is charted here. Slot reserved." },
+    permissions: perms(["ramit-bot", "chief-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/retirement",
+    migratesFromDecks: ["money"],
+    currentSourceOfTruth: ["Monarch Money", "Retirement planning reports"],
+    emitsEvents: ["retirement.milestone_reached"],
+    acceptsEvents: ["retirement.projection_updated"],
+    manifestVersion: 1
+  }
+};
+var MODULE_STUBS = Object.fromEntries(
+  MODULE_SLOT_IDS.map((id) => [id, { manifest: MODULE_REGISTRY[id], stub: true }])
+);
+function isModuleSlotId(value) {
+  return MODULE_SLOT_IDS.includes(value);
+}
+
+// backend/src/api.ts
+init_auth();
+
+// backend/src/db.ts
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import pg from "pg";
+import { fileURLToPath } from "node:url";
+
+// backend/src/schema-text.ts
+var POSTGRES_SCHEMA = `-- =====================================================================
+-- Opsal Family App \u2014 foundational relational schema (PostgreSQL 15+)
+-- ---------------------------------------------------------------------
+-- Foundation only: users, sessions, devices/push tokens, module slots,
+-- generic module items, board layout, audit log, bot sources, Bot Hub
+-- message bus (bus_events, routing_rules, bot_dispatches, approvals),
+-- notifications, and morning briefs. No module-specific tables yet;
+-- each module adds its own tables when it is filled in.
+-- =====================================================================
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- ---------------------------------------------------------------------
+-- Enums
+-- ---------------------------------------------------------------------
+CREATE TYPE person_id          AS ENUM ('bruce', 'summer');
+CREATE TYPE member_role        AS ENUM ('admin');
+CREATE TYPE client_platform    AS ENUM ('android', 'web_ipad', 'web_desktop', 'web_other');
+CREATE TYPE module_slot_id     AS ENUM ('goals', 'finance', 'homeschool', 'todos', 'groceries', 'purchases', 'vacation', 'retirement');
+CREATE TYPE module_slot_status AS ENUM ('empty', 'in_design', 'in_build', 'live', 'paused');
+CREATE TYPE actor_kind         AS ENUM ('person', 'bot', 'system');
+CREATE TYPE bot_status         AS ENUM ('active', 'planned', 'private', 'retired');
+CREATE TYPE autonomy_tier      AS ENUM ('auto', 'prep_and_show', 'always_ask');
+CREATE TYPE approval_policy    AS ENUM ('either_admin', 'both_admins', 'affected_person', 'bruce_only', 'summer_only');
+CREATE TYPE event_direction    AS ENUM ('inbound_to_hub', 'outbound_to_bot', 'bot_result', 'internal');
+CREATE TYPE event_status       AS ENUM ('received', 'routed', 'unrouted', 'processed', 'ignored', 'rejected', 'failed');
+CREATE TYPE dispatch_status    AS ENUM ('queued', 'awaiting_approval', 'approved', 'rejected', 'dispatched', 'in_progress', 'completed', 'failed', 'cancelled', 'expired');
+CREATE TYPE notification_channel AS ENUM ('urgent', 'approvals', 'morning_brief', 'bot_updates', 'gentle_nudge');
+CREATE TYPE brief_status       AS ENUM ('collecting', 'assembled', 'published', 'failed');
+
+-- ---------------------------------------------------------------------
+-- Users & sessions (Bruce and Summer, equal full admins)
+-- ---------------------------------------------------------------------
+CREATE TABLE users (
+  id            person_id PRIMARY KEY,
+  display_name  text NOT NULL,
+  login_email   text UNIQUE,
+  role          member_role NOT NULL DEFAULT 'admin',
+  full_admin    boolean NOT NULL DEFAULT true CHECK (full_admin),
+  timezone      text NOT NULL DEFAULT 'America/Los_Angeles',
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO users (id, display_name) VALUES ('bruce', 'Bruce'), ('summer', 'Summer');
+
+CREATE TABLE sessions (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id      person_id NOT NULL REFERENCES users(id),
+  device_id    uuid,
+  platform     client_platform NOT NULL,
+  auth_method  text NOT NULL CHECK (auth_method IN ('passkey', 'google', 'magic_link')),
+  token_hash   text NOT NULL UNIQUE,
+  issued_at    timestamptz NOT NULL DEFAULT now(),
+  expires_at   timestamptz NOT NULL,
+  revoked_at   timestamptz
+);
+CREATE INDEX sessions_user_idx ON sessions (user_id) WHERE revoked_at IS NULL;
+
+-- ---------------------------------------------------------------------
+-- Devices & push tokens
+-- ---------------------------------------------------------------------
+CREATE TABLE devices (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id          person_id NOT NULL REFERENCES users(id),
+  platform          text NOT NULL CHECK (platform IN ('android', 'web')),
+  push_token        text UNIQUE,
+  app_version       text,
+  os_version        text,
+  device_model      text,
+  enabled_channels  notification_channel[] NOT NULL DEFAULT ARRAY['urgent','approvals','morning_brief','bot_updates','gentle_nudge']::notification_channel[],
+  registered_at     timestamptz NOT NULL DEFAULT now(),
+  last_seen_at      timestamptz NOT NULL DEFAULT now(),
+  invalidated_at    timestamptz
+);
+CREATE INDEX devices_owner_idx ON devices (owner_id) WHERE invalidated_at IS NULL;
+
+ALTER TABLE sessions
+  ADD CONSTRAINT sessions_device_fk FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE SET NULL;
+
+CREATE TABLE quiet_hours_policies (
+  user_id         person_id PRIMARY KEY REFERENCES users(id),
+  enabled         boolean NOT NULL DEFAULT true,
+  timezone        text NOT NULL DEFAULT 'America/Los_Angeles',
+  windows         jsonb NOT NULL DEFAULT '[{"days":["mon","tue","wed","thu","fri","sat","sun"],"start":"21:30","end":"06:00"}]'::jsonb,
+  behavior        text NOT NULL DEFAULT 'hold_until_end' CHECK (behavior IN ('hold_until_end', 'deliver_silently', 'drop_if_stale')),
+  allow_channels  notification_channel[] NOT NULL DEFAULT ARRAY['urgent']::notification_channel[],
+  shift_aware     boolean NOT NULL DEFAULT false,
+  updated_by      person_id REFERENCES users(id),
+  updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO quiet_hours_policies (user_id) VALUES ('bruce'), ('summer');
+
+-- ---------------------------------------------------------------------
+-- Module slots (8 empty slots) & generic items placeholder
+-- ---------------------------------------------------------------------
+CREATE TABLE module_slots (
+  id                     module_slot_id PRIMARY KEY,
+  title                  text NOT NULL,
+  description            text,
+  status                 module_slot_status NOT NULL DEFAULT 'empty',
+  board_order            integer NOT NULL UNIQUE,
+  suggested_fill_phase   smallint CHECK (suggested_fill_phase BETWEEN 1 AND 8),
+  visual                 jsonb NOT NULL DEFAULT '{}'::jsonb,
+  permissions            jsonb NOT NULL DEFAULT '{}'::jsonb,
+  notifications          jsonb NOT NULL DEFAULT '{}'::jsonb,
+  config                 jsonb NOT NULL DEFAULT '{}'::jsonb,
+  manifest_version       integer NOT NULL DEFAULT 1,
+  version                integer NOT NULL DEFAULT 1,
+  updated_by_kind        actor_kind,
+  updated_by_person      person_id REFERENCES users(id),
+  updated_by_bot         text,
+  updated_at             timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO module_slots (id, title, board_order, suggested_fill_phase) VALUES
+  ('goals',      'Goals & Horizon',             1, 5),
+  ('finance',    'Finance & Money Ladder',      2, 4),
+  ('homeschool', 'Homeschool Studio',           3, 6),
+  ('todos',      'Family To-Dos & Doable Wins', 4, 1),
+  ('groceries',  'Groceries & Meals',           5, 2),
+  ('purchases',  'Purchases & Sales',           6, 3),
+  ('vacation',   'Vacation & Trips',            7, 7),
+  ('retirement', 'Retirement & Freedom',        8, 8);
+
+-- Generic per-slot items so early modules and bot write-backs have a home
+-- before a module defines its own tables. Module-specific columns go in data.
+CREATE TABLE module_items (
+  id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slot_id            module_slot_id NOT NULL REFERENCES module_slots(id),
+  kind               text NOT NULL DEFAULT 'item',
+  title              text NOT NULL,
+  status             text NOT NULL DEFAULT 'open',
+  tags               text[] NOT NULL DEFAULT '{}',
+  data               jsonb NOT NULL DEFAULT '{}'::jsonb,
+  owner_id           person_id REFERENCES users(id),
+  version            integer NOT NULL DEFAULT 1,
+  created_by_kind    actor_kind NOT NULL,
+  created_by_person  person_id REFERENCES users(id),
+  created_by_bot     text,
+  updated_by_kind    actor_kind NOT NULL,
+  updated_by_person  person_id REFERENCES users(id),
+  updated_by_bot     text,
+  created_at         timestamptz NOT NULL DEFAULT now(),
+  updated_at         timestamptz NOT NULL DEFAULT now(),
+  deleted_at         timestamptz
+);
+CREATE INDEX module_items_slot_idx ON module_items (slot_id, status) WHERE deleted_at IS NULL;
+CREATE INDEX module_items_tags_idx ON module_items USING gin (tags);
+
+-- Shared board layout (order, hidden slots, theme). Editable by either admin.
+CREATE TABLE board_layout (
+  id              smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  slot_order      module_slot_id[] NOT NULL DEFAULT ARRAY['goals','finance','homeschool','todos','groceries','purchases','vacation','retirement']::module_slot_id[],
+  hidden_slots    module_slot_id[] NOT NULL DEFAULT '{}',
+  theme           jsonb NOT NULL DEFAULT '{}'::jsonb,
+  version         integer NOT NULL DEFAULT 1,
+  updated_by      person_id REFERENCES users(id),
+  updated_at      timestamptz NOT NULL DEFAULT now()
+);
+INSERT INTO board_layout (id) VALUES (1);
+
+-- ---------------------------------------------------------------------
+-- Bot sources
+-- ---------------------------------------------------------------------
+CREATE TABLE bot_sources (
+  id                   text PRIMARY KEY,
+  display_name         text NOT NULL,
+  owner                text NOT NULL DEFAULT 'family' CHECK (owner IN ('bruce', 'summer', 'family')),
+  status               bot_status NOT NULL DEFAULT 'planned',
+  transport            text NOT NULL DEFAULT 'webhook_push' CHECK (transport IN ('webhook_push', 'polling_pull', 'manual_relay')),
+  writable_slots       module_slot_id[] NOT NULL DEFAULT '{}',
+  allowed_event_types  text[] NOT NULL DEFAULT '{}',
+  default_autonomy     autonomy_tier NOT NULL DEFAULT 'prep_and_show',
+  credential_ref       text,
+  webhook_url          text,
+  notes                text,
+  created_at           timestamptz NOT NULL DEFAULT now(),
+  updated_at           timestamptz NOT NULL DEFAULT now()
+);
+
+INSERT INTO bot_sources (id, display_name, owner, status, default_autonomy, notes) VALUES
+  ('chief-bot',        'Chief Bot',          'bruce',  'active',  'prep_and_show', NULL),
+  ('summer-boss-bot',  'Summer''s Boss Bot', 'summer', 'active',  'prep_and_show', 'Summer has full admin authority.'),
+  ('cal',              'Cal',                'family', 'active',  'prep_and_show', NULL),
+  ('meal-bot',         'Meal Bot',           'family', 'active',  'prep_and_show', NULL),
+  ('ramit-bot',        'Ramit Bot',          'family', 'active',  'prep_and_show', NULL),
+  ('homeschool-bot',   'Homeschool Bot',     'summer', 'active',  'prep_and_show', NULL),
+  ('mark',             'Mark',               'family', 'active',  'prep_and_show', 'Buying and selling.'),
+  ('scratch-pad',      'Scratch Pad',        'bruce',  'private', 'always_ask',    'Only idea.promoted after Bruce says "promote this".'),
+  ('vacation-planner', 'Vacation Planner',   'family', 'planned', 'prep_and_show', NULL),
+  ('maintenance',      'Maintenance',        'family', 'planned', 'prep_and_show', NULL),
+  ('healthcare',       'Healthcare',         'family', 'planned', 'always_ask',    NULL),
+  ('call-bot',         'Call Bot',           'family', 'planned', 'always_ask',    'Human approval before dialing.');
+
+UPDATE bot_sources SET transport = 'manual_relay' WHERE id = 'scratch-pad';
+
+-- Replay protection for bot webhooks
+CREATE TABLE bot_webhook_receipts (
+  bot_id           text NOT NULL REFERENCES bot_sources(id),
+  idempotency_key  text NOT NULL,
+  received_at      timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (bot_id, idempotency_key)
+);
+
+-- ---------------------------------------------------------------------
+-- Bot Hub message bus
+-- ---------------------------------------------------------------------
+CREATE TABLE bus_events (
+  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  type             text NOT NULL,
+  direction        event_direction NOT NULL DEFAULT 'inbound_to_hub',
+  status           event_status NOT NULL DEFAULT 'received',
+  source_kind      text NOT NULL CHECK (source_kind IN ('app', 'bot', 'system')),
+  source_person    person_id REFERENCES users(id),
+  source_bot       text REFERENCES bot_sources(id),
+  source_surface   text,
+  module_slot      module_slot_id REFERENCES module_slots(id),
+  payload          jsonb NOT NULL DEFAULT '{}'::jsonb,
+  tags             text[] NOT NULL DEFAULT '{}',
+  actor_kind       actor_kind NOT NULL,
+  actor_person     person_id REFERENCES users(id),
+  actor_bot        text REFERENCES bot_sources(id),
+  autonomy_tier    autonomy_tier NOT NULL DEFAULT 'prep_and_show',
+  correlation_id   uuid NOT NULL,
+  causation_id     uuid REFERENCES bus_events(id),
+  idempotency_key  text,
+  occurred_at      timestamptz NOT NULL DEFAULT now(),
+  received_at      timestamptz NOT NULL DEFAULT now(),
+  schema_version   smallint NOT NULL DEFAULT 1
+);
+CREATE INDEX bus_events_correlation_idx ON bus_events (correlation_id, received_at);
+CREATE INDEX bus_events_type_idx ON bus_events (type, received_at DESC);
+CREATE INDEX bus_events_tags_idx ON bus_events USING gin (tags);
+CREATE UNIQUE INDEX bus_events_idem_idx ON bus_events (source_bot, idempotency_key) WHERE idempotency_key IS NOT NULL AND source_bot IS NOT NULL;
+
+CREATE TABLE routing_rules (
+  id                  text PRIMARY KEY,
+  name                text NOT NULL,
+  enabled             boolean NOT NULL DEFAULT true,
+  priority            integer NOT NULL DEFAULT 100,
+  match               jsonb NOT NULL,
+  target_kind         text NOT NULL CHECK (target_kind IN ('bot', 'board', 'brief_collector')),
+  target_bot          text REFERENCES bot_sources(id),
+  target_notify       text[] NOT NULL DEFAULT '{}',
+  autonomy_tier       autonomy_tier NOT NULL DEFAULT 'prep_and_show',
+  approval_policy     approval_policy,
+  continue_matching   boolean NOT NULL DEFAULT false,
+  max_chain_depth     smallint NOT NULL DEFAULT 3,
+  notes               text,
+  updated_by          person_id REFERENCES users(id),
+  updated_at          timestamptz NOT NULL DEFAULT now(),
+  CHECK (target_kind <> 'bot' OR target_bot IS NOT NULL)
+);
+
+INSERT INTO routing_rules (id, name, priority, match, target_kind, target_bot, target_notify, autonomy_tier, approval_policy, enabled, notes) VALUES
+  ('route-sell-to-mark', 'Sell requests go to Mark', 10,
+   '{"eventTypes":["purchase.sell_requested","todo.created","todo.tagged"],"anyTags":["sell","marketplace","facebook_marketplace"]}',
+   'bot', 'mark', '{}', 'prep_and_show', 'either_admin', true, 'Mark drafts the listing; posting publicly requires a human yes.'),
+  ('route-buy-to-mark', 'Buy/research requests go to Mark', 20,
+   '{"eventTypes":["purchase.buy_requested","purchase.research_requested"]}',
+   'bot', 'mark', '{}', 'prep_and_show', 'either_admin', true, NULL),
+  ('route-mark-listing-status', 'Mark listing/sale status flows back to the board', 10,
+   '{"eventTypes":["listing.*","purchase.status_updated"],"sourceBots":["mark"]}',
+   'board', NULL, '{bruce,summer}', 'auto', NULL, true, NULL),
+  ('route-health-appointment-needed', 'Healthcare flags needed appointment -> Call Bot (always ask)', 10,
+   '{"eventTypes":["health.appointment_needed","appointment.needed"],"sourceBots":["healthcare"]}',
+   'bot', 'call-bot', '{}', 'always_ask', 'either_admin', true, 'Human confirms the date and approves before Call Bot dials.'),
+  ('route-appointment-booked', 'Booking confirmation flows back to the board', 10,
+   '{"eventTypes":["appointment.booked","call.completed"],"sourceBots":["call-bot"]}',
+   'board', NULL, '{bruce,summer}', 'auto', NULL, true, NULL),
+  ('route-meals-to-meal-bot', 'Meal plan day due goes to Meal Bot', 30,
+   '{"eventTypes":["meal.plan_day_due"]}',
+   'bot', 'meal-bot', '{}', 'prep_and_show', NULL, true, NULL),
+  ('route-homeschool-to-homeschool-bot', 'Homeschool prep requests go to Homeschool Bot', 30,
+   '{"eventTypes":["homeschool.*"],"moduleSlots":["homeschool"]}',
+   'bot', 'homeschool-bot', '{}', 'prep_and_show', NULL, true, NULL),
+  ('route-trip-to-vacation-planner', 'Trip planning goes to Vacation Planner (future bot)', 30,
+   '{"eventTypes":["trip.planning_started"]}',
+   'bot', 'vacation-planner', '{}', 'prep_and_show', NULL, false, NULL),
+  ('route-maintenance-to-maintenance-bot', 'Home maintenance to-dos go to Maintenance (future bot)', 30,
+   '{"eventTypes":["todo.created","todo.tagged"],"anyTags":["maintenance"],"moduleSlots":["todos"]}',
+   'bot', 'maintenance', '{}', 'prep_and_show', NULL, false, NULL),
+  ('route-brief-standup', 'Specialist standups go to the Morning Brief collector', 5,
+   '{"eventTypes":["brief.standup_submitted"]}',
+   'brief_collector', NULL, '{}', 'auto', NULL, true, NULL),
+  ('route-scratch-pad-promoted', 'Promoted Scratch Pad ideas go to the board for Bruce + Chief Bot review', 5,
+   '{"eventTypes":["idea.promoted"],"sourceBots":["scratch-pad"]}',
+   'board', NULL, '{bruce}', 'always_ask', 'bruce_only', true, 'Only after Bruce explicitly says "promote this".');
+
+CREATE TABLE bot_dispatches (
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_id            uuid NOT NULL REFERENCES bus_events(id),
+  correlation_id      uuid NOT NULL,
+  routing_rule_id     text REFERENCES routing_rules(id),
+  target_bot          text NOT NULL REFERENCES bot_sources(id),
+  parent_dispatch_id  uuid REFERENCES bot_dispatches(id),
+  chain_depth         smallint NOT NULL DEFAULT 0,
+  autonomy_tier       autonomy_tier NOT NULL,
+  approval_policy     approval_policy,
+  status              dispatch_status NOT NULL DEFAULT 'queued',
+  instruction         jsonb NOT NULL DEFAULT '{}'::jsonb,
+  prepared_result     jsonb,
+  result              jsonb,
+  attempts            integer NOT NULL DEFAULT 0,
+  last_error          text,
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  updated_at          timestamptz NOT NULL DEFAULT now(),
+  dispatched_at       timestamptz,
+  completed_at        timestamptz,
+  approval_expires_at timestamptz
+);
+CREATE INDEX bot_dispatches_status_idx ON bot_dispatches (status, updated_at);
+CREATE INDEX bot_dispatches_corr_idx ON bot_dispatches (correlation_id);
+CREATE INDEX bot_dispatches_bot_idx ON bot_dispatches (target_bot, status);
+
+CREATE TABLE dispatch_status_history (
+  id            bigserial PRIMARY KEY,
+  dispatch_id   uuid NOT NULL REFERENCES bot_dispatches(id) ON DELETE CASCADE,
+  from_status   dispatch_status,
+  to_status     dispatch_status NOT NULL,
+  actor_kind    actor_kind NOT NULL,
+  actor_person  person_id REFERENCES users(id),
+  actor_bot     text REFERENCES bot_sources(id),
+  note          text,
+  at            timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE dispatch_approvals (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  dispatch_id  uuid NOT NULL REFERENCES bot_dispatches(id) ON DELETE CASCADE,
+  decided_by   person_id NOT NULL REFERENCES users(id),
+  decision     text NOT NULL CHECK (decision IN ('approve', 'reject', 'request_changes')),
+  note         text,
+  decided_via  text NOT NULL DEFAULT 'android' CHECK (decided_via IN ('android', 'web', 'voice', 'slack')),
+  decided_at   timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------------------------------------------------------------------
+-- Notifications: rules + delivery log
+-- ---------------------------------------------------------------------
+CREATE TABLE notification_rules (
+  id               text PRIMARY KEY,
+  name             text NOT NULL,
+  enabled          boolean NOT NULL DEFAULT true,
+  trigger_event    text NOT NULL,
+  module_slot      module_slot_id REFERENCES module_slots(id),
+  channel          notification_channel NOT NULL,
+  recipients       text NOT NULL DEFAULT 'both' CHECK (recipients IN ('both', 'bruce', 'summer', 'actor_only', 'other_person')),
+  title_template   text NOT NULL,
+  body_template    text NOT NULL,
+  deep_link        text,
+  updated_by       person_id REFERENCES users(id),
+  updated_at       timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE notification_deliveries (
+  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  device_id        uuid REFERENCES devices(id) ON DELETE SET NULL,
+  recipient        person_id NOT NULL REFERENCES users(id),
+  channel          notification_channel NOT NULL,
+  payload          jsonb NOT NULL,
+  correlation_id   uuid,
+  state            text NOT NULL DEFAULT 'pending' CHECK (state IN ('pending', 'held_quiet_hours', 'sent', 'failed', 'dropped', 'opened')),
+  deliver_after    timestamptz,
+  fcm_message_id   text,
+  error            text,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  sent_at          timestamptz
+);
+CREATE INDEX notification_deliveries_pending_idx ON notification_deliveries (state, deliver_after);
+
+-- ---------------------------------------------------------------------
+-- Morning Meeting Brief
+-- ---------------------------------------------------------------------
+CREATE TABLE morning_brief_standups (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  brief_date    date NOT NULL,
+  bot_id        text NOT NULL REFERENCES bot_sources(id),
+  submission    jsonb NOT NULL,
+  submitted_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (brief_date, bot_id)
+);
+
+CREATE TABLE morning_briefs (
+  id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  brief_date         date NOT NULL UNIQUE,
+  status             brief_status NOT NULL DEFAULT 'collecting',
+  sections           jsonb NOT NULL DEFAULT '[]'::jsonb,
+  received_from      text[] NOT NULL DEFAULT '{}',
+  missing_from       text[] NOT NULL DEFAULT '{}',
+  short_text         text,
+  voice_script       text,
+  voice_audio_url    text,
+  voice_status       text CHECK (voice_status IN ('pending', 'ready', 'failed')),
+  assembled_at       timestamptz,
+  published_at       timestamptz,
+  acknowledged_by    person_id[] NOT NULL DEFAULT '{}'
+);
+
+-- ---------------------------------------------------------------------
+-- Audit log (who updated what, from where)
+-- ---------------------------------------------------------------------
+CREATE TABLE audit_log (
+  id             bigserial PRIMARY KEY,
+  at             timestamptz NOT NULL DEFAULT now(),
+  actor_kind     actor_kind NOT NULL,
+  actor_person   person_id REFERENCES users(id),
+  actor_bot      text REFERENCES bot_sources(id),
+  actor_system   text,
+  action         text NOT NULL CHECK (action IN ('create','update','complete','delete','restore','reorder','configure','approve','reject','dispatch','login','logout')),
+  entity_type    text NOT NULL,
+  entity_id      text NOT NULL,
+  module_slot    module_slot_id REFERENCES module_slots(id),
+  via            text NOT NULL,
+  before_state   jsonb,
+  after_state    jsonb,
+  summary        text NOT NULL
+);
+CREATE INDEX audit_log_entity_idx ON audit_log (entity_type, entity_id, at DESC);
+CREATE INDEX audit_log_actor_idx ON audit_log (actor_person, at DESC);
+
+-- Audit log is append-only.
+CREATE OR REPLACE FUNCTION audit_log_immutable() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'audit_log is append-only';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER audit_log_no_update_delete
+  BEFORE UPDATE OR DELETE ON audit_log
+  FOR EACH ROW EXECUTE FUNCTION audit_log_immutable();
+`;
+var SQLITE_SCHEMA = "-- SQLite / local-dev equivalent of backend/schema.sql\nPRAGMA foreign_keys = ON;\n\nCREATE TABLE IF NOT EXISTS users (\n  id            TEXT PRIMARY KEY,\n  display_name  TEXT NOT NULL,\n  login_email   TEXT UNIQUE,\n  role          TEXT NOT NULL DEFAULT 'admin',\n  full_admin    INTEGER NOT NULL DEFAULT 1 CHECK (full_admin = 1),\n  timezone      TEXT NOT NULL DEFAULT 'America/Los_Angeles',\n  created_at    TEXT NOT NULL DEFAULT (datetime('now'))\n);\n\nCREATE TABLE IF NOT EXISTS sessions (\n  id           TEXT PRIMARY KEY,\n  user_id      TEXT NOT NULL REFERENCES users(id),\n  device_id    TEXT,\n  platform     TEXT NOT NULL,\n  auth_method  TEXT NOT NULL,\n  token_hash   TEXT NOT NULL UNIQUE,\n  issued_at    TEXT NOT NULL,\n  expires_at   TEXT NOT NULL,\n  revoked_at   TEXT\n);\n\nCREATE TABLE IF NOT EXISTS devices (\n  id                TEXT PRIMARY KEY,\n  owner_id          TEXT NOT NULL REFERENCES users(id),\n  platform          TEXT NOT NULL CHECK (platform IN ('android', 'web')),\n  push_token        TEXT UNIQUE,\n  app_version       TEXT,\n  os_version        TEXT,\n  device_model      TEXT,\n  enabled_channels  TEXT NOT NULL,\n  registered_at     TEXT NOT NULL,\n  last_seen_at      TEXT NOT NULL,\n  invalidated_at    TEXT\n);\n\nCREATE TABLE IF NOT EXISTS quiet_hours_policies (\n  user_id         TEXT PRIMARY KEY REFERENCES users(id),\n  enabled         INTEGER NOT NULL DEFAULT 1,\n  timezone        TEXT NOT NULL DEFAULT 'America/Los_Angeles',\n  windows         TEXT NOT NULL,\n  behavior        TEXT NOT NULL DEFAULT 'hold_until_end',\n  allow_channels  TEXT NOT NULL,\n  shift_aware     INTEGER NOT NULL DEFAULT 0,\n  updated_by      TEXT REFERENCES users(id),\n  updated_at      TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS module_slots (\n  id                     TEXT PRIMARY KEY,\n  title                  TEXT NOT NULL,\n  description            TEXT,\n  status                 TEXT NOT NULL DEFAULT 'empty',\n  board_order            INTEGER NOT NULL UNIQUE,\n  suggested_fill_phase   INTEGER,\n  visual                 TEXT NOT NULL DEFAULT '{}',\n  permissions            TEXT NOT NULL DEFAULT '{}',\n  notifications          TEXT NOT NULL DEFAULT '{}',\n  config                 TEXT NOT NULL DEFAULT '{}',\n  manifest_version       INTEGER NOT NULL DEFAULT 1,\n  version                INTEGER NOT NULL DEFAULT 1,\n  updated_by_kind        TEXT,\n  updated_by_person      TEXT REFERENCES users(id),\n  updated_by_bot         TEXT,\n  updated_at             TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS module_items (\n  id                 TEXT PRIMARY KEY,\n  slot_id            TEXT NOT NULL REFERENCES module_slots(id),\n  kind               TEXT NOT NULL DEFAULT 'item',\n  title              TEXT NOT NULL,\n  status             TEXT NOT NULL DEFAULT 'open',\n  tags               TEXT NOT NULL DEFAULT '[]',\n  data               TEXT NOT NULL DEFAULT '{}',\n  owner_id           TEXT REFERENCES users(id),\n  version            INTEGER NOT NULL DEFAULT 1,\n  created_by_kind    TEXT NOT NULL,\n  created_by_person  TEXT REFERENCES users(id),\n  created_by_bot     TEXT,\n  updated_by_kind    TEXT NOT NULL,\n  updated_by_person  TEXT REFERENCES users(id),\n  updated_by_bot     TEXT,\n  created_at         TEXT NOT NULL,\n  updated_at         TEXT NOT NULL,\n  deleted_at         TEXT\n);\n\nCREATE TABLE IF NOT EXISTS board_layout (\n  id              INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  slot_order      TEXT NOT NULL,\n  hidden_slots    TEXT NOT NULL DEFAULT '[]',\n  theme           TEXT NOT NULL DEFAULT '{}',\n  version         INTEGER NOT NULL DEFAULT 1,\n  updated_by      TEXT REFERENCES users(id),\n  updated_at      TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_sources (\n  id                   TEXT PRIMARY KEY,\n  display_name         TEXT NOT NULL,\n  owner                TEXT NOT NULL DEFAULT 'family',\n  status               TEXT NOT NULL DEFAULT 'planned',\n  transport            TEXT NOT NULL DEFAULT 'webhook_push',\n  writable_slots       TEXT NOT NULL DEFAULT '[]',\n  allowed_event_types  TEXT NOT NULL DEFAULT '[]',\n  default_autonomy     TEXT NOT NULL DEFAULT 'prep_and_show',\n  credential_ref       TEXT,\n  webhook_url          TEXT,\n  notes                TEXT,\n  created_at           TEXT NOT NULL,\n  updated_at           TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_webhook_receipts (\n  bot_id           TEXT NOT NULL REFERENCES bot_sources(id),\n  idempotency_key  TEXT NOT NULL,\n  received_at      TEXT NOT NULL,\n  PRIMARY KEY (bot_id, idempotency_key)\n);\n\nCREATE TABLE IF NOT EXISTS bus_events (\n  id               TEXT PRIMARY KEY,\n  type             TEXT NOT NULL,\n  direction        TEXT NOT NULL DEFAULT 'inbound_to_hub',\n  status           TEXT NOT NULL DEFAULT 'received',\n  source_kind      TEXT NOT NULL,\n  source_person    TEXT REFERENCES users(id),\n  source_bot       TEXT REFERENCES bot_sources(id),\n  source_surface   TEXT,\n  module_slot      TEXT REFERENCES module_slots(id),\n  payload          TEXT NOT NULL DEFAULT '{}',\n  tags             TEXT NOT NULL DEFAULT '[]',\n  actor_kind       TEXT NOT NULL,\n  actor_person     TEXT REFERENCES users(id),\n  actor_bot        TEXT REFERENCES bot_sources(id),\n  autonomy_tier    TEXT NOT NULL DEFAULT 'prep_and_show',\n  correlation_id   TEXT NOT NULL,\n  causation_id     TEXT REFERENCES bus_events(id),\n  idempotency_key  TEXT,\n  occurred_at      TEXT NOT NULL,\n  received_at      TEXT NOT NULL,\n  schema_version   INTEGER NOT NULL DEFAULT 1\n);\n\nCREATE TABLE IF NOT EXISTS routing_rules (\n  id                  TEXT PRIMARY KEY,\n  name                TEXT NOT NULL,\n  enabled             INTEGER NOT NULL DEFAULT 1,\n  priority            INTEGER NOT NULL DEFAULT 100,\n  match               TEXT NOT NULL,\n  target_kind         TEXT NOT NULL,\n  target_bot          TEXT REFERENCES bot_sources(id),\n  target_notify       TEXT NOT NULL DEFAULT '[]',\n  autonomy_tier       TEXT NOT NULL DEFAULT 'prep_and_show',\n  approval_policy     TEXT,\n  continue_matching   INTEGER NOT NULL DEFAULT 0,\n  max_chain_depth     INTEGER NOT NULL DEFAULT 3,\n  notes               TEXT,\n  updated_by          TEXT REFERENCES users(id),\n  updated_at          TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_dispatches (\n  id                  TEXT PRIMARY KEY,\n  event_id            TEXT NOT NULL REFERENCES bus_events(id),\n  correlation_id      TEXT NOT NULL,\n  routing_rule_id     TEXT REFERENCES routing_rules(id),\n  target_bot          TEXT NOT NULL REFERENCES bot_sources(id),\n  parent_dispatch_id  TEXT REFERENCES bot_dispatches(id),\n  chain_depth         INTEGER NOT NULL DEFAULT 0,\n  autonomy_tier       TEXT NOT NULL,\n  approval_policy     TEXT,\n  status              TEXT NOT NULL DEFAULT 'queued',\n  instruction         TEXT NOT NULL DEFAULT '{}',\n  prepared_result     TEXT,\n  result              TEXT,\n  attempts            INTEGER NOT NULL DEFAULT 0,\n  last_error          TEXT,\n  created_at          TEXT NOT NULL,\n  updated_at          TEXT NOT NULL,\n  dispatched_at       TEXT,\n  completed_at        TEXT,\n  approval_expires_at TEXT\n);\n\nCREATE TABLE IF NOT EXISTS dispatch_status_history (\n  id            INTEGER PRIMARY KEY AUTOINCREMENT,\n  dispatch_id   TEXT NOT NULL REFERENCES bot_dispatches(id) ON DELETE CASCADE,\n  from_status   TEXT,\n  to_status     TEXT NOT NULL,\n  actor_kind    TEXT NOT NULL,\n  actor_person  TEXT REFERENCES users(id),\n  actor_bot     TEXT REFERENCES bot_sources(id),\n  note          TEXT,\n  at            TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS dispatch_approvals (\n  id           TEXT PRIMARY KEY,\n  dispatch_id  TEXT NOT NULL REFERENCES bot_dispatches(id) ON DELETE CASCADE,\n  decided_by   TEXT NOT NULL REFERENCES users(id),\n  decision     TEXT NOT NULL,\n  note         TEXT,\n  decided_via  TEXT NOT NULL DEFAULT 'web',\n  chosen_option TEXT,\n  decided_at   TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS notification_rules (\n  id               TEXT PRIMARY KEY,\n  name             TEXT NOT NULL,\n  enabled          INTEGER NOT NULL DEFAULT 1,\n  trigger_event    TEXT NOT NULL,\n  module_slot      TEXT REFERENCES module_slots(id),\n  channel          TEXT NOT NULL,\n  recipients       TEXT NOT NULL DEFAULT 'both',\n  title_template   TEXT NOT NULL,\n  body_template    TEXT NOT NULL,\n  deep_link        TEXT,\n  updated_by       TEXT REFERENCES users(id),\n  updated_at       TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS notification_deliveries (\n  id               TEXT PRIMARY KEY,\n  device_id        TEXT REFERENCES devices(id) ON DELETE SET NULL,\n  recipient        TEXT NOT NULL REFERENCES users(id),\n  channel          TEXT NOT NULL,\n  payload          TEXT NOT NULL,\n  correlation_id   TEXT,\n  state            TEXT NOT NULL DEFAULT 'pending',\n  deliver_after    TEXT,\n  fcm_message_id   TEXT,\n  error            TEXT,\n  created_at       TEXT NOT NULL,\n  sent_at          TEXT\n);\n\nCREATE TABLE IF NOT EXISTS morning_brief_standups (\n  id            TEXT PRIMARY KEY,\n  brief_date    TEXT NOT NULL,\n  bot_id        TEXT NOT NULL REFERENCES bot_sources(id),\n  submission    TEXT NOT NULL,\n  submitted_at  TEXT NOT NULL,\n  UNIQUE (brief_date, bot_id)\n);\n\nCREATE TABLE IF NOT EXISTS morning_briefs (\n  id                 TEXT PRIMARY KEY,\n  brief_date         TEXT NOT NULL UNIQUE,\n  status             TEXT NOT NULL DEFAULT 'collecting',\n  sections           TEXT NOT NULL DEFAULT '[]',\n  received_from      TEXT NOT NULL DEFAULT '[]',\n  missing_from       TEXT NOT NULL DEFAULT '[]',\n  short_text         TEXT,\n  voice_script       TEXT,\n  voice_audio_url    TEXT,\n  voice_status       TEXT,\n  assembled_at       TEXT,\n  published_at       TEXT,\n  acknowledged_by    TEXT NOT NULL DEFAULT '[]'\n);\n\nCREATE TABLE IF NOT EXISTS audit_log (\n  id             INTEGER PRIMARY KEY AUTOINCREMENT,\n  at             TEXT NOT NULL,\n  actor_kind     TEXT NOT NULL,\n  actor_person   TEXT REFERENCES users(id),\n  actor_bot      TEXT REFERENCES bot_sources(id),\n  actor_system   TEXT,\n  action         TEXT NOT NULL,\n  entity_type    TEXT NOT NULL,\n  entity_id      TEXT NOT NULL,\n  module_slot    TEXT REFERENCES module_slots(id),\n  via            TEXT NOT NULL,\n  before_state   TEXT,\n  after_state    TEXT,\n  summary        TEXT NOT NULL\n);\n\nCREATE TRIGGER IF NOT EXISTS audit_log_no_update\nBEFORE UPDATE ON audit_log\nBEGIN\n  SELECT RAISE(ABORT, 'audit_log is append-only');\nEND;\n\nCREATE TRIGGER IF NOT EXISTS audit_log_no_delete\nBEFORE DELETE ON audit_log\nBEGIN\n  SELECT RAISE(ABORT, 'audit_log is append-only');\nEND;\n";
+
+// backend/src/db.ts
+var ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+function sqliteParams(params) {
+  return params.map((value) => {
+    if (typeof value === "boolean") return value ? 1 : 0;
+    if (value instanceof Date) return value.toISOString();
+    return value;
+  });
+}
+function toPg(sql) {
+  let i = 0;
+  return sql.replace(/\?/g, () => `$${++i}`);
+}
+var SqliteDb = class {
+  constructor(db) {
+    this.db = db;
+  }
+  db;
+  dialect = "sqlite";
+  async exec(sql) {
+    this.db.exec(sql);
+  }
+  async query(sql, params = []) {
+    const stmt = this.db.prepare(sql);
+    return stmt.all(...sqliteParams(params));
+  }
+  async queryOne(sql, params = []) {
+    const stmt = this.db.prepare(sql);
+    return stmt.get(...sqliteParams(params)) ?? void 0;
+  }
+  async run(sql, params = []) {
+    const stmt = this.db.prepare(sql);
+    stmt.run(...sqliteParams(params));
+  }
+  async close() {
+    this.db.close();
+  }
+};
+var PostgresDb = class {
+  constructor(pool) {
+    this.pool = pool;
+  }
+  pool;
+  dialect = "postgres";
+  async exec(sql) {
+    await this.pool.query(sql);
+  }
+  async query(sql, params = []) {
+    const result = await this.pool.query(toPg(sql), params);
+    return result.rows;
+  }
+  async queryOne(sql, params = []) {
+    const rows = await this.query(sql, params);
+    return rows[0];
+  }
+  async run(sql, params = []) {
+    await this.pool.query(toPg(sql), params);
+  }
+  async close() {
+    await this.pool.end();
+  }
+};
+function sqlitePath() {
+  if (process.env.SQLITE_PATH) return process.env.SQLITE_PATH;
+  const preferred = path.join(ROOT, "data", "opsal-family.sqlite");
+  try {
+    fs.mkdirSync(path.dirname(preferred), { recursive: true });
+    fs.accessSync(path.dirname(preferred), fs.constants.W_OK);
+    return preferred;
+  } catch {
+    return path.join("/tmp", "opsal-family.sqlite");
+  }
+}
+async function openDatabase() {
+  const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+  if (published && !process.env.DATABASE_URL?.trim()) {
+    throw new Error("DATABASE_URL is not set: declare the database in cursor-app.json and publish again");
+  }
+  if (process.env.DATABASE_URL) {
+    const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+    const db2 = new PostgresDb(pool);
+    const ready = await db2.queryOne("SELECT to_regclass('public.users') as name");
+    if (!ready?.name) {
+      await db2.exec(POSTGRES_SCHEMA);
+    }
+    await db2.exec(`
+      ALTER TABLE sessions DROP CONSTRAINT IF EXISTS sessions_auth_method_check;
+      ALTER TABLE sessions ADD CONSTRAINT sessions_auth_method_check
+        CHECK (auth_method IN ('passkey', 'google', 'magic_link', 'password'));
+      ALTER TABLE dispatch_approvals ADD COLUMN IF NOT EXISTS chosen_option jsonb;
+      CREATE TABLE IF NOT EXISTS bot_credentials (
+        bot_id text PRIMARY KEY REFERENCES bot_sources(id),
+        secret text NOT NULL
+      );
+    `);
+    return db2;
+  }
+  const file = sqlitePath();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const sqlite = new DatabaseSync(file);
+  sqlite.exec("PRAGMA foreign_keys = ON;");
+  const db = new SqliteDb(sqlite);
+  await db.exec(SQLITE_SCHEMA);
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS bot_credentials (
+      bot_id TEXT PRIMARY KEY REFERENCES bot_sources(id),
+      secret TEXT NOT NULL
+    );
+  `);
+  return db;
+}
+function jsonParam(db, value) {
+  void db;
+  return JSON.stringify(value ?? null);
+}
+
+// backend/src/audit.ts
+init_util();
+async function writeAudit(db, entry) {
+  await db.run(
+    `INSERT INTO audit_log (at, actor_kind, actor_person, actor_bot, actor_system, action, entity_type, entity_id, module_slot, via, before_state, after_state, summary)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      nowIso(),
+      entry.actor.kind,
+      entry.actor.kind === "person" ? entry.actor.personId : null,
+      entry.actor.kind === "bot" ? entry.actor.botId : null,
+      entry.actor.kind === "system" ? entry.actor.component : null,
+      entry.action,
+      entry.entityType,
+      entry.entityId,
+      entry.moduleSlot ?? null,
+      entry.via,
+      entry.before == null ? null : jsonParam(db, entry.before),
+      entry.after == null ? null : jsonParam(db, entry.after),
+      entry.summary
+    ]
+  );
+}
+function personActor(personId) {
+  return { kind: "person", personId };
+}
+
+// shared/bot-bridge.ts
+var BOT_SOURCES = [
+  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot."], defaultAutonomy: "prep_and_show" },
+  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
+  { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
+  { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
+  { id: "ramit-bot", displayName: "Ramit Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["finance", "retirement"], allowedEventTypes: ["brief.", "finance.", "retirement."], defaultAutonomy: "prep_and_show" },
+  { id: "homeschool-bot", displayName: "Homeschool Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["homeschool"], allowedEventTypes: ["brief.", "homeschool."], defaultAutonomy: "prep_and_show" },
+  { id: "mark", displayName: "Mark", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "purchases"], allowedEventTypes: ["brief.", "todo.", "purchase.", "listing."], defaultAutonomy: "prep_and_show", notes: "Buying and selling. Cannot read Summer's Boss Bot chats, so route its to-dos through the shared Family To-Do List." },
+  { id: "scratch-pad", displayName: "Scratch Pad", owner: "bruce", status: "private", transport: "manual_relay", writableSlots: [], allowedEventTypes: ["idea.promoted"], defaultAutonomy: "always_ask", notes: 'Private riff space. Only emits idea.promoted after Bruce explicitly says "promote this"; then Bruce and Chief Bot decide together.' },
+  { id: "vacation-planner", displayName: "Vacation Planner", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["vacation"], allowedEventTypes: ["brief.", "trip."], defaultAutonomy: "prep_and_show" },
+  { id: "maintenance", displayName: "Maintenance", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos"], allowedEventTypes: ["brief.", "maintenance.", "todo."], defaultAutonomy: "prep_and_show" },
+  { id: "healthcare", displayName: "Healthcare", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos", "goals"], allowedEventTypes: ["brief.", "health.", "appointment."], defaultAutonomy: "always_ask" },
+  { id: "call-bot", displayName: "Call Bot", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos"], allowedEventTypes: ["call.", "appointment."], defaultAutonomy: "always_ask", notes: "Places phone calls on the family's behalf; always human-approved before dialing." }
+];
+var DEFAULT_BRIEF_SCHEDULE = {
+  timezone: "America/Los_Angeles",
+  standupDeadline: "05:30",
+  assembleAt: "05:45",
+  publishBy: "06:00",
+  expectedSpecialists: ["cal", "meal-bot", "ramit-bot", "homeschool-bot", "mark", "summer-boss-bot", "chief-bot"]
+};
+
+// backend/src/push.ts
+import crypto3 from "node:crypto";
+
+// shared/notifications.ts
+var NOTIFICATION_CHANNELS = {
+  urgent: {
+    id: "urgent",
+    name: "Urgent",
+    description: "Time-critical family alerts that should reach you right away.",
+    importance: "high",
+    sound: "alert",
+    vibration: true,
+    headsUp: true,
+    bypassQuietHours: true,
+    lockScreenVisibility: "private"
+  },
+  approvals: {
+    id: "approvals",
+    name: "Approvals",
+    description: "A bot prepared something that needs a yes or no (prep & show / always ask).",
+    importance: "high",
+    sound: "default",
+    vibration: true,
+    headsUp: true,
+    bypassQuietHours: false,
+    lockScreenVisibility: "private"
+  },
+  morning_brief: {
+    id: "morning_brief",
+    name: "Morning Meeting Brief",
+    description: "The daily unified brief, ready before 6:00 AM PT.",
+    importance: "default",
+    sound: "soft",
+    vibration: false,
+    headsUp: false,
+    bypassQuietHours: false,
+    lockScreenVisibility: "private"
+  },
+  bot_updates: {
+    id: "bot_updates",
+    name: "Bot updates",
+    description: "Status flowing back from bots (listing posted, appointment booked, and so on).",
+    importance: "default",
+    sound: "default",
+    vibration: true,
+    headsUp: false,
+    bypassQuietHours: false,
+    lockScreenVisibility: "private"
+  },
+  gentle_nudge: {
+    id: "gentle_nudge",
+    name: "Gentle nudges",
+    description: "Low-pressure reminders and 1\u20132 doable wins.",
+    importance: "low",
+    sound: "none",
+    vibration: false,
+    headsUp: false,
+    bypassQuietHours: false,
+    lockScreenVisibility: "private"
+  }
+};
+var DEFAULT_QUIET_HOURS = {
+  bruce: {
+    personId: "bruce",
+    enabled: true,
+    timezone: "America/Los_Angeles",
+    windows: [{ days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], start: "21:30", end: "06:00" }],
+    behavior: "hold_until_end",
+    allowChannels: ["urgent"]
+  },
+  summer: {
+    personId: "summer",
+    enabled: true,
+    timezone: "America/Los_Angeles",
+    windows: [{ days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], start: "21:30", end: "06:00" }],
+    behavior: "hold_until_end",
+    allowChannels: ["urgent"]
+  }
+};
+
+// backend/src/push.ts
+init_util();
+function fcmConfigured() {
+  return Boolean(
+    process.env.FCM_PROJECT_ID && (process.env.FCM_SERVICE_ACCOUNT_JSON || process.env.FCM_CLIENT_EMAIL && process.env.FCM_PRIVATE_KEY)
+  );
+}
+function loadServiceAccount() {
+  if (process.env.FCM_SERVICE_ACCOUNT_JSON) {
+    try {
+      return JSON.parse(process.env.FCM_SERVICE_ACCOUNT_JSON);
+    } catch {
+      return null;
+    }
+  }
+  if (process.env.FCM_CLIENT_EMAIL && process.env.FCM_PRIVATE_KEY) {
+    return {
+      client_email: process.env.FCM_CLIENT_EMAIL,
+      private_key: process.env.FCM_PRIVATE_KEY.replace(/\\n/g, "\n"),
+      project_id: process.env.FCM_PROJECT_ID
+    };
+  }
+  return null;
+}
+async function googleAccessToken() {
+  const account = loadServiceAccount();
+  if (!account) return null;
+  const now = Math.floor(Date.now() / 1e3);
+  const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+  const claim = Buffer.from(
+    JSON.stringify({
+      iss: account.client_email,
+      scope: "https://www.googleapis.com/auth/firebase.messaging",
+      aud: "https://oauth2.googleapis.com/token",
+      iat: now,
+      exp: now + 3600
+    })
+  ).toString("base64url");
+  const signer = crypto3.createSign("RSA-SHA256");
+  signer.update(`${header}.${claim}`);
+  const jwt = `${header}.${claim}.${signer.sign(account.private_key, "base64url")}`;
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+      assertion: jwt
+    })
+  });
+  if (!response.ok) return null;
+  const body = await response.json();
+  return body.access_token ?? null;
+}
+function policyFromRow(row) {
+  return {
+    personId: String(row.user_id),
+    enabled: row.enabled === true || row.enabled === 1,
+    timezone: "America/Los_Angeles",
+    windows: parseJson(row.windows, []),
+    behavior: String(row.behavior),
+    allowChannels: asArray(row.allow_channels),
+    shiftAware: row.shift_aware === true || row.shift_aware === 1
+  };
+}
+function inQuietHours(policy, at = /* @__PURE__ */ new Date()) {
+  if (!policy.enabled) return false;
+  const day = weekdayInPt(at);
+  const minutes = minutesInPt(at);
+  return policy.windows.some((window) => {
+    if (!window.days.includes(day) && !crossesIntoToday(window, day, minutes)) return false;
+    const start = parseHm(window.start);
+    const end = parseHm(window.end);
+    if (start === end) return true;
+    if (start < end) return window.days.includes(day) && minutes >= start && minutes < end;
+    if (window.days.includes(day) && minutes >= start) return true;
+    const yesterday = previousDay(day);
+    return window.days.includes(yesterday) && minutes < end;
+  });
+}
+function previousDay(day) {
+  const order = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const idx = order.indexOf(day);
+  return order[(idx + 6) % 7];
+}
+function crossesIntoToday(window, day, minutes) {
+  const start = parseHm(window.start);
+  const end = parseHm(window.end);
+  if (start < end) return false;
+  return window.days.includes(previousDay(day)) && minutes < end;
+}
+async function dispatchPush(db, recipients, payload) {
+  const createdAt = nowIso();
+  const notificationId = payload.notificationId ?? uuid();
+  const full = { ...payload, notificationId, createdAt };
+  for (const person of recipients) {
+    const policyRow = await db.queryOne("SELECT * FROM quiet_hours_policies WHERE user_id = ?", [person]);
+    const policy = policyRow ? policyFromRow(policyRow) : null;
+    const channel = NOTIFICATION_CHANNELS[full.channel];
+    const quiet = policy ? inQuietHours(policy) : false;
+    const allowedThrough = policy?.allowChannels.includes(full.channel) || channel.bypassQuietHours;
+    let state = "pending";
+    let deliverAfter = null;
+    if (quiet && policy && !allowedThrough) {
+      if (policy.behavior === "drop_if_stale") state = "dropped";
+      else if (policy.behavior === "hold_until_end") {
+        state = "held_quiet_hours";
+        deliverAfter = createdAt;
+      }
+    }
+    const devices = await db.query("SELECT * FROM devices WHERE owner_id = ? AND invalidated_at IS NULL", [person]);
+    if (devices.length === 0) {
+      await db.run(
+        `INSERT INTO notification_deliveries (id, device_id, recipient, channel, payload, correlation_id, state, deliver_after, error, created_at)
+         VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          uuid(),
+          person,
+          full.channel,
+          jsonParam(db, full),
+          full.correlationId ?? null,
+          fcmConfigured() ? state : "sent",
+          deliverAfter,
+          fcmConfigured() ? null : "FCM credentials not configured; delivery stubbed and logged",
+          createdAt
+        ]
+      );
+      console.log(`[push] stub ${full.channel} -> ${person}: ${full.title} (${full.deepLink})`);
+      continue;
+    }
+    for (const device of devices) {
+      const enabled = asArray(device.enabled_channels);
+      if (enabled.length && !enabled.includes(full.channel)) continue;
+      const deliveryId = uuid();
+      if (!fcmConfigured()) {
+        await db.run(
+          `INSERT INTO notification_deliveries (id, device_id, recipient, channel, payload, correlation_id, state, error, created_at, sent_at)
+           VALUES (?, ?, ?, ?, ?, ?, 'sent', ?, ?, ?)`,
+          [
+            deliveryId,
+            String(device.id),
+            person,
+            full.channel,
+            jsonParam(db, full),
+            full.correlationId ?? null,
+            "FCM credentials not configured; delivery stubbed and logged",
+            createdAt,
+            createdAt
+          ]
+        );
+        console.log(`[push] stub ${full.channel} -> ${person}/${device.id}: ${full.title}`);
+        continue;
+      }
+      if (state === "held_quiet_hours" || state === "dropped") {
+        await db.run(
+          `INSERT INTO notification_deliveries (id, device_id, recipient, channel, payload, correlation_id, state, deliver_after, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [deliveryId, String(device.id), person, full.channel, jsonParam(db, full), full.correlationId ?? null, state, deliverAfter, createdAt]
+        );
+        continue;
+      }
+      try {
+        const token = await googleAccessToken();
+        const projectId = process.env.FCM_PROJECT_ID;
+        if (!token || !projectId || !device.push_token) throw new Error("fcm_unavailable");
+        const response = await fetch(`https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: {
+              token: String(device.push_token),
+              data: Object.fromEntries(Object.entries(full).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)])),
+              android: {
+                priority: full.channel === "urgent" || full.channel === "approvals" ? "HIGH" : "NORMAL",
+                collapse_key: full.collapseKey
+              }
+            }
+          })
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          if (body.error?.status === "UNREGISTERED" || body.error?.message?.includes("UNREGISTERED")) {
+            await db.run("UPDATE devices SET invalidated_at = ? WHERE id = ?", [nowIso(), String(device.id)]);
+          }
+          throw new Error(body.error?.message || "fcm_send_failed");
+        }
+        await db.run(
+          `INSERT INTO notification_deliveries (id, device_id, recipient, channel, payload, correlation_id, state, fcm_message_id, created_at, sent_at)
+           VALUES (?, ?, ?, ?, ?, ?, 'sent', ?, ?, ?)`,
+          [deliveryId, String(device.id), person, full.channel, jsonParam(db, full), full.correlationId ?? null, body.name ?? null, createdAt, nowIso()]
+        );
+      } catch (error) {
+        await db.run(
+          `INSERT INTO notification_deliveries (id, device_id, recipient, channel, payload, correlation_id, state, error, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, 'failed', ?, ?)`,
+          [
+            deliveryId,
+            String(device.id),
+            person,
+            full.channel,
+            jsonParam(db, full),
+            full.correlationId ?? null,
+            error instanceof Error ? error.message : "send_failed",
+            createdAt
+          ]
+        );
+      }
+    }
+  }
+}
+
+// backend/src/brief.ts
+init_util();
+var SECTION_TITLES = {
+  today_top_wins: "Today's top wins",
+  decisions_waiting: "Decisions waiting",
+  approvals_pending: "Approvals pending",
+  horizon_deadlines: "Horizon deadlines",
+  meals_today: "Meals today",
+  groceries: "Groceries",
+  homeschool: "Homeschool",
+  money: "Money",
+  bot_status: "Bot status",
+  calendar: "Calendar"
+};
+async function recordStandup(db, submission) {
+  const existing = await db.queryOne("SELECT id FROM morning_brief_standups WHERE brief_date = ? AND bot_id = ?", [
+    submission.briefDate,
+    submission.botId
+  ]);
+  if (existing) {
+    await db.run("UPDATE morning_brief_standups SET submission = ?, submitted_at = ? WHERE id = ?", [
+      jsonParam(db, submission),
+      submission.submittedAt || nowIso(),
+      String(existing.id)
+    ]);
+  } else {
+    await db.run("INSERT INTO morning_brief_standups (id, brief_date, bot_id, submission, submitted_at) VALUES (?, ?, ?, ?, ?)", [
+      uuid(),
+      submission.briefDate,
+      submission.botId,
+      jsonParam(db, submission),
+      submission.submittedAt || nowIso()
+    ]);
+  }
+  await assembleBrief(db, submission.briefDate);
+}
+async function assembleBrief(db, briefDate) {
+  const standups = await db.query("SELECT * FROM morning_brief_standups WHERE brief_date = ?", [briefDate]);
+  const received = standups.map((row) => String(row.bot_id));
+  const missing = DEFAULT_BRIEF_SCHEDULE.expectedSpecialists.filter((id2) => !received.includes(id2));
+  const buckets = /* @__PURE__ */ new Map();
+  const shorts = [];
+  for (const row of standups) {
+    const submission = parseJson(row.submission, {
+      botId: String(row.bot_id),
+      briefDate,
+      submittedAt: String(row.submitted_at),
+      sections: {}
+    });
+    if (submission.shortSummary?.length) shorts.push(...submission.shortSummary.slice(0, 2));
+    for (const [kind, items] of Object.entries(submission.sections ?? {})) {
+      const bucket = buckets.get(kind) ?? { items: [], bots: /* @__PURE__ */ new Set() };
+      bucket.items.push(...items ?? []);
+      bucket.bots.add(submission.botId);
+      buckets.set(kind, bucket);
+    }
+  }
+  const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval'");
+  if (pending.length) {
+    const bucket = buckets.get("approvals_pending") ?? { items: [], bots: /* @__PURE__ */ new Set() };
+    bucket.items.push({ title: `${pending.length} approval${pending.length === 1 ? "" : "s"} waiting`, deepLink: "opsalfamily://board" });
+    buckets.set("approvals_pending", bucket);
+  }
+  const sections = [...buckets.entries()].map(([kind, bucket]) => ({
+    kind,
+    title: SECTION_TITLES[kind] ?? kind,
+    items: bucket.items,
+    contributedBy: [...bucket.bots]
+  }));
+  const shortText = (shorts.length ? shorts : ["Morning brief is collecting standups."]).slice(0, 5).join("\n");
+  const voiceScript = `Good morning. ${shortText.replace(/\n/g, " ")} That's the 60-second family brief.`;
+  const existing = await db.queryOne("SELECT * FROM morning_briefs WHERE brief_date = ?", [briefDate]);
+  const id = existing ? String(existing.id) : uuid();
+  const status = existing?.status === "published" ? "published" : "assembled";
+  if (existing) {
+    await db.run(
+      `UPDATE morning_briefs SET status = ?, sections = ?, received_from = ?, missing_from = ?, short_text = ?, voice_script = ?, voice_status = ?, assembled_at = ? WHERE id = ?`,
+      [
+        status,
+        jsonParam(db, sections),
+        db.dialect === "sqlite" ? jsonParam(db, received) : `{${received.join(",")}}`,
+        db.dialect === "sqlite" ? jsonParam(db, missing) : `{${missing.join(",")}}`,
+        shortText,
+        voiceScript,
+        "ready",
+        nowIso(),
+        id
+      ]
+    );
+  } else {
+    await db.run(
+      `INSERT INTO morning_briefs (id, brief_date, status, sections, received_from, missing_from, short_text, voice_script, voice_status, assembled_at, acknowledged_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)`,
+      [
+        id,
+        briefDate,
+        status,
+        jsonParam(db, sections),
+        db.dialect === "sqlite" ? jsonParam(db, received) : `{${received.join(",")}}`,
+        db.dialect === "sqlite" ? jsonParam(db, missing) : `{${missing.join(",")}}`,
+        shortText,
+        voiceScript,
+        nowIso(),
+        db.dialect === "sqlite" ? "[]" : "{}"
+      ]
+    );
+  }
+  return await getBrief(db, briefDate);
+}
+async function getBrief(db, briefDate) {
+  const row = await db.queryOne("SELECT * FROM morning_briefs WHERE brief_date = ?", [briefDate]);
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    briefDate: String(row.brief_date),
+    status: String(row.status),
+    targetPublishLocalTime: "06:00",
+    timezone: "America/Los_Angeles",
+    sections: parseJson(row.sections, []),
+    receivedFrom: asArray(row.received_from),
+    missingFrom: asArray(row.missing_from),
+    shortText: String(row.short_text ?? ""),
+    voice: {
+      script: String(row.voice_script ?? ""),
+      audioUrl: row.voice_audio_url ? String(row.voice_audio_url) : void 0,
+      durationSeconds: 60,
+      status: row.voice_status ?? "pending"
+    },
+    assembledBy: { kind: "system", component: "scheduler" },
+    publishedAt: row.published_at ? String(row.published_at) : void 0,
+    acknowledgedBy: asArray(row.acknowledged_by)
+  };
+}
+async function latestBrief(db) {
+  const today = todayInPt();
+  const assembled = await assembleBrief(db, today);
+  if (assembled) return assembled;
+  const row = await db.queryOne("SELECT brief_date FROM morning_briefs ORDER BY brief_date DESC LIMIT 1");
+  return row ? getBrief(db, String(row.brief_date)) : null;
+}
+async function publishBrief(db, briefDate) {
+  const brief = await getBrief(db, briefDate) ?? await assembleBrief(db, briefDate);
+  await db.run("UPDATE morning_briefs SET status = 'published', published_at = ? WHERE brief_date = ?", [nowIso(), briefDate]);
+  await dispatchPush(db, ["bruce", "summer"], {
+    channel: "morning_brief",
+    priority: "normal",
+    title: "Morning Meeting Brief",
+    body: brief.shortText.split("\n")[0] || "Your family brief is ready.",
+    deepLink: `opsalfamily://brief/${briefDate}`
+  });
+  return await getBrief(db, briefDate);
+}
+
+// shared/event-bus.ts
+var DISPATCH_TRANSITIONS = {
+  queued: ["awaiting_approval", "dispatched", "cancelled"],
+  awaiting_approval: ["approved", "rejected", "expired", "cancelled"],
+  approved: ["dispatched", "cancelled"],
+  dispatched: ["in_progress", "awaiting_approval", "completed", "failed", "cancelled"],
+  in_progress: ["in_progress", "awaiting_approval", "completed", "failed", "cancelled"],
+  rejected: [],
+  completed: [],
+  failed: ["queued"],
+  cancelled: [],
+  expired: []
+};
+function canTransition(from, to) {
+  return DISPATCH_TRANSITIONS[from].includes(to);
+}
+function initialDispatchStatus(tier) {
+  return tier === "always_ask" ? "awaiting_approval" : "queued";
+}
+var DEFAULT_ROUTING_RULES = [
+  {
+    id: "route-sell-to-mark",
+    name: "Sell requests go to Mark",
+    enabled: true,
+    priority: 10,
+    match: {
+      eventTypes: ["purchase.sell_requested", "todo.created", "todo.tagged"],
+      anyTags: ["sell", "marketplace", "facebook_marketplace"]
+    },
+    target: { kind: "bot", botId: "mark" },
+    autonomyTier: "prep_and_show",
+    approvalPolicy: "either_admin",
+    notes: "Mark drafts the listing; posting publicly requires a human yes."
+  },
+  {
+    id: "route-buy-to-mark",
+    name: "Buy/research requests go to Mark",
+    enabled: true,
+    priority: 20,
+    match: { eventTypes: ["purchase.buy_requested", "purchase.research_requested"] },
+    target: { kind: "bot", botId: "mark" },
+    autonomyTier: "prep_and_show",
+    approvalPolicy: "either_admin"
+  },
+  {
+    id: "route-mark-listing-status",
+    name: "Mark listing/sale status flows back to the board",
+    enabled: true,
+    priority: 10,
+    match: { eventTypes: ["listing.*", "purchase.status_updated"], sourceBots: ["mark"] },
+    target: { kind: "board", notify: "both" },
+    autonomyTier: "auto",
+    notes: "Status updates are informational board writes; notify both with bot_updates pushes."
+  },
+  {
+    id: "route-health-appointment-needed",
+    name: "Healthcare flags needed appointment -> Call Bot (always ask)",
+    enabled: true,
+    priority: 10,
+    match: { eventTypes: ["health.appointment_needed", "appointment.needed"], sourceBots: ["healthcare"] },
+    target: { kind: "bot", botId: "call-bot" },
+    autonomyTier: "always_ask",
+    approvalPolicy: "either_admin",
+    maxChainDepth: 3,
+    notes: "Human picks/confirms the date and approves before Call Bot dials the office."
+  },
+  {
+    id: "route-appointment-booked",
+    name: "Booking confirmation flows back to the board",
+    enabled: true,
+    priority: 10,
+    match: { eventTypes: ["appointment.booked", "call.completed"], sourceBots: ["call-bot"] },
+    target: { kind: "board", notify: "both" },
+    autonomyTier: "auto"
+  },
+  {
+    id: "route-meals-to-meal-bot",
+    name: "Meal plan day due goes to Meal Bot",
+    enabled: true,
+    priority: 30,
+    match: { eventTypes: ["meal.plan_day_due"] },
+    target: { kind: "bot", botId: "meal-bot" },
+    autonomyTier: "prep_and_show"
+  },
+  {
+    id: "route-homeschool-to-homeschool-bot",
+    name: "Homeschool prep requests go to Homeschool Bot",
+    enabled: true,
+    priority: 30,
+    match: { eventTypes: ["homeschool.*"], moduleSlots: ["homeschool"] },
+    target: { kind: "bot", botId: "homeschool-bot" },
+    autonomyTier: "prep_and_show"
+  },
+  {
+    id: "route-trip-to-vacation-planner",
+    name: "Trip planning goes to Vacation Planner (future bot)",
+    enabled: false,
+    priority: 30,
+    match: { eventTypes: ["trip.planning_started"] },
+    target: { kind: "bot", botId: "vacation-planner" },
+    autonomyTier: "prep_and_show"
+  },
+  {
+    id: "route-maintenance-to-maintenance-bot",
+    name: "Home maintenance to-dos go to Maintenance (future bot)",
+    enabled: false,
+    priority: 30,
+    match: { eventTypes: ["todo.created", "todo.tagged"], anyTags: ["maintenance"], moduleSlots: ["todos"] },
+    target: { kind: "bot", botId: "maintenance" },
+    autonomyTier: "prep_and_show"
+  },
+  {
+    id: "route-brief-standup",
+    name: "Specialist standups go to the Morning Brief collector",
+    enabled: true,
+    priority: 5,
+    match: { eventTypes: ["brief.standup_submitted"] },
+    target: { kind: "brief_collector" },
+    autonomyTier: "auto"
+  },
+  {
+    id: "route-scratch-pad-promoted",
+    name: "Promoted Scratch Pad ideas go to the board for Bruce + Chief Bot review",
+    enabled: true,
+    priority: 5,
+    match: { eventTypes: ["idea.promoted"], sourceBots: ["scratch-pad"] },
+    target: { kind: "board", notify: ["bruce"] },
+    autonomyTier: "always_ask",
+    approvalPolicy: "bruce_only",
+    notes: 'Only fires after Bruce explicitly says "promote this".'
+  }
+];
+function typeMatches(pattern, type) {
+  if (pattern === "*") return true;
+  if (pattern.endsWith(".*")) return type.startsWith(pattern.slice(0, -1));
+  return pattern === type;
+}
+function ruleMatches(rule, event) {
+  if (!rule.enabled) return false;
+  const m = rule.match;
+  if (!m.eventTypes.some((p) => typeMatches(p, event.type))) return false;
+  if (m.allTags && !m.allTags.every((t) => event.tags.includes(t))) return false;
+  if (m.anyTags && !m.anyTags.some((t) => event.tags.includes(t))) return false;
+  if (m.moduleSlots && (!event.moduleSlot || !m.moduleSlots.includes(event.moduleSlot))) return false;
+  if (m.sourceBots && (event.source.kind !== "bot" || !m.sourceBots.includes(event.source.botId))) return false;
+  if (m.payloadEquals) {
+    for (const [k, v] of Object.entries(m.payloadEquals)) {
+      if (event.payload[k] !== v) return false;
+    }
+  }
+  return true;
+}
+function routeEvent(event, rules = DEFAULT_ROUTING_RULES) {
+  const sorted = [...rules].sort((a, b) => a.priority - b.priority);
+  const hits = [];
+  for (const rule of sorted) {
+    if (!ruleMatches(rule, event)) continue;
+    hits.push(rule);
+    if (!rule.continueMatching) break;
+  }
+  return hits;
+}
+
+// backend/src/rows.ts
+init_util();
+function actorFromRow(row, prefix = "actor") {
+  const kind = String(row[`${prefix}_kind`] ?? row.updated_by_kind ?? "system");
+  if (kind === "person") {
+    return { kind: "person", personId: String(row[`${prefix}_person`] ?? row.updated_by_person) };
+  }
+  if (kind === "bot") {
+    return { kind: "bot", botId: String(row[`${prefix}_bot`] ?? row.updated_by_bot ?? "unknown") };
+  }
+  return { kind: "system", component: "bot-hub" };
+}
+function eventFromRow(row) {
+  const sourceKind = String(row.source_kind);
+  const source = sourceKind === "bot" ? { kind: "bot", botId: String(row.source_bot) } : sourceKind === "app" ? { kind: "app", personId: String(row.source_person), surface: row.source_surface === "android" ? "android" : "web" } : { kind: "system", component: "bot-hub" };
+  return {
+    id: String(row.id),
+    type: String(row.type),
+    source,
+    moduleSlot: row.module_slot ? String(row.module_slot) : void 0,
+    payload: parseJson(row.payload, {}),
+    actor: actorFromRow(row),
+    autonomyTier: String(row.autonomy_tier),
+    correlationId: String(row.correlation_id),
+    causationId: row.causation_id ? String(row.causation_id) : void 0,
+    direction: String(row.direction),
+    status: String(row.status),
+    tags: asArray(row.tags),
+    idempotencyKey: row.idempotency_key ? String(row.idempotency_key) : void 0,
+    occurredAt: String(row.occurred_at),
+    receivedAt: String(row.received_at),
+    schemaVersion: 1
+  };
+}
+function ruleFromRow(row) {
+  const targetKind = String(row.target_kind);
+  const notify = asArray(row.target_notify);
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    enabled: row.enabled === true || row.enabled === 1,
+    priority: Number(row.priority),
+    match: parseJson(row.match, { eventTypes: [] }),
+    target: targetKind === "bot" ? { kind: "bot", botId: String(row.target_bot) } : targetKind === "brief_collector" ? { kind: "brief_collector" } : { kind: "board", notify: notify.length === 2 ? "both" : notify },
+    autonomyTier: String(row.autonomy_tier),
+    approvalPolicy: row.approval_policy ? String(row.approval_policy) : void 0,
+    continueMatching: row.continue_matching === true || row.continue_matching === 1,
+    maxChainDepth: Number(row.max_chain_depth ?? 3),
+    notes: row.notes ? String(row.notes) : void 0,
+    updatedBy: row.updated_by ? String(row.updated_by) : void 0,
+    updatedAt: row.updated_at ? String(row.updated_at) : void 0
+  };
+}
+function dispatchFromRow(row, history = [], approvals = []) {
+  return {
+    id: String(row.id),
+    eventId: String(row.event_id),
+    correlationId: String(row.correlation_id),
+    routingRuleId: String(row.routing_rule_id ?? ""),
+    targetBot: String(row.target_bot),
+    chainDepth: Number(row.chain_depth ?? 0),
+    parentDispatchId: row.parent_dispatch_id ? String(row.parent_dispatch_id) : void 0,
+    autonomyTier: String(row.autonomy_tier),
+    approvalPolicy: row.approval_policy ? String(row.approval_policy) : void 0,
+    status: String(row.status),
+    instruction: parseJson(row.instruction, {}),
+    preparedResult: row.prepared_result ? parseJson(row.prepared_result, {}) : void 0,
+    approvals: approvals.map((a) => ({
+      dispatchId: String(row.id),
+      decidedBy: String(a.decided_by),
+      decision: String(a.decision),
+      note: a.note ? String(a.note) : void 0,
+      decidedAt: String(a.decided_at),
+      decidedVia: String(a.decided_via)
+    })),
+    attempts: Number(row.attempts ?? 0),
+    history: history.map((h) => ({
+      from: h.from_status ? String(h.from_status) : "queued",
+      to: String(h.to_status),
+      at: String(h.at),
+      by: actorFromRow(h),
+      note: h.note ? String(h.note) : void 0
+    })),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    completedAt: row.completed_at ? String(row.completed_at) : void 0,
+    error: row.last_error ? String(row.last_error) : void 0
+  };
+}
+function itemFromRow(row) {
+  return {
+    id: String(row.id),
+    slotId: String(row.slot_id),
+    kind: String(row.kind),
+    title: String(row.title),
+    status: String(row.status),
+    tags: asArray(row.tags),
+    data: parseJson(row.data, {}),
+    ownerId: row.owner_id ? String(row.owner_id) : null,
+    version: Number(row.version),
+    updatedBy: actorFromRow(row, "updated_by"),
+    updatedAt: String(row.updated_at),
+    createdAt: String(row.created_at)
+  };
+}
+
+// backend/src/hub.ts
+init_util();
+async function loadRules(db) {
+  const rows = await db.query("SELECT * FROM routing_rules");
+  return rows.map(ruleFromRow);
+}
+async function transition(db, dispatchId, to, actor, note) {
+  const row = await db.queryOne("SELECT * FROM bot_dispatches WHERE id = ?", [dispatchId]);
+  if (!row) throw new Error("dispatch_not_found");
+  const from = String(row.status);
+  if (from !== to && !canTransition(from, to) && !(from === "queued" && to === "awaiting_approval")) {
+    throw new Error(`illegal_transition:${from}->${to}`);
+  }
+  const at = nowIso();
+  await db.run("UPDATE bot_dispatches SET status = ?, updated_at = ?, dispatched_at = COALESCE(dispatched_at, ?), completed_at = CASE WHEN ? IN ('completed', 'failed', 'rejected', 'cancelled', 'expired') THEN ? ELSE completed_at END WHERE id = ?", [
+    to,
+    at,
+    to === "dispatched" ? at : null,
+    to,
+    at,
+    dispatchId
+  ]);
+  await db.run(
+    `INSERT INTO dispatch_status_history (dispatch_id, from_status, to_status, actor_kind, actor_person, actor_bot, note, at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      dispatchId,
+      from,
+      to,
+      actor.kind,
+      actor.kind === "person" ? actor.personId : null,
+      actor.kind === "bot" ? actor.botId : null,
+      note ?? null,
+      at
+    ]
+  );
+}
+async function getDispatch(db, id) {
+  const row = await db.queryOne("SELECT * FROM bot_dispatches WHERE id = ?", [id]);
+  if (!row) return null;
+  const history = await db.query("SELECT * FROM dispatch_status_history WHERE dispatch_id = ? ORDER BY id ASC", [id]);
+  const approvals = await db.query("SELECT * FROM dispatch_approvals WHERE dispatch_id = ? ORDER BY decided_at ASC", [id]);
+  return dispatchFromRow(row, history, approvals);
+}
+async function applyBoardUpdates(db, botId, updates, actor) {
+  if (!updates?.length) return;
+  const bot = await db.queryOne("SELECT writable_slots FROM bot_sources WHERE id = ?", [botId]);
+  const writable = bot ? typeof bot.writable_slots === "string" ? JSON.parse(String(bot.writable_slots)) : bot.writable_slots : [];
+  const allowed = Array.isArray(writable) ? writable.map(String) : [];
+  for (const update of updates) {
+    if (!allowed.includes(update.moduleSlot) && botId !== "mark" && botId !== "call-bot") continue;
+    const at = nowIso();
+    if (update.operation === "create") {
+      const id = uuid();
+      await db.run(
+        `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_bot, updated_by_kind, updated_by_bot, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'bot', ?, 'bot', ?, ?, ?)`,
+        [
+          id,
+          update.moduleSlot,
+          String(update.fields.kind ?? "item"),
+          String(update.fields.title ?? "Bot update"),
+          String(update.fields.status ?? "open"),
+          db.dialect === "sqlite" ? jsonParam(db, update.fields.tags ?? []) : `{${(update.fields.tags ?? []).join(",")}}`,
+          jsonParam(db, update.fields),
+          update.fields.ownerId ?? null,
+          botId,
+          botId,
+          at,
+          at
+        ]
+      );
+      await writeAudit(db, {
+        actor,
+        action: "create",
+        entityType: "module_item",
+        entityId: id,
+        moduleSlot: update.moduleSlot,
+        via: "bot_hub",
+        after: update.fields,
+        summary: `${botId} created a board item`
+      });
+      continue;
+    }
+    if (!update.itemId) continue;
+    const item = await db.queryOne("SELECT * FROM module_items WHERE id = ? AND deleted_at IS NULL", [update.itemId]);
+    if (!item) continue;
+    const data = { ...parseJson(item.data, {}), ...update.fields };
+    const status = update.operation === "complete" ? "done" : String(update.fields.status ?? item.status);
+    const title = String(update.fields.title ?? item.title);
+    await db.run(
+      "UPDATE module_items SET title = ?, status = ?, data = ?, version = version + 1, updated_by_kind = ?, updated_by_bot = ?, updated_at = ? WHERE id = ?",
+      [title, status, jsonParam(db, data), "bot", botId, at, update.itemId]
+    );
+    await writeAudit(db, {
+      actor,
+      action: update.operation === "complete" ? "complete" : "update",
+      entityType: "module_item",
+      entityId: update.itemId,
+      moduleSlot: update.moduleSlot,
+      via: "bot_hub",
+      before: item,
+      after: { title, status, data },
+      summary: `${botId} updated a board item`
+    });
+  }
+}
+async function simulateBot(db, dispatchId) {
+  const dispatch = await getDispatch(db, dispatchId);
+  if (!dispatch) return;
+  if (dispatch.targetBot === "mark" && dispatch.autonomyTier === "prep_and_show" && dispatch.status === "dispatched" && !dispatch.preparedResult) {
+    const itemName = String(dispatch.instruction.itemName ?? dispatch.instruction.title ?? "item");
+    const price = dispatch.instruction.askingPriceUsd ?? 275;
+    await reportBotResult(db, "mark", {
+      dispatchId,
+      botId: "mark",
+      correlationId: dispatch.correlationId,
+      status: "in_progress",
+      awaitingHumanReview: true,
+      summary: `Mark drafted the ${itemName} listing`,
+      result: {
+        listingStatus: "drafted",
+        itemName,
+        askingPriceUsd: price,
+        draftTitle: `${itemName} \u2014 ready for Marketplace`,
+        draftBody: `Family listing draft for ${itemName}. Asking $${price}. Posting waits for a yes.`
+      },
+      boardUpdates: dispatch.instruction.todoId ? [
+        {
+          moduleSlot: "todos",
+          operation: "append_status",
+          itemId: String(dispatch.instruction.todoId),
+          fields: { listingStatus: "drafted", bot: "mark", summary: `Mark drafted the ${itemName} listing` }
+        }
+      ] : [],
+      reportedAt: nowIso()
+    });
+    return;
+  }
+  if (dispatch.targetBot === "mark" && dispatch.status === "dispatched" && dispatch.preparedResult) {
+    const itemName = String(dispatch.instruction.itemName ?? dispatch.instruction.title ?? "item");
+    await ingestEvent(db, {
+      type: "listing.posted",
+      payload: { todoId: dispatch.instruction.todoId, itemName, listingStatus: "posted" },
+      moduleSlot: "todos",
+      tags: ["sell"],
+      source: { kind: "bot", botId: "mark" },
+      actor: { kind: "bot", botId: "mark" },
+      correlationId: dispatch.correlationId,
+      direction: "bot_result"
+    });
+    await reportBotResult(db, "mark", {
+      dispatchId,
+      botId: "mark",
+      correlationId: dispatch.correlationId,
+      status: "completed",
+      summary: `Mark posted the ${itemName} listing`,
+      result: { listingStatus: "posted", itemName },
+      boardUpdates: dispatch.instruction.todoId ? [
+        {
+          moduleSlot: "todos",
+          operation: "update",
+          itemId: String(dispatch.instruction.todoId),
+          fields: { listingStatus: "posted", status: "open", summary: `Posted: ${itemName}` }
+        }
+      ] : [],
+      reportedAt: nowIso()
+    });
+    return;
+  }
+  if (dispatch.targetBot === "call-bot" && dispatch.status === "dispatched") {
+    const chosen = dispatch.instruction.chosenOption ?? {};
+    const preferred = Array.isArray(dispatch.instruction.preferredDates) ? dispatch.instruction.preferredDates : [];
+    const date = String(chosen.date ?? chosen.appointmentAt ?? preferred[0] ?? "");
+    await reportBotResult(db, "call-bot", {
+      dispatchId,
+      botId: "call-bot",
+      correlationId: dispatch.correlationId,
+      status: "in_progress",
+      summary: "Call Bot is calling the office",
+      reportedAt: nowIso()
+    });
+    await ingestEvent(db, {
+      type: "appointment.booked",
+      payload: {
+        patient: dispatch.instruction.patient,
+        provider: dispatch.instruction.provider,
+        appointmentAt: date,
+        confirmationNumber: "FAM-1001"
+      },
+      moduleSlot: "todos",
+      source: { kind: "bot", botId: "call-bot" },
+      actor: { kind: "bot", botId: "call-bot" },
+      correlationId: dispatch.correlationId,
+      direction: "bot_result"
+    });
+    await reportBotResult(db, "call-bot", {
+      dispatchId,
+      botId: "call-bot",
+      correlationId: dispatch.correlationId,
+      status: "completed",
+      summary: `Appointment booked for ${date}`,
+      result: { appointmentAt: date, confirmationNumber: "FAM-1001" },
+      boardUpdates: [
+        {
+          moduleSlot: "todos",
+          operation: "create",
+          fields: {
+            kind: "todo",
+            title: `Appointment: ${dispatch.instruction.patient ?? "family"} with ${dispatch.instruction.provider ?? "provider"}`,
+            status: "done",
+            tags: ["appointment"],
+            appointmentAt: date,
+            confirmationNumber: "FAM-1001"
+          }
+        }
+      ],
+      reportedAt: nowIso()
+    });
+  }
+}
+async function maybeDispatch(db, dispatchId) {
+  const dispatch = await getDispatch(db, dispatchId);
+  if (!dispatch || dispatch.status !== "queued") return;
+  await transition(db, dispatchId, "dispatched", { kind: "system", component: "bot-hub" }, "Dispatched to bot");
+  await db.run("UPDATE bot_dispatches SET attempts = attempts + 1 WHERE id = ?", [dispatchId]);
+  const bot = await db.queryOne("SELECT webhook_url FROM bot_sources WHERE id = ?", [dispatch.targetBot]);
+  if (bot?.webhook_url) {
+    try {
+      await fetch(String(bot.webhook_url), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dispatchId, instruction: dispatch.instruction, targetBot: dispatch.targetBot })
+      });
+    } catch (error) {
+      await transition(db, dispatchId, "failed", { kind: "system", component: "bot-hub" }, error instanceof Error ? error.message : "dispatch_failed");
+    }
+    return;
+  }
+  await simulateBot(db, dispatchId);
+}
+async function ingestEvent(db, input) {
+  const at = nowIso();
+  const id = uuid();
+  const correlationId = input.correlationId ?? uuid();
+  const tags = input.tags ?? [];
+  await db.run(
+    `INSERT INTO bus_events (id, type, direction, status, source_kind, source_person, source_bot, source_surface, module_slot, payload, tags, actor_kind, actor_person, actor_bot, autonomy_tier, correlation_id, causation_id, idempotency_key, occurred_at, received_at, schema_version)
+     VALUES (?, ?, ?, 'received', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+    [
+      id,
+      input.type,
+      input.direction ?? "inbound_to_hub",
+      input.source.kind,
+      input.source.kind === "app" ? input.source.personId : null,
+      input.source.kind === "bot" ? input.source.botId : null,
+      input.source.kind === "app" ? input.source.surface : null,
+      input.moduleSlot ?? null,
+      jsonParam(db, input.payload),
+      db.dialect === "sqlite" ? jsonParam(db, tags) : `{${tags.join(",")}}`,
+      input.actor.kind,
+      input.actor.kind === "person" ? input.actor.personId : null,
+      input.actor.kind === "bot" ? input.actor.botId : null,
+      input.autonomyTier ?? "prep_and_show",
+      correlationId,
+      input.causationId ?? null,
+      input.idempotencyKey ?? null,
+      input.occurredAt ?? at,
+      at
+    ]
+  );
+  const event = eventFromRow(await db.queryOne("SELECT * FROM bus_events WHERE id = ?", [id]));
+  const rules = await loadRules(db);
+  const hits = routeEvent(event, rules);
+  if (hits.length === 0) {
+    await db.run("UPDATE bus_events SET status = 'unrouted' WHERE id = ?", [id]);
+    event.status = "unrouted";
+    return event;
+  }
+  await db.run("UPDATE bus_events SET status = 'routed' WHERE id = ?", [id]);
+  event.status = "routed";
+  for (const rule of hits) {
+    if (rule.target.kind === "brief_collector") {
+      await db.run("UPDATE bus_events SET status = 'processed' WHERE id = ?", [id]);
+      continue;
+    }
+    if (rule.target.kind === "board") {
+      const notify = rule.target.notify === "both" ? ["bruce", "summer"] : rule.target.notify;
+      await applyBoardUpdates(
+        db,
+        event.source.kind === "bot" ? event.source.botId : "chief-bot",
+        [
+          {
+            moduleSlot: event.moduleSlot ?? "todos",
+            operation: "append_status",
+            itemId: typeof event.payload.todoId === "string" ? event.payload.todoId : void 0,
+            fields: { ...event.payload, summary: String(event.payload.summary ?? event.type) }
+          }
+        ],
+        event.actor
+      );
+      await dispatchPush(db, notify, {
+        channel: "bot_updates",
+        priority: "normal",
+        title: "Board update",
+        body: String(event.payload.summary ?? event.type),
+        deepLink: `opsalfamily://module/${event.moduleSlot ?? "todos"}`,
+        moduleSlot: event.moduleSlot,
+        correlationId,
+        sourceBot: event.source.kind === "bot" ? event.source.botId : void 0
+      });
+      continue;
+    }
+    const chainDepth = input.chainDepth ?? 0;
+    if (chainDepth > (rule.maxChainDepth ?? 3)) {
+      await dispatchPush(db, ["bruce", "summer"], {
+        channel: "urgent",
+        priority: "urgent",
+        title: "Bot chain stopped",
+        body: "A bot-to-bot handoff hit the chain limit.",
+        deepLink: "opsalfamily://board",
+        correlationId
+      });
+      continue;
+    }
+    const dispatchId = uuid();
+    const status = initialDispatchStatus(rule.autonomyTier);
+    await db.run(
+      `INSERT INTO bot_dispatches (id, event_id, correlation_id, routing_rule_id, target_bot, chain_depth, autonomy_tier, approval_policy, status, instruction, attempts, created_at, updated_at, approval_expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+      [
+        dispatchId,
+        id,
+        correlationId,
+        rule.id,
+        rule.target.botId,
+        chainDepth,
+        rule.autonomyTier,
+        rule.approvalPolicy ?? "either_admin",
+        status,
+        jsonParam(db, { ...event.payload, tags, eventType: event.type, todoId: event.payload.todoId, title: event.payload.title, itemName: event.payload.itemName ?? event.payload.title }),
+        at,
+        at,
+        new Date(Date.now() + 48 * 3600 * 1e3).toISOString()
+      ]
+    );
+    await db.run(
+      `INSERT INTO dispatch_status_history (dispatch_id, from_status, to_status, actor_kind, actor_person, actor_bot, note, at)
+       VALUES (?, NULL, ?, ?, ?, ?, ?, ?)`,
+      [
+        dispatchId,
+        status,
+        input.actor.kind,
+        input.actor.kind === "person" ? input.actor.personId : null,
+        input.actor.kind === "bot" ? input.actor.botId : null,
+        `Routed by ${rule.id}`,
+        at
+      ]
+    );
+    await writeAudit(db, {
+      actor: input.actor,
+      action: "dispatch",
+      entityType: "bot_dispatch",
+      entityId: dispatchId,
+      moduleSlot: input.moduleSlot,
+      via: "bot_hub",
+      after: { rule: rule.id, target: rule.target.botId, status },
+      summary: `Routed ${event.type} to ${rule.target.botId}`
+    });
+    if (status === "awaiting_approval") {
+      await dispatchPush(db, ["bruce", "summer"], {
+        channel: "approvals",
+        priority: "urgent",
+        title: "Approval needed",
+        body: `${rule.target.botId} is waiting for a yes before acting`,
+        deepLink: `opsalfamily://approval/${dispatchId}`,
+        correlationId,
+        sourceBot: rule.target.botId
+      });
+    } else {
+      await maybeDispatch(db, dispatchId);
+    }
+  }
+  return eventFromRow(await db.queryOne("SELECT * FROM bus_events WHERE id = ?", [id]));
+}
+async function reportBotResult(db, botId, report) {
+  const dispatch = await getDispatch(db, report.dispatchId);
+  if (!dispatch) throw new Error("dispatch_not_found");
+  if (dispatch.targetBot !== botId) throw new Error("wrong_bot");
+  if (report.status === "in_progress" && dispatch.status === "dispatched") {
+    await transition(db, dispatch.id, "in_progress", { kind: "bot", botId }, report.summary);
+  } else if (report.status === "in_progress" && dispatch.status === "in_progress") {
+    await transition(db, dispatch.id, "in_progress", { kind: "bot", botId }, report.summary);
+  }
+  if (report.awaitingHumanReview) {
+    if (dispatch.status === "dispatched") {
+      await transition(db, dispatch.id, "in_progress", { kind: "bot", botId }, report.summary);
+    }
+    await db.run("UPDATE bot_dispatches SET prepared_result = ?, result = ?, updated_at = ? WHERE id = ?", [
+      jsonParam(db, report.result ?? { summary: report.summary }),
+      jsonParam(db, report.result ?? {}),
+      nowIso(),
+      dispatch.id
+    ]);
+    const current = await getDispatch(db, dispatch.id);
+    if (current && current.status === "in_progress") {
+      await transition(db, dispatch.id, "awaiting_approval", { kind: "bot", botId }, "Prepared result needs review");
+    } else if (current && current.status === "queued") {
+      await transition(db, dispatch.id, "awaiting_approval", { kind: "bot", botId }, "Prepared result needs review");
+    } else if (current && current.status === "dispatched") {
+      await db.run("UPDATE bot_dispatches SET status = 'awaiting_approval', updated_at = ? WHERE id = ?", [nowIso(), dispatch.id]);
+    }
+    await applyBoardUpdates(db, botId, report.boardUpdates, { kind: "bot", botId });
+    await dispatchPush(db, ["bruce", "summer"], {
+      channel: "approvals",
+      priority: "urgent",
+      title: "Review a prepared bot result",
+      body: report.summary,
+      deepLink: `opsalfamily://approval/${dispatch.id}`,
+      correlationId: dispatch.correlationId,
+      sourceBot: botId
+    });
+    return;
+  }
+  if (report.status === "completed" || report.status === "failed") {
+    const current = await getDispatch(db, dispatch.id);
+    if (current && current.status === "dispatched") {
+      await transition(db, dispatch.id, "in_progress", { kind: "bot", botId }, report.summary);
+    }
+    const latest = await getDispatch(db, dispatch.id);
+    if (latest && (latest.status === "in_progress" || latest.status === "dispatched")) {
+      await transition(db, dispatch.id, report.status, { kind: "bot", botId }, report.summary);
+    }
+    await db.run("UPDATE bot_dispatches SET result = ?, last_error = ?, updated_at = ? WHERE id = ?", [
+      jsonParam(db, report.result ?? {}),
+      report.status === "failed" ? report.summary : null,
+      nowIso(),
+      dispatch.id
+    ]);
+    if (report.status === "completed") {
+      await applyBoardUpdates(db, botId, report.boardUpdates, { kind: "bot", botId });
+    }
+    await dispatchPush(db, ["bruce", "summer"], {
+      channel: "bot_updates",
+      priority: "normal",
+      title: `${botId} update`,
+      body: report.summary,
+      deepLink: `opsalfamily://dispatch/${dispatch.id}`,
+      correlationId: dispatch.correlationId,
+      sourceBot: botId
+    });
+  }
+  if (report.followUpEvent) {
+    await ingestEvent(db, {
+      type: report.followUpEvent.type,
+      payload: report.followUpEvent.payload,
+      moduleSlot: report.followUpEvent.moduleSlot,
+      tags: report.followUpEvent.tags,
+      source: { kind: "bot", botId },
+      actor: { kind: "bot", botId },
+      correlationId: dispatch.correlationId,
+      causationId: dispatch.eventId,
+      chainDepth: dispatch.chainDepth + 1,
+      direction: "bot_result"
+    });
+  }
+}
+function policyAllows(policy, person, actorPerson) {
+  const rule = policy ?? "either_admin";
+  if (rule === "either_admin" || rule === "both_admins") return true;
+  if (rule === "bruce_only") return person === "bruce";
+  if (rule === "summer_only") return person === "summer";
+  if (rule === "affected_person") return !actorPerson || actorPerson === person;
+  return true;
+}
+async function decideDispatch(db, dispatchId, person, decision, opts = {}) {
+  const dispatch = await getDispatch(db, dispatchId);
+  if (!dispatch) throw Object.assign(new Error("not_found"), { status: 404 });
+  if (dispatch.status !== "awaiting_approval") throw Object.assign(new Error("not_awaiting"), { status: 409 });
+  if (!policyAllows(dispatch.approvalPolicy, person)) throw Object.assign(new Error("forbidden"), { status: 403 });
+  if (dispatch.approvals.some((approval) => approval.decidedBy === person)) {
+    throw Object.assign(new Error("already_decided"), { status: 409 });
+  }
+  await db.run(
+    `INSERT INTO dispatch_approvals (id, dispatch_id, decided_by, decision, note, decided_via, chosen_option, decided_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [uuid(), dispatchId, person, decision, opts.note ?? null, opts.decidedVia ?? "web", opts.chosenOption ? jsonParam(db, opts.chosenOption) : null, nowIso()]
+  );
+  if (decision === "reject" || decision === "request_changes") {
+    await transition(db, dispatchId, "rejected", { kind: "person", personId: person }, opts.note ?? decision);
+    await writeAudit(db, {
+      actor: { kind: "person", personId: person },
+      action: "reject",
+      entityType: "bot_dispatch",
+      entityId: dispatchId,
+      via: "web",
+      summary: `${person} rejected a bot dispatch`
+    });
+    return getDispatch(db, dispatchId);
+  }
+  await writeAudit(db, {
+    actor: { kind: "person", personId: person },
+    action: "approve",
+    entityType: "bot_dispatch",
+    entityId: dispatchId,
+    via: "web",
+    summary: `${person} approved a bot dispatch`
+  });
+  if (dispatch.approvalPolicy === "both_admins") {
+    const approvers = /* @__PURE__ */ new Set(
+      [...dispatch.approvals.filter((approval) => approval.decision === "approve").map((approval) => approval.decidedBy), person]
+    );
+    if (!approvers.has("bruce") || !approvers.has("summer")) {
+      return getDispatch(db, dispatchId);
+    }
+  }
+  await transition(db, dispatchId, "approved", { kind: "person", personId: person }, opts.note ?? "approved");
+  if (opts.chosenOption) {
+    const instruction = { ...dispatch.instruction, chosenOption: opts.chosenOption };
+    await db.run("UPDATE bot_dispatches SET instruction = ? WHERE id = ?", [jsonParam(db, instruction), dispatchId]);
+  }
+  if (dispatch.autonomyTier === "prep_and_show" && dispatch.preparedResult) {
+    await transition(db, dispatchId, "dispatched", { kind: "system", component: "bot-hub" }, "Approved prepared result");
+    await simulateBot(db, dispatchId);
+  } else {
+    await transition(db, dispatchId, "dispatched", { kind: "system", component: "bot-hub" }, "Approved; dispatching");
+    await simulateBot(db, dispatchId);
+  }
+  return getDispatch(db, dispatchId);
+}
+async function verifyBotRequest(db, headers, rawBody) {
+  const botId = headers["x-opsal-bot-id"];
+  const timestamp = headers["x-opsal-timestamp"];
+  const signature = headers["x-opsal-signature"];
+  const idem = headers["x-opsal-idempotency-key"];
+  if (!botId || !timestamp || !signature || !idem) return { error: "missing_headers", status: 401 };
+  const ts = Number(timestamp);
+  if (!Number.isFinite(ts) || Math.abs(Date.now() / 1e3 - ts) > 300) return { error: "stale_timestamp", status: 401 };
+  const cred = await db.queryOne("SELECT secret FROM bot_credentials WHERE bot_id = ?", [botId]);
+  if (!cred) return { error: "unknown_bot", status: 401 };
+  const expected = hmacHex(String(cred.secret), `${timestamp}.${rawBody}`);
+  if (!safeEqual(expected, signature)) return { error: "bad_signature", status: 401 };
+  const seen = await db.queryOne("SELECT bot_id FROM bot_webhook_receipts WHERE bot_id = ? AND idempotency_key = ?", [botId, idem]);
+  if (seen) return { error: "duplicate", status: 409 };
+  await db.run("INSERT INTO bot_webhook_receipts (bot_id, idempotency_key, received_at) VALUES (?, ?, ?)", [botId, idem, nowIso()]);
+  return { botId };
+}
+
+// backend/src/api.ts
+init_util();
+function pathOf(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+function queryOf(req) {
+  return new URL(req.url || "/", "http://local").searchParams;
+}
+function headerMap(req) {
+  const out = {};
+  for (const [key, value] of Object.entries(req.headers)) {
+    out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
+  }
+  return out;
+}
+async function slotManifest(db, id) {
+  const row = await db.queryOne("SELECT * FROM module_slots WHERE id = ?", [id]);
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    description: String(row.description ?? ""),
+    status: String(row.status),
+    boardOrder: Number(row.board_order),
+    suggestedFillPhase: Number(row.suggested_fill_phase ?? 0),
+    visual: parseJson(row.visual, {}),
+    permissions: parseJson(row.permissions, {}),
+    notifications: parseJson(row.notifications, {}),
+    config: parseJson(row.config, {}),
+    version: Number(row.version),
+    deepLink: `opsalfamily://module/${row.id}`
+  };
+}
+async function boardState(db) {
+  const layoutRow = await db.queryOne("SELECT * FROM board_layout WHERE id = 1");
+  const slots = [];
+  for (const id of MODULE_SLOT_IDS) {
+    const manifest = await slotManifest(db, id);
+    if (manifest) slots.push(manifest);
+  }
+  const items = await db.query("SELECT * FROM module_items WHERE deleted_at IS NULL");
+  const todos = items.filter((item) => item.slot_id === "todos");
+  const openTodos = todos.filter((item) => item.status !== "done");
+  const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval'");
+  const brief = await latestBrief(db);
+  const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS];
+  return {
+    layout: {
+      slotOrder: layoutOrder.length ? layoutOrder : [...MODULE_SLOT_IDS],
+      hiddenSlots: layoutRow ? asArray(layoutRow.hidden_slots) : [],
+      theme: layoutRow ? parseJson(layoutRow.theme, {}) : {},
+      version: layoutRow ? Number(layoutRow.version) : 1,
+      updatedBy: layoutRow?.updated_by ?? null,
+      updatedAt: layoutRow ? String(layoutRow.updated_at) : nowIso()
+    },
+    slots: slots.sort((a, b) => layoutOrder.indexOf(a.id) - layoutOrder.indexOf(b.id) || a.boardOrder - b.boardOrder),
+    summaries: slots.map((slot) => {
+      if (slot.id === "todos") {
+        return {
+          slotId: "todos",
+          headline: `${openTodos.length} open win${openTodos.length === 1 ? "" : "s"}`,
+          chips: [
+            { label: "Open", value: openTodos.length, tone: "warn" },
+            { label: "Done", value: todos.length - openTodos.length, tone: "good" }
+          ],
+          progress: todos.length ? (todos.length - openTodos.length) / todos.length : 0,
+          updatedAt: nowIso()
+        };
+      }
+      return {
+        slotId: slot.id,
+        headline: "Slot reserved",
+        chips: [{ label: "Status", value: slot.status, tone: "neutral" }],
+        updatedAt: nowIso()
+      };
+    }),
+    pendingApprovals: pending.length,
+    latestBriefDate: brief?.briefDate ?? null,
+    items: items.map(itemFromRow)
+  };
+}
+async function listDispatches(db, params) {
+  let sql = "SELECT * FROM bot_dispatches WHERE 1=1";
+  const values = [];
+  if (params.get("status")) {
+    sql += " AND status = ?";
+    values.push(params.get("status"));
+  }
+  if (params.get("botId")) {
+    sql += " AND target_bot = ?";
+    values.push(params.get("botId"));
+  }
+  if (params.get("correlationId")) {
+    sql += " AND correlation_id = ?";
+    values.push(params.get("correlationId"));
+  }
+  sql += " ORDER BY updated_at DESC";
+  const rows = await db.query(sql, values);
+  const out = [];
+  for (const row of rows) {
+    const history = await db.query("SELECT * FROM dispatch_status_history WHERE dispatch_id = ? ORDER BY id ASC", [String(row.id)]);
+    const approvals = await db.query("SELECT * FROM dispatch_approvals WHERE dispatch_id = ?", [String(row.id)]);
+    out.push(dispatchFromRow(row, history, approvals));
+  }
+  return out;
+}
+async function handleApi(req, res, db) {
+  const url = pathOf(req);
+  const method = req.method || "GET";
+  if (!url.startsWith("/api/")) return false;
+  try {
+    if (url === "/api/session" && method === "GET") {
+      await handleSession(req, res);
+      return true;
+    }
+    if (url === "/api/health" && method === "GET") {
+      const { passwordConfigured: passwordConfigured2 } = await Promise.resolve().then(() => (init_auth(), auth_exports));
+      json(res, 200, { ok: true, passwordConfigured: passwordConfigured2(), dialect: db.dialect });
+      return true;
+    }
+    if (url === "/api/unlock" && method === "POST") {
+      await handleUnlock(req, res, db);
+      return true;
+    }
+    if (url === "/api/lock" && method === "POST") {
+      handleLock(req, res);
+      return true;
+    }
+    if (url === "/api/identity" && method === "POST") {
+      await handleIdentity(req, res, db);
+      return true;
+    }
+    if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
+      const raw = (await readRaw(req)).toString("utf8");
+      const verified = await verifyBotRequest(db, headerMap(req), raw);
+      if ("error" in verified) {
+        json(res, verified.status, { error: verified.error });
+        return true;
+      }
+      const body = JSON.parse(raw || "{}");
+      if (body.dispatchId && body.status && body.summary) {
+        await reportBotResult(db, verified.botId, {
+          dispatchId: String(body.dispatchId),
+          botId: verified.botId,
+          correlationId: String(body.correlationId ?? ""),
+          status: body.status,
+          awaitingHumanReview: Boolean(body.awaitingHumanReview),
+          summary: String(body.summary),
+          result: body.result ?? void 0,
+          boardUpdates: body.boardUpdates,
+          followUpEvent: body.followUpEvent,
+          reportedAt: nowIso()
+        });
+        json(res, 202, { status: "processed" });
+        return true;
+      }
+      if (body.botId && body.briefDate && body.sections) {
+        await recordStandup(db, {
+          botId: verified.botId,
+          briefDate: String(body.briefDate),
+          submittedAt: String(body.submittedAt ?? nowIso()),
+          sections: body.sections,
+          shortSummary: body.shortSummary,
+          nothingToReport: Boolean(body.nothingToReport)
+        });
+        json(res, 202, { status: "processed" });
+        return true;
+      }
+      const event = await ingestEvent(db, {
+        type: String(body.type ?? "bot.event"),
+        payload: body.payload ?? body,
+        moduleSlot: isModuleSlotId(String(body.moduleSlot ?? "")) ? body.moduleSlot : void 0,
+        tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
+        source: { kind: "bot", botId: verified.botId },
+        actor: { kind: "bot", botId: verified.botId },
+        idempotencyKey: headerMap(req)["x-opsal-idempotency-key"]
+      });
+      json(res, 202, { eventId: event.id, correlationId: event.correlationId, status: event.status });
+      return true;
+    }
+    const person = await requireMember(req, res);
+    if (!person) return true;
+    if ((url === "/api/me" || url === "/api/v1/me") && method === "GET") {
+      json(res, 200, {
+        person,
+        displayName: FAMILY_MEMBERS[person].displayName,
+        role: "admin",
+        fullAdmin: true,
+        capabilities: ADMIN_CAPABILITIES
+      });
+      return true;
+    }
+    if ((url === "/api/board" || url === "/api/v1/board") && method === "GET") {
+      json(res, 200, await boardState(db));
+      return true;
+    }
+    if ((url === "/api/board/layout" || url === "/api/v1/board/layout") && method === "PUT") {
+      const body = await readJson(req);
+      const current = await db.queryOne("SELECT * FROM board_layout WHERE id = 1");
+      const version = Number(req.headers["if-match"] ?? body.version ?? current?.version ?? 1);
+      if (current && Number(current.version) !== version && req.headers["if-match"]) {
+        json(res, 409, { code: "version_conflict", message: "Reload and retry" });
+        return true;
+      }
+      const slotOrder = Array.isArray(body.slotOrder) ? body.slotOrder.map(String) : asArray(current?.slot_order);
+      const hidden = Array.isArray(body.hiddenSlots) ? body.hiddenSlots.map(String) : asArray(current?.hidden_slots);
+      await db.run("UPDATE board_layout SET slot_order = ?, hidden_slots = ?, theme = ?, version = version + 1, updated_by = ?, updated_at = ? WHERE id = 1", [
+        db.dialect === "sqlite" ? jsonParam(db, slotOrder) : `{${slotOrder.join(",")}}`,
+        db.dialect === "sqlite" ? jsonParam(db, hidden) : `{${hidden.join(",")}}`,
+        jsonParam(db, body.theme ?? parseJson(current?.theme, {})),
+        person,
+        nowIso()
+      ]);
+      await writeAudit(db, {
+        actor: personActor(person),
+        action: "reorder",
+        entityType: "board_layout",
+        entityId: "1",
+        via: "web",
+        before: current,
+        after: { slotOrder, hidden },
+        summary: `${person} updated the board layout`
+      });
+      json(res, 200, (await boardState(db)).layout);
+      return true;
+    }
+    if ((url === "/api/modules" || url === "/api/v1/modules") && method === "GET") {
+      const slots = [];
+      for (const id of MODULE_SLOT_IDS) slots.push(await slotManifest(db, id));
+      json(res, 200, slots);
+      return true;
+    }
+    const moduleMatch = url.match(/^\/api(?:\/v1)?\/modules\/([^/]+)$/);
+    if (moduleMatch && method === "GET") {
+      const slot = await slotManifest(db, moduleMatch[1]);
+      if (!slot) json(res, 404, { code: "not_found", message: "Unknown slot" });
+      else json(res, 200, slot);
+      return true;
+    }
+    if (moduleMatch && method === "PATCH") {
+      const body = await readJson(req);
+      const current = await db.queryOne("SELECT * FROM module_slots WHERE id = ?", [moduleMatch[1]]);
+      if (!current) {
+        json(res, 404, { code: "not_found", message: "Unknown slot" });
+        return true;
+      }
+      await db.run(
+        "UPDATE module_slots SET status = COALESCE(?, status), config = ?, visual = ?, version = version + 1, updated_by_kind = ?, updated_by_person = ?, updated_at = ? WHERE id = ?",
+        [
+          typeof body.status === "string" ? body.status : null,
+          jsonParam(db, body.config ?? parseJson(current.config, {})),
+          jsonParam(db, body.visual ?? parseJson(current.visual, {})),
+          "person",
+          person,
+          nowIso(),
+          moduleMatch[1]
+        ]
+      );
+      await writeAudit(db, {
+        actor: personActor(person),
+        action: "configure",
+        entityType: "module_slot",
+        entityId: moduleMatch[1],
+        moduleSlot: isModuleSlotId(moduleMatch[1]) ? moduleMatch[1] : void 0,
+        via: "web",
+        before: current,
+        after: body,
+        summary: `${person} configured ${moduleMatch[1]}`
+      });
+      json(res, 200, await slotManifest(db, moduleMatch[1]));
+      return true;
+    }
+    const itemsMatch = url.match(/^\/api(?:\/v1)?\/modules\/([^/]+)\/items$/);
+    if (itemsMatch && method === "GET") {
+      const rows = await db.query("SELECT * FROM module_items WHERE slot_id = ? AND deleted_at IS NULL ORDER BY created_at DESC", [itemsMatch[1]]);
+      json(res, 200, rows.map(itemFromRow));
+      return true;
+    }
+    if (itemsMatch && method === "POST") {
+      const body = await readJson(req);
+      const id = uuid();
+      const tags = Array.isArray(body.tags) ? body.tags.map(String) : [];
+      const at = nowIso();
+      await db.run(
+        `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, updated_by_kind, updated_by_person, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'person', ?, 'person', ?, ?, ?)`,
+        [
+          id,
+          itemsMatch[1],
+          String(body.kind ?? "todo"),
+          String(body.title ?? "Untitled"),
+          String(body.status ?? "open"),
+          db.dialect === "sqlite" ? jsonParam(db, tags) : `{${tags.join(",")}}`,
+          jsonParam(db, body.data ?? {}),
+          typeof body.ownerId === "string" ? body.ownerId : person,
+          person,
+          person,
+          at,
+          at
+        ]
+      );
+      const item = itemFromRow(await db.queryOne("SELECT * FROM module_items WHERE id = ?", [id]));
+      await writeAudit(db, {
+        actor: personActor(person),
+        action: "create",
+        entityType: "module_item",
+        entityId: id,
+        moduleSlot: isModuleSlotId(itemsMatch[1]) ? itemsMatch[1] : void 0,
+        via: "web",
+        after: item,
+        summary: `${person} created ${item.title}`
+      });
+      if (itemsMatch[1] === "todos") {
+        await ingestEvent(db, {
+          type: tags.length ? "todo.tagged" : "todo.created",
+          payload: { todoId: id, title: item.title, itemName: item.title, ...item.data },
+          moduleSlot: "todos",
+          tags,
+          source: { kind: "app", personId: person, surface: "web" },
+          actor: personActor(person)
+        });
+      }
+      json(res, 201, itemFromRow(await db.queryOne("SELECT * FROM module_items WHERE id = ?", [id])));
+      return true;
+    }
+    const itemMatch = url.match(/^\/api(?:\/v1)?\/modules\/([^/]+)\/items\/([^/]+)$/);
+    if (itemMatch && method === "PATCH") {
+      const body = await readJson(req);
+      const current = await db.queryOne("SELECT * FROM module_items WHERE id = ? AND deleted_at IS NULL", [itemMatch[2]]);
+      if (!current) {
+        json(res, 404, { code: "not_found", message: "Unknown item" });
+        return true;
+      }
+      const tags = Array.isArray(body.tags) ? body.tags.map(String) : asArray(current.tags);
+      const status = typeof body.status === "string" ? body.status : String(current.status);
+      await db.run(
+        "UPDATE module_items SET title = ?, status = ?, tags = ?, data = ?, owner_id = ?, version = version + 1, updated_by_kind = ?, updated_by_person = ?, updated_at = ? WHERE id = ?",
+        [
+          typeof body.title === "string" ? body.title : String(current.title),
+          status,
+          db.dialect === "sqlite" ? jsonParam(db, tags) : `{${tags.join(",")}}`,
+          jsonParam(db, body.data ?? parseJson(current.data, {})),
+          typeof body.ownerId === "string" ? body.ownerId : current.owner_id == null ? null : String(current.owner_id),
+          "person",
+          person,
+          nowIso(),
+          itemMatch[2]
+        ]
+      );
+      const item = itemFromRow(await db.queryOne("SELECT * FROM module_items WHERE id = ?", [itemMatch[2]]));
+      await writeAudit(db, {
+        actor: personActor(person),
+        action: status === "done" ? "complete" : "update",
+        entityType: "module_item",
+        entityId: item.id,
+        moduleSlot: isModuleSlotId(itemMatch[1]) ? itemMatch[1] : void 0,
+        via: "web",
+        before: current,
+        after: item,
+        summary: `${person} updated ${item.title}`
+      });
+      const prevTags = asArray(current.tags);
+      if (itemMatch[1] === "todos" && tags.some((tag) => !prevTags.includes(tag))) {
+        await ingestEvent(db, {
+          type: "todo.tagged",
+          payload: { todoId: item.id, title: item.title, itemName: item.title },
+          moduleSlot: "todos",
+          tags,
+          source: { kind: "app", personId: person, surface: "web" },
+          actor: personActor(person)
+        });
+      }
+      if (itemMatch[1] === "todos" && status === "done" && current.status !== "done") {
+        await ingestEvent(db, {
+          type: "todo.completed",
+          payload: { todoId: item.id, title: item.title },
+          moduleSlot: "todos",
+          tags,
+          source: { kind: "app", personId: person, surface: "web" },
+          actor: personActor(person)
+        });
+      }
+      json(res, 200, item);
+      return true;
+    }
+    if (itemMatch && method === "DELETE") {
+      await db.run("UPDATE module_items SET deleted_at = ?, updated_by_kind = ?, updated_by_person = ? WHERE id = ?", [nowIso(), "person", person, itemMatch[2]]);
+      await writeAudit(db, {
+        actor: personActor(person),
+        action: "delete",
+        entityType: "module_item",
+        entityId: itemMatch[2],
+        via: "web",
+        summary: `${person} deleted an item`
+      });
+      res.statusCode = 204;
+      res.end();
+      return true;
+    }
+    if ((url === "/api/devices" || url === "/api/v1/devices") && method === "POST") {
+      const body = await readJson(req);
+      const id = typeof body.deviceId === "string" ? body.deviceId : uuid();
+      const channels = Array.isArray(body.enabledChannels) ? body.enabledChannels.map(String) : ["urgent", "approvals", "morning_brief", "bot_updates", "gentle_nudge"];
+      const existing = await db.queryOne("SELECT id FROM devices WHERE id = ?", [id]);
+      if (existing) {
+        await db.run("UPDATE devices SET push_token = ?, enabled_channels = ?, last_seen_at = ?, owner_id = ? WHERE id = ?", [
+          String(body.pushToken ?? ""),
+          db.dialect === "sqlite" ? jsonParam(db, channels) : `{${channels.join(",")}}`,
+          nowIso(),
+          person,
+          id
+        ]);
+      } else {
+        await db.run(
+          `INSERT INTO devices (id, owner_id, platform, push_token, app_version, os_version, device_model, enabled_channels, registered_at, last_seen_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            id,
+            person,
+            body.platform === "android" ? "android" : "web",
+            String(body.pushToken ?? `web-${id}`),
+            String(body.appVersion ?? "0.1.0"),
+            body.osVersion ? String(body.osVersion) : null,
+            body.deviceModel ? String(body.deviceModel) : null,
+            db.dialect === "sqlite" ? jsonParam(db, channels) : `{${channels.join(",")}}`,
+            nowIso(),
+            nowIso()
+          ]
+        );
+      }
+      json(res, 200, { deviceId: id, owner: person, platform: body.platform ?? "web", pushToken: body.pushToken, enabledChannels: channels });
+      return true;
+    }
+    if ((url === "/api/notifications/preferences/quiet-hours" || url === "/api/v1/notifications/preferences/quiet-hours") && method === "GET") {
+      const row = await db.queryOne("SELECT * FROM quiet_hours_policies WHERE user_id = ?", [person]);
+      json(res, 200, row ? policyFromRow(row) : null);
+      return true;
+    }
+    if ((url === "/api/notifications/preferences/quiet-hours" || url === "/api/v1/notifications/preferences/quiet-hours") && method === "PUT") {
+      const body = await readJson(req);
+      await db.run(
+        "UPDATE quiet_hours_policies SET enabled = ?, windows = ?, behavior = ?, allow_channels = ?, shift_aware = ?, updated_by = ?, updated_at = ? WHERE user_id = ?",
+        [
+          db.dialect === "sqlite" ? body.enabled === false ? 0 : 1 : body.enabled !== false,
+          jsonParam(db, body.windows ?? []),
+          String(body.behavior ?? "hold_until_end"),
+          db.dialect === "sqlite" ? jsonParam(db, body.allowChannels ?? ["urgent"]) : `{${(body.allowChannels ?? ["urgent"]).join(",")}}`,
+          db.dialect === "sqlite" ? body.shiftAware ? 1 : 0 : Boolean(body.shiftAware),
+          person,
+          nowIso(),
+          person
+        ]
+      );
+      await writeAudit(db, {
+        actor: personActor(person),
+        action: "configure",
+        entityType: "notification_rule",
+        entityId: `quiet-hours:${person}`,
+        via: "web",
+        after: body,
+        summary: `${person} updated quiet hours`
+      });
+      const row = await db.queryOne("SELECT * FROM quiet_hours_policies WHERE user_id = ?", [person]);
+      json(res, 200, row ? policyFromRow(row) : body);
+      return true;
+    }
+    if ((url === "/api/notifications/rules" || url === "/api/v1/notifications/rules") && method === "GET") {
+      json(res, 200, await db.query("SELECT * FROM notification_rules"));
+      return true;
+    }
+    if ((url === "/api/notifications/rules" || url === "/api/v1/notifications/rules") && method === "POST") {
+      const body = await readJson(req);
+      const id = String(body.id ?? uuid());
+      await db.run(
+        `INSERT INTO notification_rules (id, name, enabled, trigger_event, module_slot, channel, recipients, title_template, body_template, deep_link, updated_by, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          String(body.name ?? "Rule"),
+          db.dialect === "sqlite" ? 1 : true,
+          String(body.triggerEventType ?? body.trigger_event ?? "custom"),
+          body.moduleSlot ? String(body.moduleSlot) : null,
+          String(body.channel ?? "gentle_nudge"),
+          String(body.recipients ?? "both"),
+          String(body.titleTemplate ?? body.title_template ?? "Notice"),
+          String(body.bodyTemplate ?? body.body_template ?? ""),
+          body.deepLink ? String(body.deepLink) : null,
+          person,
+          nowIso()
+        ]
+      );
+      await writeAudit(db, {
+        actor: personActor(person),
+        action: "create",
+        entityType: "notification_rule",
+        entityId: id,
+        via: "web",
+        after: body,
+        summary: `${person} created a notification rule`
+      });
+      json(res, 201, { id });
+      return true;
+    }
+    if ((url === "/api/notifications/test" || url === "/api/v1/notifications/test") && method === "POST") {
+      const body = await readJson(req).catch(() => ({}));
+      await dispatchPush(db, [person], {
+        channel: typeof body.channel === "string" ? body.channel : "gentle_nudge",
+        priority: "normal",
+        title: "Opsal Family test push",
+        body: "If you can read this, push dispatch is wired.",
+        deepLink: "opsalfamily://board"
+      });
+      json(res, 202, { queued: true, stubbed: !process.env.FCM_PROJECT_ID });
+      return true;
+    }
+    if ((url === "/api/bots" || url === "/api/v1/bots") && method === "GET") {
+      const rows = await db.query("SELECT id, display_name, owner, status, transport, writable_slots, allowed_event_types, default_autonomy, notes FROM bot_sources");
+      json(
+        res,
+        200,
+        rows.map((row) => ({
+          id: row.id,
+          displayName: row.display_name,
+          owner: row.owner,
+          status: row.status,
+          transport: row.transport,
+          writableSlots: asArray(row.writable_slots),
+          allowedEventTypes: asArray(row.allowed_event_types),
+          defaultAutonomy: row.default_autonomy,
+          notes: row.notes
+        }))
+      );
+      return true;
+    }
+    if ((url === "/api/hub/events" || url === "/api/v1/hub/events" || url === "/api/bus/events") && method === "GET") {
+      const params = queryOf(req);
+      let sql = "SELECT * FROM bus_events WHERE 1=1";
+      const values = [];
+      if (params.get("correlationId")) {
+        sql += " AND correlation_id = ?";
+        values.push(params.get("correlationId"));
+      }
+      if (params.get("type")) {
+        sql += " AND type = ?";
+        values.push(params.get("type"));
+      }
+      sql += " ORDER BY received_at DESC LIMIT 100";
+      json(res, 200, (await db.query(sql, values)).map(eventFromRow));
+      return true;
+    }
+    if ((url === "/api/hub/events" || url === "/api/v1/hub/events" || url === "/api/bus/events") && method === "POST") {
+      const body = await readJson(req);
+      const event = await ingestEvent(db, {
+        type: String(body.type ?? ""),
+        payload: body.payload ?? {},
+        moduleSlot: isModuleSlotId(String(body.moduleSlot ?? "")) ? body.moduleSlot : void 0,
+        tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
+        autonomyTier: body.autonomyTier,
+        correlationId: typeof body.correlationId === "string" ? body.correlationId : void 0,
+        source: { kind: "app", personId: person, surface: "web" },
+        actor: personActor(person)
+      });
+      json(res, 202, event);
+      return true;
+    }
+    const eventMatch = url.match(/^\/api(?:\/v1)?\/hub\/events\/([^/]+)$/);
+    if (eventMatch && method === "GET") {
+      const row = await db.queryOne("SELECT * FROM bus_events WHERE id = ?", [eventMatch[1]]);
+      if (!row) {
+        json(res, 404, { code: "not_found", message: "Unknown event" });
+        return true;
+      }
+      const related = await db.query("SELECT * FROM bus_events WHERE correlation_id = ? ORDER BY received_at ASC", [String(row.correlation_id)]);
+      json(res, 200, {
+        event: eventFromRow(row),
+        relatedEvents: related.map(eventFromRow),
+        dispatches: await listDispatches(db, new URLSearchParams({ correlationId: String(row.correlation_id) }))
+      });
+      return true;
+    }
+    if ((url === "/api/hub/routing-rules" || url === "/api/v1/hub/routing-rules") && method === "GET") {
+      json(res, 200, (await db.query("SELECT * FROM routing_rules ORDER BY priority ASC")).map(ruleFromRow));
+      return true;
+    }
+    if ((url === "/api/hub/dispatches" || url === "/api/v1/hub/dispatches" || url === "/api/approvals") && method === "GET") {
+      json(res, 200, await listDispatches(db, queryOf(req)));
+      return true;
+    }
+    const dispatchMatch = url.match(/^\/api(?:\/v1)?\/hub\/dispatches\/([^/]+)$/);
+    if (dispatchMatch && method === "GET") {
+      const dispatch = await getDispatch(db, dispatchMatch[1]);
+      if (!dispatch) json(res, 404, { code: "not_found", message: "Unknown dispatch" });
+      else json(res, 200, dispatch);
+      return true;
+    }
+    const decisionMatch = url.match(/^\/api(?:\/v1)?\/hub\/dispatches\/([^/]+)\/decision$/);
+    if (decisionMatch && method === "POST") {
+      const body = await readJson(req);
+      try {
+        const dispatch = await decideDispatch(db, decisionMatch[1], person, body.decision, {
+          note: typeof body.note === "string" ? body.note : void 0,
+          decidedVia: typeof body.decidedVia === "string" ? body.decidedVia : "web",
+          chosenOption: body.chosenOption ?? void 0
+        });
+        json(res, 200, dispatch);
+      } catch (error) {
+        const status = error.status ?? 400;
+        json(res, status, { code: "decision_failed", message: error instanceof Error ? error.message : "failed" });
+      }
+      return true;
+    }
+    const cancelMatch = url.match(/^\/api(?:\/v1)?\/hub\/dispatches\/([^/]+)\/cancel$/);
+    if (cancelMatch && method === "POST") {
+      await db.run("UPDATE bot_dispatches SET status = 'cancelled', updated_at = ? WHERE id = ?", [nowIso(), cancelMatch[1]]);
+      json(res, 200, await getDispatch(db, cancelMatch[1]));
+      return true;
+    }
+    const retryMatch = url.match(/^\/api(?:\/v1)?\/hub\/dispatches\/([^/]+)\/retry$/);
+    if (retryMatch && method === "POST") {
+      await db.run("UPDATE bot_dispatches SET status = 'queued', updated_at = ? WHERE id = ? AND status = 'failed'", [nowIso(), retryMatch[1]]);
+      json(res, 200, await getDispatch(db, retryMatch[1]));
+      return true;
+    }
+    if ((url === "/api/hub/demo/appointment" || url === "/api/v1/hub/demo/appointment") && method === "POST") {
+      const body = await readJson(req).catch(() => ({}));
+      const event = await ingestEvent(db, {
+        type: "health.appointment_needed",
+        payload: {
+          patient: String(body.patient ?? "Kid"),
+          provider: String(body.provider ?? "pediatrician"),
+          reason: String(body.reason ?? "checkup"),
+          preferredDates: Array.isArray(body.preferredDates) ? body.preferredDates : ["2026-12-23", "2026-12-24", "2026-12-26"],
+          flaggedBy: "healthcare"
+        },
+        moduleSlot: "todos",
+        tags: ["appointment"],
+        source: { kind: "bot", botId: "healthcare" },
+        actor: { kind: "bot", botId: "healthcare", onBehalfOf: person }
+      });
+      json(res, 202, event);
+      return true;
+    }
+    if ((url === "/api/briefs/standups" || url === "/api/v1/briefs/standups" || url === "/api/brief/standups") && method === "POST") {
+      json(res, 401, { error: "hmac_required" });
+      return true;
+    }
+    if ((url === "/api/brief/latest" || url === "/api/briefs/latest") && method === "GET") {
+      json(res, 200, await latestBrief(db));
+      return true;
+    }
+    const briefMatch = url.match(/^\/api(?:\/v1)?\/briefs\/([^/]+)$/);
+    if (briefMatch && method === "GET") {
+      const brief = await getBrief(db, briefMatch[1]) ?? await assembleBrief(db, briefMatch[1]);
+      json(res, 200, brief);
+      return true;
+    }
+    const publishMatch = url.match(/^\/api(?:\/v1)?\/briefs\/([^/]+)\/publish$/);
+    if (publishMatch && method === "POST") {
+      json(res, 200, await publishBrief(db, publishMatch[1]));
+      return true;
+    }
+    if ((url === "/api/audit" || url === "/api/v1/audit") && method === "GET") {
+      const params = queryOf(req);
+      let sql = "SELECT * FROM audit_log WHERE 1=1";
+      const values = [];
+      if (params.get("entityType")) {
+        sql += " AND entity_type = ?";
+        values.push(params.get("entityType"));
+      }
+      if (params.get("person")) {
+        sql += " AND actor_person = ?";
+        values.push(params.get("person"));
+      }
+      sql += " ORDER BY id DESC LIMIT 100";
+      json(res, 200, await db.query(sql, values));
+      return true;
+    }
+    json(res, 404, { error: "not_found" });
+    return true;
+  } catch (error) {
+    console.error(error);
+    if (!res.headersSent) json(res, 500, { error: "server_error", message: error instanceof Error ? error.message : "failed" });
+    return true;
+  }
+}
+
+// server/hosted-api.ts
+init_auth();
+
+// backend/src/seed.ts
+import { randomBytes } from "node:crypto";
+import fs2 from "node:fs";
+import path2 from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+init_util();
+var ROOT2 = path2.resolve(path2.dirname(fileURLToPath2(import.meta.url)), "../..");
+var DEFAULT_NOTIFICATION_RULES = [
+  {
+    id: "notify-approval-needed",
+    name: "Approval needed",
+    trigger: "dispatch.awaiting_approval",
+    channel: "approvals",
+    title: "A bot needs a yes or no",
+    body: "{summary}",
+    deepLink: "opsalfamily://approval/{dispatchId}"
+  },
+  {
+    id: "notify-bot-update",
+    name: "Bot status update",
+    trigger: "dispatch.status_updated",
+    channel: "bot_updates",
+    title: "{bot} update",
+    body: "{summary}",
+    deepLink: "opsalfamily://dispatch/{dispatchId}"
+  },
+  {
+    id: "notify-morning-brief",
+    name: "Morning brief ready",
+    trigger: "brief.published",
+    channel: "morning_brief",
+    title: "Morning Meeting Brief",
+    body: "{shortText}",
+    deepLink: "opsalfamily://brief/{briefDate}"
+  }
+];
+async function seedDatabase(db) {
+  const at = nowIso();
+  const userCount = await db.queryOne("SELECT COUNT(*) as n FROM users");
+  if (!userCount || Number(userCount.n) === 0) {
+    await db.run("INSERT INTO users (id, display_name, role, full_admin, timezone, created_at) VALUES (?, ?, ?, ?, ?, ?)", [
+      "bruce",
+      "Bruce",
+      "admin",
+      db.dialect === "sqlite" ? 1 : true,
+      "America/Los_Angeles",
+      at
+    ]);
+    await db.run("INSERT INTO users (id, display_name, role, full_admin, timezone, created_at) VALUES (?, ?, ?, ?, ?, ?)", [
+      "summer",
+      "Summer",
+      "admin",
+      db.dialect === "sqlite" ? 1 : true,
+      "America/Los_Angeles",
+      at
+    ]);
+  }
+  for (const person of ["bruce", "summer"]) {
+    const existing = await db.queryOne("SELECT user_id FROM quiet_hours_policies WHERE user_id = ?", [person]);
+    if (!existing) {
+      const policy = DEFAULT_QUIET_HOURS[person];
+      await db.run(
+        `INSERT INTO quiet_hours_policies (user_id, enabled, timezone, windows, behavior, allow_channels, shift_aware, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          person,
+          db.dialect === "sqlite" ? 1 : true,
+          policy.timezone,
+          jsonParam(db, policy.windows),
+          policy.behavior,
+          db.dialect === "sqlite" ? jsonParam(db, policy.allowChannels) : `{${policy.allowChannels.join(",")}}`,
+          db.dialect === "sqlite" ? 0 : false,
+          at
+        ]
+      );
+    }
+  }
+  for (const id of MODULE_SLOT_IDS) {
+    const manifest = MODULE_REGISTRY[id];
+    const existing = await db.queryOne("SELECT id FROM module_slots WHERE id = ?", [id]);
+    if (!existing) {
+      await db.run(
+        `INSERT INTO module_slots (id, title, description, status, board_order, suggested_fill_phase, visual, permissions, notifications, config, manifest_version, version, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          manifest.id,
+          manifest.title,
+          manifest.description,
+          manifest.status,
+          manifest.boardOrder,
+          manifest.suggestedFillPhase,
+          jsonParam(db, manifest.visual),
+          jsonParam(db, manifest.permissions),
+          jsonParam(db, manifest.notifications),
+          jsonParam(db, {}),
+          1,
+          1,
+          at
+        ]
+      );
+    } else if (id === "todos") {
+      await db.run("UPDATE module_slots SET status = ?, title = ?, description = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?", [
+        "live",
+        manifest.title,
+        manifest.description,
+        jsonParam(db, manifest.visual),
+        jsonParam(db, manifest.permissions),
+        jsonParam(db, manifest.notifications),
+        "todos"
+      ]);
+    }
+  }
+  const layout = await db.queryOne("SELECT id FROM board_layout WHERE id = 1");
+  if (!layout) {
+    await db.run(
+      "INSERT INTO board_layout (id, slot_order, hidden_slots, theme, version, updated_at) VALUES (1, ?, ?, ?, 1, ?)",
+      [
+        db.dialect === "sqlite" ? jsonParam(db, [...MODULE_SLOT_IDS]) : `{${MODULE_SLOT_IDS.join(",")}}`,
+        db.dialect === "sqlite" ? "[]" : "{}",
+        jsonParam(db, {}),
+        at
+      ]
+    );
+  }
+  for (const bot of BOT_SOURCES) {
+    const existing = await db.queryOne("SELECT id FROM bot_sources WHERE id = ?", [bot.id]);
+    if (!existing) {
+      await db.run(
+        `INSERT INTO bot_sources (id, display_name, owner, status, transport, writable_slots, allowed_event_types, default_autonomy, credential_ref, notes, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          bot.id,
+          bot.displayName,
+          bot.owner,
+          bot.status,
+          bot.transport,
+          db.dialect === "sqlite" ? jsonParam(db, bot.writableSlots) : `{${bot.writableSlots.join(",")}}`,
+          db.dialect === "sqlite" ? jsonParam(db, bot.allowedEventTypes) : `{${bot.allowedEventTypes.join(",")}}`,
+          bot.defaultAutonomy,
+          `BOT_SECRET_${bot.id.replace(/-/g, "_").toUpperCase()}`,
+          bot.notes ?? null,
+          at,
+          at
+        ]
+      );
+    }
+    const cred = await db.queryOne("SELECT bot_id FROM bot_credentials WHERE bot_id = ?", [bot.id]);
+    if (!cred) {
+      const envName = `BOT_SECRET_${bot.id.replace(/-/g, "_").toUpperCase()}`;
+      const secret = process.env[envName] || randomBytes(24).toString("hex");
+      await db.run("INSERT INTO bot_credentials (bot_id, secret) VALUES (?, ?)", [bot.id, secret]);
+    }
+  }
+  for (const rule of DEFAULT_ROUTING_RULES) {
+    const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
+    if (!existing) {
+      const notify = rule.target.kind === "board" ? rule.target.notify === "both" ? ["bruce", "summer"] : rule.target.notify : [];
+      await db.run(
+        `INSERT INTO routing_rules (id, name, enabled, priority, match, target_kind, target_bot, target_notify, autonomy_tier, approval_policy, continue_matching, max_chain_depth, notes, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          rule.id,
+          rule.name,
+          db.dialect === "sqlite" ? rule.enabled ? 1 : 0 : rule.enabled,
+          rule.priority,
+          jsonParam(db, rule.match),
+          rule.target.kind,
+          rule.target.kind === "bot" ? rule.target.botId : null,
+          db.dialect === "sqlite" ? jsonParam(db, notify) : `{${notify.join(",")}}`,
+          rule.autonomyTier,
+          rule.approvalPolicy ?? null,
+          db.dialect === "sqlite" ? rule.continueMatching ? 1 : 0 : Boolean(rule.continueMatching),
+          rule.maxChainDepth ?? 3,
+          rule.notes ?? null,
+          at
+        ]
+      );
+    }
+  }
+  for (const rule of DEFAULT_NOTIFICATION_RULES) {
+    const existing = await db.queryOne("SELECT id FROM notification_rules WHERE id = ?", [rule.id]);
+    if (!existing) {
+      await db.run(
+        `INSERT INTO notification_rules (id, name, enabled, trigger_event, channel, recipients, title_template, body_template, deep_link, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          rule.id,
+          rule.name,
+          db.dialect === "sqlite" ? 1 : true,
+          rule.trigger,
+          rule.channel,
+          "both",
+          rule.title,
+          rule.body,
+          rule.deepLink,
+          at
+        ]
+      );
+    }
+  }
+  const todoCount = await db.queryOne("SELECT COUNT(*) as n FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL");
+  if (!todoCount || Number(todoCount.n) === 0) {
+    const samples = [
+      { title: "Pack library books", tags: ["errand"], owner: "summer" },
+      { title: "Fix the garage light", tags: ["home"], owner: "bruce" }
+    ];
+    for (const sample of samples) {
+      const id = crypto.randomUUID();
+      await db.run(
+        `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, updated_by_kind, updated_by_person, created_at, updated_at)
+         VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, ?, 1, 'system', NULL, 'system', NULL, ?, ?)`,
+        [id, sample.title, db.dialect === "sqlite" ? jsonParam(db, sample.tags) : `{${sample.tags.join(",")}}`, jsonParam(db, {}), sample.owner, at, at]
+      );
+    }
+  }
+  void ROOT2;
+  void fs2;
+  void path2;
+}
+
+// server/hosted-api.ts
+var cache = globalThis;
+async function database() {
+  cache.opsalFamilyDb ??= openDatabase().then(async (db) => {
+    await seedDatabase(db);
+    return db;
+  }).catch((error) => {
+    cache.opsalFamilyDb = void 0;
+    throw error;
+  });
+  return cache.opsalFamilyDb;
+}
+async function nodeHandler(req, res) {
+  const db = await database();
+  const handled = await handleApi(req, res, db);
+  if (!handled && !res.headersSent) json(res, 404, { error: "not_found" });
+}
+function mockResponse() {
+  let status = 200;
+  const headers = new Headers();
+  let payload = "";
+  let settle = () => void 0;
+  const result = new Promise((resolve) => {
+    settle = resolve;
+  });
+  const res = {
+    headersSent: false,
+    statusCode: 200,
+    setHeader(name, value) {
+      headers.set(name, Array.isArray(value) ? value.join(", ") : String(value));
+    },
+    writeHead(code, next) {
+      status = code;
+      res.statusCode = code;
+      if (next) {
+        for (const [key, value] of Object.entries(next)) {
+          headers.set(key, Array.isArray(value) ? value.join(", ") : value);
+        }
+      }
+      res.headersSent = true;
+      return res;
+    },
+    end(chunk) {
+      status = res.statusCode || status;
+      if (chunk) payload += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+      res.headersSent = true;
+      settle(new Response(payload, { status, headers }));
+    }
+  };
+  return { res, result };
+}
+async function webHandler(request) {
+  const body = Buffer.from(await request.arrayBuffer());
+  const headers = {};
+  request.headers.forEach((value, key) => {
+    headers[key] = value;
+  });
+  const url = new URL(request.url);
+  const stream = Readable.from(body.length ? [body] : []);
+  stream.method = request.method;
+  stream.url = `${url.pathname}${url.search}`;
+  stream.headers = headers;
+  const { res, result } = mockResponse();
+  await nodeHandler(stream, res);
+  return result;
+}
+async function handler(req, res) {
+  try {
+    if (req instanceof Request || !res) return await webHandler(req);
+    await nodeHandler(req, res);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "failed";
+    if (res && !res.headersSent) json(res, 500, { error: "server_error", message });
+    else if (!res) return Response.json({ error: "server_error", message }, { status: 500 });
+  }
+}
+export {
+  handler as default
+};

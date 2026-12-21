@@ -16,5 +16,5 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "capacitor.config.ts", "server.ts", "backend/src", "shared", "tests", "cursor"]
+  "include": ["vite.config.ts", "capacitor.config.ts", "server.ts", "server/hosted-api.ts", "backend/src", "shared", "tests", "cursor"]
 }

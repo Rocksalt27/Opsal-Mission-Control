@@ -188,6 +188,10 @@ export function json(res: ServerResponse, status: number, body: unknown, headers
 }
 
 export async function readRaw(req: IncomingMessage, limit = 256_000): Promise<Buffer> {
+  const existing = (req as IncomingMessage & { body?: unknown }).body
+  if (Buffer.isBuffer(existing)) return existing
+  if (typeof existing === 'string') return Buffer.from(existing)
+  if (existing && typeof existing === 'object') return Buffer.from(JSON.stringify(existing))
   const chunks: Buffer[] = []
   let size = 0
   await new Promise<void>((resolve, reject) => {

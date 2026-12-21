@@ -1,0 +1,82 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import * as esbuild from 'esbuild'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+const postgres = await readFile(path.join(root, 'backend', 'schema.sql'), 'utf8')
+const sqlite = await readFile(path.join(root, 'backend', 'schema.sqlite.sql'), 'utf8')
+await writeFile(
+  path.join(root, 'backend', 'src', 'schema-text.ts'),
+  `// Generated from backend/schema.sql and backend/schema.sqlite.sql. Do not edit by hand.\nexport const POSTGRES_SCHEMA = ${JSON.stringify(postgres)}\nexport const SQLITE_SCHEMA = ${JSON.stringify(sqlite)}\n`,
+)
+
+await mkdir(path.join(root, 'server'), { recursive: true })
+await esbuild.build({
+  absWorkingDir: root,
+  entryPoints: ['server/hosted-api.ts'],
+  outfile: 'server/hosted-api.js',
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  packages: 'external',
+  banner: {
+    js: 'import { createRequire as __createRequire } from "node:module"; const require = __createRequire(import.meta.url);',
+  },
+})
+
+const routes = [
+  'api/session.js',
+  'api/health.js',
+  'api/unlock.js',
+  'api/lock.js',
+  'api/identity.js',
+  'api/me.js',
+  'api/board.js',
+  'api/board/layout.js',
+  'api/modules.js',
+  'api/modules/[slot].js',
+  'api/modules/[slot]/items.js',
+  'api/modules/[slot]/items/[id].js',
+  'api/hub/events.js',
+  'api/hub/events/[id].js',
+  'api/hub/routing-rules.js',
+  'api/hub/dispatches.js',
+  'api/hub/dispatches/[id].js',
+  'api/hub/dispatches/[id]/decision.js',
+  'api/hub/dispatches/[id]/cancel.js',
+  'api/hub/dispatches/[id]/retry.js',
+  'api/hub/demo/appointment.js',
+  'api/brief/latest.js',
+  'api/brief/standups.js',
+  'api/briefs/latest.js',
+  'api/briefs/standups.js',
+  'api/briefs/[date].js',
+  'api/briefs/[date]/publish.js',
+  'api/notifications/preferences/quiet-hours.js',
+  'api/notifications/rules.js',
+  'api/notifications/test.js',
+  'api/bots.js',
+  'api/bots/webhook.js',
+  'api/devices.js',
+  'api/audit.js',
+  'api/bus/events.js',
+  'api/approvals.js',
+  'api/v1/[...path].js',
+  'api/[...path].js',
+]
+
+for (const route of routes) {
+  const file = path.join(root, route)
+  await mkdir(path.dirname(file), { recursive: true })
+  const depth = route.split('/').length - 1
+  const prefix = '../'.repeat(depth)
+  await writeFile(
+    file,
+    `export const config = { api: { bodyParser: false } }\nexport { default } from '${prefix}server/hosted-api.js'\n`,
+  )
+}
+
+console.log(`bundle-api: wrote ${routes.length} hosted routes`)
