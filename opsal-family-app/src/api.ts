@@ -4,6 +4,7 @@ export type SessionInfo = {
   unlocked: boolean
   person: PersonId | null
   needsIdentity: boolean
+  grokSignedIn?: boolean
 }
 
 export type SlotManifest = {

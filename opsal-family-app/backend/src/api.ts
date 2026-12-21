@@ -140,7 +140,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
 
   try {
     if (url === '/api/session' && method === 'GET') {
-      handleSession(req, res)
+      await handleSession(req, res)
       return true
     }
     if (url === '/api/health' && method === 'GET') {
@@ -210,7 +210,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       return true
     }
 
-    const person = requireMember(req, res)
+    const person = await requireMember(req, res)
     if (!person) return true
 
     if ((url === '/api/me' || url === '/api/v1/me') && method === 'GET') {

@@ -19,22 +19,30 @@ export function LockScreen({ onUnlocked }: { onUnlocked: () => void }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
       })
+      const contentType = response.headers.get('content-type') || ''
+      const payload = contentType.includes('application/json')
+        ? ((await response.json().catch(() => ({}))) as { error?: string })
+        : null
+      if (!payload) {
+        setError(`Unlock failed: the server returned ${response.status} instead of a login response.`)
+        return
+      }
+      if (response.status === 401) {
+        setError('That password did not unlock the family board.')
+        return
+      }
       if (response.status === 503) {
         setError('The family password is not configured on this server yet.')
         return
       }
-      if (response.status === 403) {
-        setError('This unlock request was blocked. Reload and try again.')
-        return
-      }
       if (!response.ok) {
-        setError('That password did not unlock the family board.')
+        setError(`Unlock failed (${response.status}${payload.error ? `: ${payload.error}` : ''}). This is not a wrong-password error.`)
         return
       }
       setPassword('')
       onUnlocked()
     } catch {
-      setError('Could not reach Mission Control. Try again.')
+      setError('Could not reach the family board. Try again.')
     } finally {
       setBusy(false)
     }

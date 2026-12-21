@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { PersonId } from '../../shared/auth-roles.ts'
 import { FAMILY_MEMBERS } from '../../shared/auth-roles.ts'
+import { getIdentity } from '../../cursor/identity.ts'
 import type { Db } from './db.ts'
 import { hmacHex, nowIso, safeEqual, sha256, uuid } from './util.ts'
 
@@ -16,13 +17,15 @@ export function isProd(): boolean {
 
 export function familyPassword(): string {
   const configured = process.env.MISSION_CONTROL_PASSWORD
-  if (typeof configured === 'string' && configured.trim()) return configured.trim()
-  if (!isProd()) return (process.env.FAMILY_APP_DEV_PASSWORD || 'family').trim()
+  if (typeof configured === 'string' && configured.length > 0) return configured
+  if (!isProd()) return process.env.FAMILY_APP_DEV_PASSWORD || 'family'
   return ''
 }
 
 export function passwordConfigured(): boolean {
-  return familyPassword().length > 0
+  return typeof process.env.MISSION_CONTROL_PASSWORD === 'string' && process.env.MISSION_CONTROL_PASSWORD.length > 0
+    ? true
+    : !isProd() && familyPassword().length > 0
 }
 
 function authToken(): string {
@@ -34,6 +37,16 @@ function passwordsMatch(input: string): boolean {
   const given = sha256(input)
   const expected = sha256(familyPassword())
   return safeEqual(given, expected)
+}
+
+export async function grokPersonSignedIn(req: IncomingMessage): Promise<boolean> {
+  const identity = await getIdentity(req)
+  return identity.verified && identity.kind === 'person'
+}
+
+export async function boardUnlocked(req: IncomingMessage): Promise<boolean> {
+  if (sessionValid(req)) return true
+  return grokPersonSignedIn(req)
 }
 
 export function readCookie(req: IncomingMessage, name: string): string {
@@ -152,18 +165,23 @@ export async function readRaw(req: IncomingMessage, limit = 256_000): Promise<Bu
 }
 
 export async function readJson(req: IncomingMessage, limit = 256_000): Promise<Record<string, unknown>> {
+  const parsedBody = (req as IncomingMessage & { body?: unknown }).body
+  if (parsedBody && typeof parsedBody === 'object') return parsedBody as Record<string, unknown>
+  if (typeof parsedBody === 'string') return JSON.parse(parsedBody || '{}') as Record<string, unknown>
   const raw = await readRaw(req, limit)
   if (!raw.length) return {}
   return JSON.parse(raw.toString('utf8')) as Record<string, unknown>
 }
 
-export function handleSession(req: IncomingMessage, res: ServerResponse): void {
-  const unlocked = sessionValid(req)
+export async function handleSession(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const grokSignedIn = await grokPersonSignedIn(req)
+  const unlocked = grokSignedIn || sessionValid(req)
   const person = unlocked ? currentPerson(req) : null
   json(res, 200, {
     unlocked,
     person,
     needsIdentity: unlocked && !person,
+    grokSignedIn,
     member: person ? FAMILY_MEMBERS[person] : null,
   })
 }
@@ -190,7 +208,7 @@ export async function handleUnlock(req: IncomingMessage, res: ServerResponse, db
     json(res, 400, { error: 'bad_request' })
     return
   }
-  const password = typeof parsed.password === 'string' ? parsed.password.trim() : ''
+  const password = typeof parsed.password === 'string' ? parsed.password : ''
   if (password.length > 256 || !passwordsMatch(password)) {
     json(res, 401, { error: 'denied' })
     return
@@ -205,7 +223,7 @@ export async function handleUnlock(req: IncomingMessage, res: ServerResponse, db
 }
 
 export async function handleIdentity(req: IncomingMessage, res: ServerResponse, db: Db): Promise<void> {
-  if (!sessionValid(req)) {
+  if (!(await boardUnlocked(req))) {
     json(res, 401, { error: 'locked' })
     return
   }
@@ -256,8 +274,8 @@ export function handleLock(req: IncomingMessage, res: ServerResponse): void {
   )
 }
 
-export function requireMember(req: IncomingMessage, res: ServerResponse): PersonId | null {
-  if (!sessionValid(req)) {
+export async function requireMember(req: IncomingMessage, res: ServerResponse): Promise<PersonId | null> {
+  if (!(await boardUnlocked(req))) {
     json(res, 401, { error: 'locked' })
     return null
   }
