@@ -27,6 +27,12 @@ export const BOARD = {
     { id: 'week-bread', when: 'Tue Dec 22', title: 'Start crusty bread' },
     { id: 'week-fries', when: 'Wed Dec 23', title: 'Prep fries potatoes' },
     { id: 'week-library', when: 'Mon Dec 21', title: 'Return Sandy library books' },
+    {
+      id: 'week-sienna-traction',
+      when: 'Mon Dec 21',
+      title:
+        'Snow chains & snow socks · Done · Alpine chains acquired at Les Schwab for $170 (SAE Class S low-clearance fit for P235/60R18, front tires only) · AutoSock HP697 snow socks still pending, est. $130 · $170 spent / $130 est. remaining of $300',
+    },
   ],
   horizonTodos: [
     { id: 'dated-wrap', bucket: 'dated', title: 'Mon Dec 21 · Wrap Christmas presents & cinnamon rolls with Katie' },
@@ -46,6 +52,12 @@ export const BOARD = {
     { id: 'shared-allie', bucket: 'shared', title: 'Text Allie re bike drop-off' },
     { id: 'buy-rug', bucket: 'purchase', title: 'New rug' },
     { id: 'buy-muffin', bucket: 'purchase', title: 'Muffin tin' },
+    {
+      id: 'buy-sienna-traction',
+      bucket: 'purchase',
+      title:
+        'Sienna snow chains & snow socks · Done · Alpine chains acquired at Les Schwab for $170 (SAE Class S low-clearance fit for P235/60R18, front tires only) · AutoSock HP697 still pending, est. $130 · $170 spent / $130 est. remaining of $300',
+    },
     { id: 'long-garland', bucket: 'longterm', title: 'Year-round fresh garland rotation' },
     { id: 'long-ipad', bucket: 'longterm', title: "Kid-proof Summer's iPad" },
     { id: 'long-gmail', bucket: 'longterm', title: 'Gmail inbox zero & photo filing' },
@@ -67,6 +79,8 @@ export const BOARD = {
     caption: 'Ramit targets exclude pre-tax 10% investing. Monarch feed gives Bruce & Summer live visibility.',
     snapshotBlurb: 'Emerald snapshot for Dec 1–20, then the 7-month climb.',
     metersNote: 'Spent so far this month. Fuel meters show the Ramit buckets.',
+    siennaBudget:
+      'Sienna snow chain/sock budget: $300 · $170 spent (Alpine chains acquired at Les Schwab, SAE Class S low-clearance fit for P235/60R18, front tires only) · $130 est. remaining (AutoSock HP697 snow socks still pending)',
   },
   ladder: [
     { step: 1, title: 'Timberline Trip', amount: '$2,500', when: 'Jan 24', note: 'Family mountain days' },

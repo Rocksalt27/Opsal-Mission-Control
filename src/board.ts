@@ -65,6 +65,7 @@ export type BoardPayload = {
     caption: string
     snapshotBlurb: string
     metersNote: string
+    siennaBudget: string
   }
   ladder: LadderStep[]
   northStar: { title: string; note: string }

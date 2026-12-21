@@ -311,6 +311,9 @@ export default function App({ board, onLock }: { board: BoardPayload; onLock: ()
                 {board.money.timberlineLabel} {money(board.money.timberline.saved)} / {money(board.money.timberline.goal)} by {board.money.timberline.due}{' '}
                 <span className="flag-pill">{board.money.monarchLabel} {money(board.money.timberline.monarch)} · reconcile</span>
               </div>
+              <div className="note" style={{ marginTop: 8 }}>
+                {board.money.siennaBudget}
+              </div>
               <p className="caption">{board.money.caption}</p>
             </div>
             <div className="horizon-block">

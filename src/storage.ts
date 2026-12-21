@@ -2,8 +2,13 @@ import type { BoardState, BucketId, CustomTodo, DecisionVote, Mode } from './typ
 
 const KEY = 'opsal-mission-control-v1'
 
+const DEFAULT_CHECKS: Record<string, boolean> = {
+  'week-sienna-traction': true,
+  'buy-sienna-traction': true,
+}
+
 export const EMPTY_STATE: BoardState = {
-  checks: {},
+  checks: { ...DEFAULT_CHECKS },
   customTodos: [],
   otShifts: [],
   decisions: {},
@@ -14,10 +19,10 @@ export const EMPTY_STATE: BoardState = {
 export function loadState(): BoardState {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return { ...EMPTY_STATE }
+    if (!raw) return { ...EMPTY_STATE, checks: { ...DEFAULT_CHECKS } }
     const parsed = JSON.parse(raw) as Partial<BoardState>
     return {
-      checks: parsed.checks ?? {},
+      checks: { ...DEFAULT_CHECKS, ...(parsed.checks ?? {}) },
       customTodos: Array.isArray(parsed.customTodos) ? parsed.customTodos : [],
       otShifts: Array.isArray(parsed.otShifts) ? parsed.otShifts : [],
       decisions: parsed.decisions ?? {},
@@ -28,7 +33,7 @@ export function loadState(): BoardState {
           : 'dated',
     }
   } catch {
-    return { ...EMPTY_STATE }
+    return { ...EMPTY_STATE, checks: { ...DEFAULT_CHECKS } }
   }
 }
 
