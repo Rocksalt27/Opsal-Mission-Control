@@ -1,19 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  BOTS,
-  BUCKETS,
-  COUNTDOWNS,
-  DECISIONS,
-  DECKS,
-  DRIVE_FOLDER,
-  FUTURE_BOTS,
-  HORIZON_TODOS,
-  LADDER,
-  MEALS,
-  MONEY,
-  WEEK_TODOS,
-  WINS,
-} from './data'
+import type { BoardPayload } from './board'
 import {
   ChefArt,
   CountdownArt,
@@ -38,15 +24,36 @@ import {
   toggleCheck,
   toggleShift,
 } from './storage'
-import type { BoardState, DecisionVote, DeckId } from './types'
+import type { BoardState, BucketId, DecisionVote, DeckId } from './types'
 import { CheckRow, Confetti, FuelMeter, ProgressRing, SectionTitle } from './ui'
 import './index.css'
+
+const DECKS: {
+  id: DeckId
+  label: string
+  short: string
+  theme: string
+}[] = [
+  { id: 'wins', label: 'Doable Wins', short: 'Wins', theme: 'coral' },
+  { id: 'money', label: 'Money Ladder', short: 'Money', theme: 'emerald' },
+  { id: 'meals', label: 'Cook Mode', short: 'Meals', theme: 'amber' },
+  { id: 'school', label: 'Homeschool', short: 'Studio', theme: 'sky' },
+  { id: 'horizon', label: 'Countdowns', short: 'Horizon', theme: 'sunset' },
+  { id: 'bots', label: 'Bot Squad', short: 'Bots', theme: 'violet' },
+]
+
+const BUCKETS: { id: BucketId; label: string }[] = [
+  { id: 'dated', label: 'Dated / Short-Term' },
+  { id: 'shared', label: 'Shared Family & Home' },
+  { id: 'purchase', label: 'Purchase Goals' },
+  { id: 'longterm', label: 'Longer-Term & Tech' },
+]
 
 function money(n: number) {
   return `$${n.toLocaleString()}`
 }
 
-export default function App() {
+export default function App({ board, onLock }: { board: BoardPayload; onLock: () => void }) {
   const [state, setState] = useState<BoardState>(() => loadState())
   const [active, setActive] = useState<DeckId>('wins')
   const [draft, setDraft] = useState('')
@@ -57,7 +64,7 @@ export default function App() {
   const trackRef = useRef<HTMLDivElement>(null)
   const modeReady = useRef(false)
 
-  const winsDone = WINS.filter((w) => state.checks[w.id]).length
+  const winsDone = board.wins.filter((w) => state.checks[w.id]).length
   const mode = state.mode
 
   useEffect(() => {
@@ -105,10 +112,10 @@ export default function App() {
 
   const visibleHorizon = useMemo(
     () => [
-      ...HORIZON_TODOS.filter((t) => t.bucket === state.bucket),
+      ...board.horizonTodos.filter((t) => t.bucket === state.bucket),
       ...state.customTodos.filter((t) => t.bucket === state.bucket),
     ],
-    [state.bucket, state.customTodos],
+    [board.horizonTodos, state.bucket, state.customTodos],
   )
 
   function jumpTo(id: DeckId) {
@@ -143,21 +150,27 @@ export default function App() {
             <h1>Opsal Family Mission Control</h1>
             <p>Swipe the decks · tap to check things off · it saves on this device</p>
           </div>
-          <div className="mode-toggle" role="tablist" aria-label="Today or Horizon">
-            <button type="button" className={mode === 'today' ? 'on' : ''} onClick={() => setState((s) => setMode(s, 'today'))}>
-              Today
-            </button>
-            <button type="button" className={mode === 'horizon' ? 'on' : ''} onClick={() => setState((s) => setMode(s, 'horizon'))}>
-              Horizon
+          <div className="header-actions">
+            <div className="mode-toggle" role="tablist" aria-label="Today or Horizon">
+              <button type="button" className={mode === 'today' ? 'on' : ''} onClick={() => setState((s) => setMode(s, 'today'))}>
+                Today
+              </button>
+              <button type="button" className={mode === 'horizon' ? 'on' : ''} onClick={() => setState((s) => setMode(s, 'horizon'))}>
+                Horizon
+              </button>
+            </div>
+            <button type="button" className="ghost-btn lock-chip" onClick={onLock}>
+              Lock
             </button>
           </div>
         </div>
         <div className="pills">
-          <span className="status-pill">Station 20 · 24h Shift</span>
-          <span className="status-pill">
-            <WeatherArt /> West Linn 42°F · Rain
-          </span>
-          <span className="status-pill">7:30 PM Green Ember</span>
+          {board.statusPills.map((pill, index) => (
+            <span className="status-pill" key={pill}>
+              {index === 1 ? <WeatherArt /> : null}
+              {pill}
+            </span>
+          ))}
         </div>
         <nav className="jump-strip" aria-label="Station jump strip">
           {DECKS.map((deck) => (
@@ -187,32 +200,32 @@ export default function App() {
               <FireStationArt className="hero-art" />
               <div>
                 <h2>Doable Wins</h2>
-                <p>Warm coral board for today’s two wins and family to-dos.</p>
+                <p>{board.winsKicker}</p>
               </div>
             </div>
 
             <div className="today-block">
               <div className="wins-top">
-                <ProgressRing value={winsDone} max={2} label={`${winsDone}/2`} color="#fb7185" />
+                <ProgressRing value={winsDone} max={board.wins.length} label={`${winsDone}/${board.wins.length}`} color="#fb7185" />
                 <SectionTitle kicker="Spotlight" title="1–2 Doable Wins Today" />
               </div>
               <div className="win-grid">
-                {WINS.map((win, i) => (
+                {board.wins.map((win, i) => (
                   <button
                     key={win.id}
                     type="button"
                     className={`win-card ${state.checks[win.id] ? 'is-on' : ''}`}
-                      onClick={() => {
-                        setState((s) => {
-                          const next = toggleCheck(s, win.id)
-                          const done = WINS.filter((w) => next.checks[w.id]).length
-                          if (done === 2) {
-                            setBurst(true)
-                            window.setTimeout(() => setBurst(false), 1200)
-                          }
-                          return next
-                        })
-                      }}
+                    onClick={() => {
+                      setState((s) => {
+                        const next = toggleCheck(s, win.id)
+                        const done = board.wins.filter((w) => next.checks[w.id]).length
+                        if (done === board.wins.length) {
+                          setBurst(true)
+                          window.setTimeout(() => setBurst(false), 1200)
+                        }
+                        return next
+                      })
+                    }}
                   >
                     <span className="win-num">{state.checks[win.id] ? '✓' : i + 1}</span>
                     <span>
@@ -224,7 +237,7 @@ export default function App() {
               </div>
               <p className="caption">Log to-dos without auto-planning until asked; spotlight 1–2 doable wins a day.</p>
               <SectionTitle kicker="This week" title="Dated To-Dos" />
-              {WEEK_TODOS.map((todo) => (
+              {board.weekTodos.map((todo) => (
                 <CheckRow
                   key={todo.id}
                   checked={!!state.checks[todo.id]}
@@ -238,7 +251,7 @@ export default function App() {
               <SectionTitle kicker="Horizon" title="4-Bucket To-Do Board" />
               <div className="bucket-tabs">
                 {BUCKETS.map((b) => (
-                    <button key={b.id} type="button" className={state.bucket === b.id ? 'on' : ''} onClick={() => setState((s) => setBucket(s, b.id))}>
+                  <button key={b.id} type="button" className={state.bucket === b.id ? 'on' : ''} onClick={() => setState((s) => setBucket(s, b.id))}>
                     {b.label}
                   </button>
                 ))}
@@ -256,7 +269,7 @@ export default function App() {
                 onSubmit={(e) => {
                   e.preventDefault()
                   if (!draft.trim()) return
-                    setState((s) => addCustomTodo(s, draft, s.bucket))
+                  setState((s) => addCustomTodo(s, draft, s.bucket))
                   setDraft('')
                 }}
               >
@@ -277,34 +290,34 @@ export default function App() {
               <MoneyGaugeArt className="hero-art" />
               <div>
                 <h2>Money & Goal Ladder</h2>
-                <p>Emerald snapshot for Dec 1–20, then the 7-month climb.</p>
+                <p>{board.money.snapshotBlurb}</p>
               </div>
             </div>
             <div className="today-block">
               <div className="money-top">
-                <ProgressRing value={MONEY.spent} max={8952} label={money(MONEY.spent)} color="#34d399" />
+                <ProgressRing value={board.money.spent} max={board.money.spendCap} label={money(board.money.spent)} color="#34d399" />
                 <div>
                   <SectionTitle kicker="Dec 1–20 MTD" title="Live Spending Snapshot" />
-                  <p className="note">Spent so far this month. Fuel meters show the Ramit buckets.</p>
+                  <p className="note">{board.money.metersNote}</p>
                 </div>
               </div>
-              {MONEY.meters.map((m) => (
+              {board.money.meters.map((m) => (
                 <FuelMeter key={m.id} label={m.label} used={m.used} cap={m.cap} target={m.target} watch={m.tone === 'watch'} />
               ))}
               <div className="note">
-                Monarch Uncategorized: <span className="clean-badge">0 of 79 · Green clean</span>
+                {board.money.uncategorizedLabel} <span className="clean-badge">{board.money.uncategorized}</span>
               </div>
               <div className="note" style={{ marginTop: 8 }}>
-                Timberline Trip Goal: {money(MONEY.timberline.saved)} / {money(MONEY.timberline.goal)} by {MONEY.timberline.due}{' '}
-                <span className="flag-pill">Monarch target {money(MONEY.timberline.monarch)} · reconcile</span>
+                {board.money.timberlineLabel} {money(board.money.timberline.saved)} / {money(board.money.timberline.goal)} by {board.money.timberline.due}{' '}
+                <span className="flag-pill">{board.money.monarchLabel} {money(board.money.timberline.monarch)} · reconcile</span>
               </div>
-              <p className="caption">Ramit targets exclude pre-tax 10% investing. Monarch feed gives Bruce & Summer live visibility.</p>
+              <p className="caption">{board.money.caption}</p>
             </div>
             <div className="horizon-block">
               <MountainArt className="hero-art wide-art" />
               <SectionTitle kicker="7-month climb" title="Illustrated Goal Ladder" />
               <div className="ladder">
-                {LADDER.map((step) => (
+                {board.ladder.map((step) => (
                   <div className="step" key={step.step}>
                     <div className="step-num">{step.step}</div>
                     <div>
@@ -340,8 +353,8 @@ export default function App() {
                 <NorthStarArt />
                 <div>
                   <p className="kicker">North Star</p>
-                  <h3>Apr 2037 · Retire at 53</h3>
-                  <p className="note">About $1.53M PERS equivalent.</p>
+                  <h3>{board.northStar.title}</h3>
+                  <p className="note">{board.northStar.note}</p>
                 </div>
               </div>
             </div>
@@ -357,43 +370,35 @@ export default function App() {
             </div>
             <div className="today-block meal-grid">
               <article className="meal-card">
-                <h3>{MEALS.kids.title}</h3>
-                <p>{MEALS.kids.blurb}</p>
+                <h3>{board.meals.kids.title}</h3>
+                <p>{board.meals.kids.blurb}</p>
               </article>
-              <article className="meal-card">
-                <h3>Bruce</h3>
-                <div className="kcal">{MEALS.bruce.kcal.toLocaleString()} kcal</div>
-                <div className="macros">
-                  <span className="macro p">{MEALS.bruce.p}g P</span>
-                  <span className="macro f">{MEALS.bruce.f}g F</span>
-                  <span className="macro c">{MEALS.bruce.c}g C</span>
-                </div>
-                <p>{MEALS.bruce.note}</p>
-              </article>
-              <article className="meal-card">
-                <h3>Summer</h3>
-                <div className="kcal">{MEALS.summer.kcal.toLocaleString()} kcal</div>
-                <div className="macros">
-                  <span className="macro p">{MEALS.summer.p}g P</span>
-                  <span className="macro f">{MEALS.summer.f}g F</span>
-                  <span className="macro c">{MEALS.summer.c}g C</span>
-                </div>
-                <p>{MEALS.summer.note}</p>
-              </article>
+              {[board.meals.bruce, board.meals.summer].map((person) => (
+                <article className="meal-card" key={person.name}>
+                  <h3>{person.name}</h3>
+                  <div className="kcal">{person.kcal.toLocaleString()} kcal</div>
+                  <div className="macros">
+                    <span className="macro p">{person.p}g P</span>
+                    <span className="macro f">{person.f}g F</span>
+                    <span className="macro c">{person.c}g C</span>
+                  </div>
+                  <p>{person.note}</p>
+                </article>
+              ))}
             </div>
             <button type="button" className="solid-btn" style={{ marginTop: 12, background: '#fb923c', color: '#431407' }} onClick={() => setCookOpen(true)}>
               Open Cook Mode & MacroFactor
             </button>
             <p className="note" style={{ marginTop: 10 }}>
-              Tailored Bruce & Summer side-by-side meal cards coming as preferred foods are dialed in so whoever is cooking can prep easily for both.
+              {board.meals.coming}
             </p>
             <div className="streak horizon-block">
               <div className="letter-hero">
                 <StreakFlame />
                 <div>
-                  <p className="kicker">90-Day No-Alcohol Streak</p>
-                  <h3>Day 3 of 90</h3>
-                  <p>Dec 18, 2026 – Mar 18, 2027</p>
+                  <p className="kicker">{board.streak.kicker}</p>
+                  <h3>{board.streak.title}</h3>
+                  <p>{board.streak.range}</p>
                 </div>
               </div>
               <div className="streak-bar" aria-hidden="true">
@@ -407,42 +412,52 @@ export default function App() {
               <KidStickerArt className="hero-art" />
               <div>
                 <h2>Homeschool Studio</h2>
-                <p>Sky-blue cards for Annon and Cameron.</p>
+                <p>{board.school.blurb}</p>
               </div>
             </div>
             <div className="today-block kid-grid">
-              <article className="kid-card">
-                <p className="kicker">Annon · Age 8</p>
-                <div className="letter-hero">
-                  <div className="big-letter">r</div>
-                  <div>
-                    <h3>Print Reset</h3>
-                    <p>Day 4 of 43 · Dec 17–Jan 29</p>
-                    <p>Then Palmer cursive early Feb</p>
-                  </div>
-                </div>
-                <div className="badge-row">
-                  <span className="mini-badge">Word Work Level 1 · List 8</span>
-                  <span className="mini-badge">Starts Mon Dec 21</span>
-                  <span className="mini-badge">Phonics notes Dec 28</span>
-                  <span className="mini-badge">Fri/Sat Brave Writer · Green Ember Dart cue</span>
-                  <span className="mini-badge">Jan 16 Green Ember Party</span>
-                </div>
-              </article>
-              <article className="kid-card">
-                <p className="kicker">Cameron · Age 4</p>
-                <h3>100 Easy Lessons</h3>
-                <p>Glowing earned letters, with the next slots ready.</p>
-                <div className="sticker-board">
-                  <LetterBadge letter="m" earned />
-                  <LetterBadge letter="s" earned />
-                  <LetterBadge letter="a" />
-                  <LetterBadge letter="t" />
-                </div>
-              </article>
+              {board.school.kids.map((kid) => (
+                <article className="kid-card" key={kid.id}>
+                  <p className="kicker">{kid.kicker}</p>
+                  {kid.letter ? (
+                    <div className="letter-hero">
+                      <div className="big-letter">{kid.letter}</div>
+                      <div>
+                        <h3>{kid.title}</h3>
+                        {kid.lines.map((line) => (
+                          <p key={line}>{line}</p>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <h3>{kid.title}</h3>
+                      {kid.lines.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    </>
+                  )}
+                  {kid.badges ? (
+                    <div className="badge-row">
+                      {kid.badges.map((badge) => (
+                        <span className="mini-badge" key={badge}>
+                          {badge}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                  {kid.letters ? (
+                    <div className="sticker-board">
+                      {kid.letters.map((item) => (
+                        <LetterBadge key={item.letter} letter={item.letter} earned={item.earned} />
+                      ))}
+                    </div>
+                  ) : null}
+                </article>
+              ))}
             </div>
-            <a className="drive-btn" href={DRIVE_FOLDER} target="_blank" rel="noreferrer">
-              Open Homeschool 2026 Drive Folder
+            <a className="drive-btn" href={board.school.driveFolder} target="_blank" rel="noreferrer">
+              {board.school.driveLabel}
             </a>
           </section>
 
@@ -455,7 +470,7 @@ export default function App() {
               </div>
             </div>
             <div className="horizon-block flip-row">
-              {COUNTDOWNS.map((item) => (
+              {board.countdowns.map((item) => (
                 <button
                   key={item.id}
                   type="button"
@@ -489,7 +504,7 @@ export default function App() {
               </div>
             </div>
             <div className="today-block bot-grid">
-              {BOTS.map((bot) => (
+              {board.bots.map((bot) => (
                 <article className="bot-card" key={bot.id}>
                   <RobotAvatar kind={bot.avatar} />
                   <div>
@@ -502,7 +517,7 @@ export default function App() {
                   </div>
                 </article>
               ))}
-              {FUTURE_BOTS.map((bot) => (
+              {board.futureBots.map((bot) => (
                 <article className="future-card" key={bot.id}>
                   <RobotAvatar kind="future" />
                   <div>
@@ -514,7 +529,7 @@ export default function App() {
             </div>
             <div className="horizon-block">
               <SectionTitle kicker="Decisions Deck" title="Approve · Discuss · Later" />
-              {DECISIONS.map((d) => {
+              {board.decisions.map((d) => {
                 const vote = state.decisions[d.id]
                 return (
                   <article className="decision" key={d.id}>
@@ -558,26 +573,25 @@ export default function App() {
             <SectionTitle kicker="Cook Mode" title="Station-friendly fallback" extra={<button className="ghost-btn" type="button" onClick={() => setCookOpen(false)}>Close</button>} />
             <p>If the planned plate slips, pack from:</p>
             <ul>
-              {MEALS.fallback.map((item) => (
+              {board.meals.fallback.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
             <div className="copy-line">
-              <span>{MEALS.bruceLine}</span>
-              <button type="button" onClick={() => copy(MEALS.bruceLine)}>
+              <span>{board.meals.bruceLine}</span>
+              <button type="button" onClick={() => copy(board.meals.bruceLine)}>
                 Copy
               </button>
             </div>
             <div className="copy-line">
-              <span>{MEALS.summerLine}</span>
-              <button type="button" onClick={() => copy(MEALS.summerLine)}>
+              <span>{board.meals.summerLine}</span>
+              <button type="button" onClick={() => copy(board.meals.summerLine)}>
                 Copy
               </button>
             </div>
           </div>
         </div>
       ) : null}
-
     </div>
   )
 }

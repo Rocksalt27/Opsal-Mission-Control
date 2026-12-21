@@ -185,7 +185,7 @@ export function CountdownArt({ kind, className }: SvgProps & { kind: 'arch' | 'f
   }
   if (kind === 'lodge') {
     return (
-      <Frame className={className} title="Timberline lodge">
+      <Frame className={className} title="Mountain lodge">
         <rect width="160" height="120" rx="18" fill="#3b0764" />
         <path d="M0 78L48 28l28 30 24-26 60 46v42H0z" fill="#6d28d9" />
         <path d="M48 28l10 14-8 2z" fill="#fae8ff" />
@@ -196,7 +196,7 @@ export function CountdownArt({ kind, className }: SvgProps & { kind: 'arch' | 'f
     )
   }
   return (
-    <Frame className={className} title="Missouri road trip">
+    <Frame className={className} title="Road trip">
       <rect width="160" height="120" rx="18" fill="#3b0764" />
       <circle cx="126" cy="26" r="12" fill="#f9a8d4" />
       <path d="M0 86c30-10 50 8 80 0s50-16 80-6v40H0z" fill="#7e22ce" />
@@ -210,7 +210,7 @@ export function CountdownArt({ kind, className }: SvgProps & { kind: 'arch' | 'f
 
 export function WeatherArt({ className }: SvgProps) {
   return (
-    <Frame className={className} title="Rainy West Linn" viewBox="0 0 48 48">
+    <Frame className={className} title="Rainy weather" viewBox="0 0 48 48">
       <circle cx="20" cy="20" r="10" fill="#93c5fd" />
       <ellipse cx="28" cy="24" rx="12" ry="8" fill="#dbeafe" />
       <path d="M18 34l-2 6M26 34l-2 6M34 34l-2 6" stroke="#60a5fa" strokeWidth="2.4" strokeLinecap="round" />
@@ -237,7 +237,7 @@ export function LetterBadge({ letter, earned, className }: SvgProps & { letter: 
 
 export function NorthStarArt({ className }: SvgProps) {
   return (
-    <Frame className={className} title="North star retirement" viewBox="0 0 120 120">
+    <Frame className={className} title="North star" viewBox="0 0 120 120">
       <circle cx="60" cy="60" r="54" fill="#042f2e" />
       <path d="M60 14l10 28h30L76 60l10 30-26-18-26 18 10-30L20 42h30z" fill="#fbbf24" />
       <circle cx="60" cy="60" r="10" fill="#fef3c7" />
@@ -247,7 +247,7 @@ export function NorthStarArt({ className }: SvgProps) {
 
 export function StreakFlame({ className }: SvgProps) {
   return (
-    <Frame className={className} title="No-alcohol streak flame" viewBox="0 0 64 64">
+    <Frame className={className} title="Streak flame" viewBox="0 0 64 64">
       <path d="M32 6c8 12 4 16 10 22 8 8 8 22-2 30-12 8-28 2-30-12-2-12 8-16 10-24 2 8 8 8 12-16z" fill="#fb923c" />
       <path d="M32 28c4 6 2 8 5 12 4 4 3 12-2 15-7 4-14 0-15-7 0-6 5-8 6-12 1 4 4 4 6-8z" fill="#fde68a" />
     </Frame>

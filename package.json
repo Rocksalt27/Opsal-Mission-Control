@@ -3,11 +3,15 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "node server.js",
+    "build": "tsc -b && vite build && node scripts/assert-bundle-clean.mjs",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "NODE_ENV=production node server.js",
+    "start": "NODE_ENV=production node server.js"
   },
   "dependencies": {
     "react": "^19.3.1",
