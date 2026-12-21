@@ -10,7 +10,7 @@ export const BOARD = {
     {
       id: 'win-models',
       title: 'Jot down Peloton & Chariot model details',
-      hint: "Unblocks Mark's FB Marketplace listings.",
+      hint: "Unblocks Mark's FB Marketplace listings · post Fri Dec 25, 5-8 PM PT.",
     },
   ],
   weekTodos: [
@@ -231,7 +231,7 @@ export const BOARD = {
       name: 'Mark',
       role: 'Buy/Sell Pipeline',
       status: 'amber',
-      watching: 'Peloton, Chariot, New Rug, Garage 100-item Giveaway · paused on FB Marketplace login',
+      watching: 'Peloton & Chariot post Fri Dec 25, 5-8 PM PT · New Rug, Garage 100-item Giveaway · paused on FB Marketplace login',
       avatar: 'mark',
     },
   ],
