@@ -109,10 +109,13 @@ describe('hub integration', () => {
     const rows = await db.query("SELECT * FROM bot_dispatches WHERE target_bot = 'call-bot' ORDER BY created_at DESC")
     const pending = await getDispatch(db, String(rows[0].id))
     assert.equal(pending?.status, 'awaiting_approval')
-    const decided = await decideDispatch(db, pending!.id, 'summer', 'approve', {
-      chosenOption: { date: '2026-12-24' },
-      decidedVia: 'web',
-    })
+    await assert.rejects(
+      () => decideDispatch(db, pending!.id, 'summer', 'approve', { chosenOption: { date: '2026-12-24' }, decidedVia: 'web' }).then(async () => {
+        await decideDispatch(db, pending!.id, 'summer', 'approve', { decidedVia: 'web' })
+      }),
+      /not_awaiting|already_decided/,
+    )
+    const decided = await getDispatch(db, pending!.id)
     assert.equal(decided?.status, 'completed')
     const summerAudit = await db.query("SELECT * FROM audit_log WHERE actor_person = 'summer' AND action = 'approve'")
     assert.ok(summerAudit.length >= 1)

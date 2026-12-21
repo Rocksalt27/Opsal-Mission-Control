@@ -546,6 +546,9 @@ export async function decideDispatch(
   if (!dispatch) throw Object.assign(new Error('not_found'), { status: 404 })
   if (dispatch.status !== 'awaiting_approval') throw Object.assign(new Error('not_awaiting'), { status: 409 })
   if (!policyAllows(dispatch.approvalPolicy, person)) throw Object.assign(new Error('forbidden'), { status: 403 })
+  if (dispatch.approvals.some((approval) => approval.decidedBy === person)) {
+    throw Object.assign(new Error('already_decided'), { status: 409 })
+  }
 
   await db.run(
     `INSERT INTO dispatch_approvals (id, dispatch_id, decided_by, decision, note, decided_via, chosen_option, decided_at)
@@ -566,11 +569,6 @@ export async function decideDispatch(
     return getDispatch(db, dispatchId)
   }
 
-  await transition(db, dispatchId, 'approved', { kind: 'person', personId: person }, opts.note ?? 'approved')
-  if (opts.chosenOption) {
-    const instruction = { ...dispatch.instruction, chosenOption: opts.chosenOption }
-    await db.run('UPDATE bot_dispatches SET instruction = ? WHERE id = ?', [jsonParam(db, instruction), dispatchId])
-  }
   await writeAudit(db, {
     actor: { kind: 'person', personId: person },
     action: 'approve',
@@ -579,6 +577,21 @@ export async function decideDispatch(
     via: 'web',
     summary: `${person} approved a bot dispatch`,
   })
+
+  if (dispatch.approvalPolicy === 'both_admins') {
+    const approvers = new Set(
+      [...dispatch.approvals.filter((approval) => approval.decision === 'approve').map((approval) => approval.decidedBy), person],
+    )
+    if (!approvers.has('bruce') || !approvers.has('summer')) {
+      return getDispatch(db, dispatchId)
+    }
+  }
+
+  await transition(db, dispatchId, 'approved', { kind: 'person', personId: person }, opts.note ?? 'approved')
+  if (opts.chosenOption) {
+    const instruction = { ...dispatch.instruction, chosenOption: opts.chosenOption }
+    await db.run('UPDATE bot_dispatches SET instruction = ? WHERE id = ?', [jsonParam(db, instruction), dispatchId])
+  }
 
   if (dispatch.autonomyTier === 'prep_and_show' && dispatch.preparedResult) {
     await transition(db, dispatchId, 'dispatched', { kind: 'system', component: 'bot-hub' }, 'Approved prepared result')

@@ -5,6 +5,8 @@ export type SessionInfo = {
   person: PersonId | null
   needsIdentity: boolean
   grokSignedIn?: boolean
+  forbidden?: boolean
+  allowDevSwitcher?: boolean
 }
 
 export type SlotManifest = {

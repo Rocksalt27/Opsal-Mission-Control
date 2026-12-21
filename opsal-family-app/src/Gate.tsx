@@ -9,16 +9,22 @@ export default function Gate() {
   const [ready, setReady] = useState(false)
   const [unlocked, setUnlocked] = useState(false)
   const [person, setPerson] = useState<PersonId | null>(null)
+  const [forbidden, setForbidden] = useState(false)
+  const [allowDevSwitcher, setAllowDevSwitcher] = useState(false)
 
   const loadSession = useCallback(async () => {
     try {
       const session = await api.session()
       setUnlocked(Boolean(session.unlocked))
       setPerson(session.person)
+      setForbidden(Boolean(session.forbidden))
+      setAllowDevSwitcher(Boolean(session.allowDevSwitcher))
       setReady(true)
     } catch {
       setUnlocked(false)
       setPerson(null)
+      setForbidden(false)
+      setAllowDevSwitcher(false)
       setReady(true)
     }
   }, [])
@@ -45,8 +51,19 @@ export default function Gate() {
     )
   }
 
+  if (forbidden) {
+    return (
+      <div className="lock-screen">
+        <div className="lock-card">
+          <p className="kicker">Family board</p>
+          <h1>Opsal Family</h1>
+          <p className="lock-copy">This signed-in account is not Bruce or Summer.</p>
+        </div>
+      </div>
+    )
+  }
   if (!unlocked) return <LockScreen onUnlocked={() => void loadSession()} />
-  if (!person) {
+  if (!person && allowDevSwitcher) {
     return (
       <div className="lock-screen">
         <div className="lock-card">
@@ -79,5 +96,16 @@ export default function Gate() {
     )
   }
 
-  return <App person={person} onLock={() => void lock()} onSwitch={() => setPerson(null)} />
+  if (!person) {
+    return (
+      <div className="lock-screen">
+        <div className="lock-card">
+          <p className="kicker">Family board</p>
+          <h1>Opsal Family</h1>
+          <p className="lock-copy">Sign in with the Bruce or Summer account to open the board.</p>
+        </div>
+      </div>
+    )
+  }
+  return <App person={person} onLock={() => void lock()} onSwitch={() => (allowDevSwitcher ? setPerson(null) : undefined)} />
 }

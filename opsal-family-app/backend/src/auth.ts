@@ -11,8 +11,21 @@ const COOKIE_MAX_AGE = 15552000
 const AUTH_TOKEN_DATA = 'opsal-mission-control-auth-v1'
 const attempts = new Map<string, { count: number; reset: number }>()
 
+const FAMILY_EMAILS: Record<string, PersonId> = {
+  'bopsal3@gmail.com': 'bruce',
+  'summer.opsal@gmail.com': 'summer',
+}
+
 export function isProd(): boolean {
   return process.env.NODE_ENV === 'production'
+}
+
+export function productionAuth(): boolean {
+  return isProd() || Boolean(process.env.CURSOR_APP_ID?.trim())
+}
+
+export function devIdentitySwitcher(): boolean {
+  return !productionAuth()
 }
 
 export function familyPassword(): string {
@@ -44,7 +57,15 @@ export async function grokPersonSignedIn(req: IncomingMessage): Promise<boolean>
   return identity.verified && identity.kind === 'person'
 }
 
+export async function verifiedMember(req: IncomingMessage): Promise<PersonId | null> {
+  const identity = await getIdentity(req)
+  if (!identity.verified || identity.kind !== 'person' || !identity.emailVerified) return null
+  return FAMILY_EMAILS[identity.email.trim().toLowerCase()] ?? null
+}
+
 export async function boardUnlocked(req: IncomingMessage): Promise<boolean> {
+  if (await verifiedMember(req)) return true
+  if (productionAuth()) return false
   if (sessionValid(req)) return true
   return grokPersonSignedIn(req)
 }
@@ -175,18 +196,37 @@ export async function readJson(req: IncomingMessage, limit = 256_000): Promise<R
 
 export async function handleSession(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const grokSignedIn = await grokPersonSignedIn(req)
-  const unlocked = grokSignedIn || sessionValid(req)
-  const person = unlocked ? currentPerson(req) : null
+  const verified = await verifiedMember(req)
+  if (productionAuth()) {
+    json(res, 200, {
+      unlocked: Boolean(verified),
+      person: verified,
+      needsIdentity: false,
+      forbidden: grokSignedIn && !verified,
+      grokSignedIn,
+      allowDevSwitcher: false,
+      member: verified ? FAMILY_MEMBERS[verified] : null,
+    })
+    return
+  }
+  const unlocked = Boolean(verified) || grokSignedIn || sessionValid(req)
+  const person = verified ?? (unlocked ? currentPerson(req) : null)
   json(res, 200, {
     unlocked,
     person,
     needsIdentity: unlocked && !person,
+    forbidden: false,
     grokSignedIn,
+    allowDevSwitcher: devIdentitySwitcher(),
     member: person ? FAMILY_MEMBERS[person] : null,
   })
 }
 
 export async function handleUnlock(req: IncomingMessage, res: ServerResponse, db: Db): Promise<void> {
+  if (productionAuth()) {
+    json(res, 403, { error: 'identity_required' })
+    return
+  }
   if (!sameSiteOk(req)) {
     json(res, 403, { error: 'forbidden' })
     return
@@ -223,6 +263,10 @@ export async function handleUnlock(req: IncomingMessage, res: ServerResponse, db
 }
 
 export async function handleIdentity(req: IncomingMessage, res: ServerResponse, db: Db): Promise<void> {
+  if (productionAuth() || !devIdentitySwitcher()) {
+    json(res, 403, { error: 'identity_locked' })
+    return
+  }
   if (!(await boardUnlocked(req))) {
     json(res, 401, { error: 'locked' })
     return
@@ -275,6 +319,13 @@ export function handleLock(req: IncomingMessage, res: ServerResponse): void {
 }
 
 export async function requireMember(req: IncomingMessage, res: ServerResponse): Promise<PersonId | null> {
+  const verified = await verifiedMember(req)
+  if (verified) return verified
+  if (productionAuth()) {
+    const signedIn = await grokPersonSignedIn(req)
+    json(res, signedIn ? 403 : 401, { error: signedIn ? 'forbidden' : 'locked' })
+    return null
+  }
   if (!(await boardUnlocked(req))) {
     json(res, 401, { error: 'locked' })
     return null
