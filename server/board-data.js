@@ -5,7 +5,7 @@ export const BOARD = {
     {
       id: 'win-powells',
       title: "Pick up Powell's Books order",
-      hint: 'One trip, one win.',
+      hint: 'Mon Dec 21 · One trip, one win.',
     },
     {
       id: 'win-models',
@@ -19,15 +19,21 @@ export const BOARD = {
       when: 'Mon Dec 21',
       title: 'Wrap Christmas presents & frozen cinnamon roll prep with Katie',
     },
+    {
+      id: 'week-gifts',
+      when: 'Mon Dec 21',
+      title: "Pick up kids' gifts from Bruce's parents' house (on the way to/from cinnamon roll prep with Katie)",
+    },
     { id: 'week-bread', when: 'Tue Dec 22', title: 'Start crusty bread' },
     { id: 'week-fries', when: 'Wed Dec 23', title: 'Prep fries potatoes' },
-    { id: 'week-library', when: 'This week', title: 'Return Sandy library books' },
+    { id: 'week-library', when: 'Mon Dec 21', title: 'Return Sandy library books' },
   ],
   horizonTodos: [
     { id: 'dated-wrap', bucket: 'dated', title: 'Mon Dec 21 · Wrap Christmas presents & cinnamon rolls with Katie' },
+    { id: 'dated-gifts', bucket: 'dated', title: "Mon Dec 21 · Pick up kids' gifts from Bruce's parents' house (on the way to/from cinnamon roll prep with Katie)" },
     { id: 'dated-bread', bucket: 'dated', title: 'Tue Dec 22 · Start crusty bread' },
     { id: 'dated-fries', bucket: 'dated', title: 'Wed Dec 23 · Prep fries potatoes' },
-    { id: 'dated-library', bucket: 'dated', title: 'Return Sandy library books' },
+    { id: 'dated-library', bucket: 'dated', title: 'Mon Dec 21 · Return Sandy library books' },
     { id: 'dated-quilt', bucket: 'dated', title: 'Tue Dec 29 · Finish quilt' },
     { id: 'shared-luke', bucket: 'shared', title: 'Pick Bruce time-off block to potty train Luke' },
     { id: 'shared-bend', bucket: 'shared', title: 'Validate Feb Bend trip' },
