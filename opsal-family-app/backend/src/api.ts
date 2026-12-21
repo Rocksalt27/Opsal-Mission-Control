@@ -695,16 +695,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
     }
 
     if ((url === '/api/briefs/standups' || url === '/api/v1/briefs/standups' || url === '/api/brief/standups') && method === 'POST') {
-      const body = await readJson(req)
-      await recordStandup(db, {
-        botId: String(body.botId ?? 'chief-bot'),
-        briefDate: String(body.briefDate ?? ''),
-        submittedAt: String(body.submittedAt ?? nowIso()),
-        sections: (body.sections as never) ?? {},
-        shortSummary: Array.isArray(body.shortSummary) ? body.shortSummary.map(String) : undefined,
-        nothingToReport: Boolean(body.nothingToReport),
-      })
-      json(res, 202, { recorded: true })
+      json(res, 401, { error: 'hmac_required' })
       return true
     }
 
