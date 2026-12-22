@@ -3,6 +3,7 @@ import { api, type BoardState, type Dispatch, type ModuleItem, type PersonId, ty
 import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
 import { BuySellDeck } from './BuySellDeck'
+import { TripsDeck } from './TripsDeck'
 import { GroceryDeck } from './GroceryDeck'
 import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
@@ -207,6 +208,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
               <HomeschoolDeck key={slot.id} slot={slot} />
             ) : slot.id === 'purchases' ? (
               <BuySellDeck key={slot.id} slot={slot} onChanged={() => refresh()} />
+            ) : slot.id === 'vacation' ? (
+              <TripsDeck key={slot.id} slot={slot} onChanged={() => refresh()} />
             ) : slot.id === 'todos' ? (
               <TodosDeck
                 key={slot.id}

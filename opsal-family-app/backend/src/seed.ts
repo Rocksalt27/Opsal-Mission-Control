@@ -12,6 +12,7 @@ import { ensureFinance } from './finance.ts'
 import { ensureGroceries } from './groceries.ts'
 import { ensureHomeschool } from './homeschool.ts'
 import { ensureMeals } from './meals.ts'
+import { ensureTrips } from './trips.ts'
 import { jsonParam } from './db.ts'
 import { asArray, nowIso } from './util.ts'
 
@@ -122,7 +123,7 @@ export async function seedDatabase(db: Db): Promise<void> {
       await db.run(
         'UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?',
         [
-          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' || id === 'purchases' ? 'live' : manifest.status,
+          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' || id === 'purchases' || id === 'vacation' ? 'live' : manifest.status,
           manifest.title,
           manifest.description,
           manifest.boardOrder,
@@ -203,6 +204,7 @@ export async function seedDatabase(db: Db): Promise<void> {
   }
 
   await ensureBuySell(db)
+  await ensureTrips(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])

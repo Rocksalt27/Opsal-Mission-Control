@@ -272,6 +272,40 @@ export type BuySellState = {
   }>
 }
 
+export type TripsState = {
+  today: string
+  horizonEnd: string
+  horizonStatus: 'booked' | 'in_works' | 'open'
+  timeline: Array<{
+    month: string
+    label: string
+    items: Array<{ id: string; title: string; status: string; startDate: string | null; endDate: string | null; calendarSyncStatus: string }>
+    openWindows: Array<{ startDate: string; endDate: string; label: string }>
+  }>
+  ambitions: Array<{ id: string; title: string; kind: string; notes: string; targetCostUsd: number | null }>
+  ambitionsYear: number
+  budget: {
+    annualBudgetUsd: number
+    committedUsd: number
+    spentUsd: number
+    remainingUsd: number
+    financeTravelPlanUsd: number
+    financeTravelSpentUsd: number
+    financeTravelRemainingUsd: number
+    financeMonth: string
+  }
+  suggestions: Array<{
+    id: string
+    title: string
+    estimatedCostUsd: number
+    startDate: string
+    endDate: string
+    windowLabel: string
+    ambitionTitle: string | null
+    availability: string
+  }>
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -384,6 +418,10 @@ export const api = {
   shareFindAddress: (id: string) => req(`/api/buysell/finds/${id}/share-address`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   shareListingAddress: (id: string) => req(`/api/buysell/listings/${id}/share-address`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   listRadarItem: (id: string) => req(`/api/buysell/radar/${id}/list`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  trips: () => req<TripsState>('/api/trips'),
+  saveTripAmbitions: (input: Record<string, unknown>) =>
+    req('/api/trips/ambitions', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  bookTripSuggestion: (id: string) => req(`/api/trips/suggestions/${id}/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   decide: (id: string, decision: 'approve' | 'reject' | 'request_changes', chosenOption?: Record<string, unknown>) =>
     req<Dispatch>(`/api/hub/dispatches/${id}/decision`, {
       method: 'POST',

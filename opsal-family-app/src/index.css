@@ -1102,6 +1102,7 @@ button { cursor: pointer; }
 }
 .pickup-lock { margin: 8px 0; }
 .window-list { margin: 6px 0 10px; padding-left: 18px; color: var(--muted); }
+.trip-timeline { display: grid; gap: 10px; margin: 12px 0; }
 
 @media (min-width: 820px) {
   .money-stack { grid-template-columns: 1fr 1fr; align-items: start; }

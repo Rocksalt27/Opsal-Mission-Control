@@ -3744,9 +3744,9 @@ var MODULE_REGISTRY = {
   },
   vacation: {
     id: "vacation",
-    title: "Vacation & Trips",
-    description: "Trip planning, packing, and travel countdowns.",
-    status: "empty",
+    title: "Trips & Experiences",
+    description: "Six-month lookahead, yearly ambitions, travel budget, and weekly trip suggestions.",
+    status: "live",
     boardOrder: 8,
     suggestedFillPhase: 7,
     visual: { icon: "\u{1F690}", theme: "teal", railLabel: "Trips", emptyStateCopy: "Trip maps unfold here. Slot reserved." },
@@ -3791,7 +3791,7 @@ init_audit();
 // shared/bot-bridge.ts
 var BOT_SOURCES = [
   { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool."], defaultAutonomy: "prep_and_show" },
-  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
+  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals", "vacation"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal.", "trip."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
   { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "meals", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
   { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries", "meals"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
   { id: "ramit-bot", displayName: "Ramit Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["finance", "retirement"], allowedEventTypes: ["brief.", "finance.", "retirement."], defaultAutonomy: "prep_and_show" },
@@ -5757,12 +5757,463 @@ async function handleMeals(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
+// shared/trips.ts
+function addMonths(isoDate, months) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1 + months, day));
+  return next.toISOString().slice(0, 10);
+}
+function monthLabel(isoDate) {
+  const [year, month] = isoDate.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+function isShiftDay(isoDate) {
+  const start = Date.UTC(2026, 0, 1);
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const current = Date.UTC(year, month - 1, day);
+  const diff = Math.round((current - start) / 864e5);
+  return diff % 3 === 0;
+}
+function budgetMath(input) {
+  const remainingUsd = input.annualBudgetUsd - input.committedUsd - input.spentUsd;
+  return {
+    annualBudgetUsd: input.annualBudgetUsd,
+    committedUsd: input.committedUsd,
+    spentUsd: input.spentUsd,
+    remainingUsd
+  };
+}
+
+// backend/src/trips.ts
+init_audit();
+init_auth();
+init_hub();
+init_module_auth();
+init_util();
+var BOT_WRITERS6 = /* @__PURE__ */ new Set(["vacation-planner", "chief-bot", "summer-boss-bot", "cal"]);
+function cleanText5(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function money2(value) {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+}
+function addDays2(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function weekday(isoDate) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+function ambitionFromRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    kind: String(row.kind),
+    notes: String(row.notes ?? ""),
+    targetCostUsd: row.target_cost_usd == null ? null : Number(row.target_cost_usd)
+  };
+}
+function itemFromRow3(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    status: String(row.status),
+    startDate: row.start_date == null ? null : String(row.start_date),
+    endDate: row.end_date == null ? null : String(row.end_date),
+    costUsd: Number(row.cost_usd ?? 0),
+    ambitionId: row.ambition_id == null ? null : String(row.ambition_id),
+    calendarSyncStatus: String(row.calendar_sync_status ?? "not_started"),
+    notes: String(row.notes ?? ""),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function suggestionFromRow(row, ambitions) {
+  const ambitionId = row.ambition_id == null ? null : String(row.ambition_id);
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    estimatedCostUsd: Number(row.estimated_cost_usd ?? 0),
+    startDate: String(row.start_date),
+    endDate: String(row.end_date),
+    windowLabel: String(row.window_label ?? ""),
+    ambitionId,
+    ambitionTitle: ambitions.find((item) => item.id === ambitionId)?.title ?? null,
+    availability: String(row.availability ?? "open"),
+    status: String(row.status ?? "queued"),
+    notes: String(row.notes ?? "")
+  };
+}
+async function audit4(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "vacation",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+function overlaps(start, end, otherStart, otherEnd) {
+  if (!otherStart || !otherEnd) return false;
+  return start <= otherEnd && end >= otherStart;
+}
+function openWindows(today, horizonEnd, booked) {
+  const windows = [];
+  for (let cursor = today; cursor <= horizonEnd; cursor = addDays2(cursor, 1)) {
+    if (weekday(cursor) !== 6) continue;
+    const end = addDays2(cursor, 1);
+    if (end > horizonEnd) continue;
+    const conflict = booked.some((item) => (item.status === "booked" || item.status === "in_works") && overlaps(cursor, end, item.startDate, item.endDate));
+    if (conflict) continue;
+    const shiftAware = !isShiftDay(cursor) && !isShiftDay(end);
+    if (!shiftAware) continue;
+    windows.push({
+      startDate: cursor,
+      endDate: end,
+      label: `${cursor} to ${end} \xB7 open weekend`,
+      shiftAware: true
+    });
+  }
+  return windows;
+}
+async function financeTravel(db) {
+  const snapshot = await readFinance(db);
+  const travel = snapshot.groups.flatMap((group) => group.categories).find((category2) => category2.name === "Travel & Vacation");
+  return {
+    financeTravelPlanUsd: travel?.plan ?? 0,
+    financeTravelSpentUsd: travel?.actual ?? 0,
+    financeTravelRemainingUsd: travel?.remaining ?? 0,
+    financeMonth: snapshot.month
+  };
+}
+async function ensureTrips(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS trip_settings (
+      id TEXT PRIMARY KEY,
+      ambitions_year INTEGER NOT NULL,
+      annual_budget_usd REAL NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS trip_ambitions (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      notes TEXT,
+      target_cost_usd REAL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS trip_items (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      status TEXT NOT NULL,
+      start_date TEXT,
+      end_date TEXT,
+      cost_usd REAL NOT NULL,
+      ambition_id TEXT,
+      calendar_sync_status TEXT NOT NULL,
+      notes TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS trip_suggestions (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      estimated_cost_usd REAL NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT NOT NULL,
+      window_label TEXT,
+      ambition_id TEXT,
+      availability TEXT NOT NULL,
+      status TEXT NOT NULL,
+      notes TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM trip_settings WHERE id = ?", ["current"]);
+  const at = nowIso();
+  if (!settings) {
+    await db.run("INSERT INTO trip_settings (id, ambitions_year, annual_budget_usd, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)", [
+      "current",
+      2026,
+      8640,
+      at,
+      "system"
+    ]);
+  }
+  const ambitionCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_ambitions");
+  if (!ambitionCount || Number(ambitionCount.n) === 0) {
+    const ambitions = [
+      { title: "Spring family trip", kind: "family_trip", notes: "A few days away together.", cost: 1800 },
+      { title: "Monthly date night", kind: "date_night", notes: "Keep one easy night on the calendar.", cost: 120 },
+      { title: "Bucket-list day trip", kind: "bucket_list", notes: "One bigger experience this year.", cost: 400 }
+    ];
+    for (const ambition of ambitions) {
+      await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+        uuid(),
+        ambition.title,
+        ambition.kind,
+        ambition.notes,
+        ambition.cost,
+        at,
+        at
+      ]);
+    }
+  }
+  const itemCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_items");
+  if (!itemCount || Number(itemCount.n) === 0) {
+    const today = todayInPt();
+    await db.run(
+      `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+       VALUES (?, ?, 'booked', ?, ?, ?, NULL, 'synced', ?, ?, ?)`,
+      [uuid(), "Neighborhood lights walk", addDays2(today, 4), addDays2(today, 4), 0, "Already on the family calendar.", at, at]
+    );
+    await db.run(
+      `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+       VALUES (?, ?, 'in_works', ?, ?, ?, NULL, 'queued_for_calendar', ?, ?, ?)`,
+      [uuid(), "January date night", "2027-01-16", "2027-01-16", 90, "Holding the evening while Bruce is off shift.", at, at]
+    );
+  }
+  const suggestionCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_suggestions");
+  if (!suggestionCount || Number(suggestionCount.n) === 0) {
+    const ambitions = (await db.query("SELECT * FROM trip_ambitions")).map(ambitionFromRow);
+    const family = ambitions.find((item) => item.kind === "family_trip");
+    const dateNight = ambitions.find((item) => item.kind === "date_night");
+    await db.run(
+      `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', 'queued', ?, ?, ?)`,
+      [uuid(), "Coast weekend", 640, "2027-03-13", "2027-03-14", "Open March weekend", family?.id ?? null, "Fits the spring family trip ambition and remaining budget.", at, at]
+    );
+    await db.run(
+      `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', 'queued', ?, ?, ?)`,
+      [uuid(), "Sunday brunch date", 80, "2027-02-07", "2027-02-07", "Open Sunday after shift recovery", dateNight?.id ?? null, "Low-cost date night that stays inside the travel budget.", at, at]
+    );
+  }
+}
+async function readTrips(db) {
+  await ensureTrips(db);
+  const today = todayInPt();
+  const horizonEnd = addMonths(today, 6);
+  const settings = await db.queryOne("SELECT * FROM trip_settings WHERE id = ?", ["current"]);
+  const ambitions = (await db.query("SELECT * FROM trip_ambitions ORDER BY title ASC")).map(ambitionFromRow);
+  const items = (await db.query("SELECT * FROM trip_items ORDER BY start_date ASC")).map(itemFromRow3);
+  const suggestions = (await db.query("SELECT * FROM trip_suggestions WHERE status = 'queued' ORDER BY start_date ASC")).map((row) => suggestionFromRow(row, ambitions));
+  const active = items.filter((item) => item.status === "booked" || item.status === "in_works");
+  const windows = openWindows(today, horizonEnd, items);
+  const timeline = [];
+  for (let i = 0; i < 6; i += 1) {
+    const monthDate = addMonths(`${today.slice(0, 7)}-01`, i);
+    const month = monthDate.slice(0, 7);
+    timeline.push({
+      month,
+      label: monthLabel(monthDate),
+      items: active.filter((item) => (item.startDate ?? "").startsWith(month)),
+      openWindows: windows.filter((window) => window.startDate.startsWith(month)).slice(0, 3)
+    });
+  }
+  const finance = await financeTravel(db);
+  const committedUsd = active.reduce((sum, item) => sum + item.costUsd, 0);
+  const budget = {
+    ...budgetMath({
+      annualBudgetUsd: Number(settings?.annual_budget_usd ?? 8640),
+      committedUsd,
+      spentUsd: finance.financeTravelSpentUsd
+    }),
+    ...finance
+  };
+  const horizonStatus = items.some((item) => item.status === "booked") ? "booked" : items.some((item) => item.status === "in_works") ? "in_works" : "open";
+  return {
+    today,
+    horizonEnd,
+    horizonStatus,
+    timeline,
+    ambitions,
+    ambitionsYear: Number(settings?.ambitions_year ?? 2026),
+    budget,
+    booked: active,
+    suggestions
+  };
+}
+async function saveAmbitions(db, actor, input) {
+  await ensureTrips(db);
+  if (typeof input.annualBudgetUsd === "number" || typeof input.ambitionsYear === "number") {
+    const current = await db.queryOne("SELECT * FROM trip_settings WHERE id = ?", ["current"]);
+    await db.run("UPDATE trip_settings SET ambitions_year = ?, annual_budget_usd = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+      typeof input.ambitionsYear === "number" ? input.ambitionsYear : Number(current?.ambitions_year ?? 2026),
+      typeof input.annualBudgetUsd === "number" ? input.annualBudgetUsd : Number(current?.annual_budget_usd ?? 8640),
+      nowIso(),
+      actorLabel(actor),
+      "current"
+    ]);
+  }
+  if (Array.isArray(input.ambitions)) {
+    await db.run("DELETE FROM trip_ambitions");
+    const at = nowIso();
+    for (const raw of input.ambitions) {
+      if (!raw || typeof raw !== "object") continue;
+      const row = raw;
+      const title = cleanText5(row.title, 80);
+      if (!title) continue;
+      await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+        cleanText5(row.id, 40) || uuid(),
+        title,
+        cleanText5(row.kind, 40) || "experience",
+        cleanText5(row.notes, 240),
+        money2(row.targetCostUsd),
+        at,
+        at
+      ]);
+    }
+  }
+  await audit4(db, actor, "configure", "trip_settings", "current", `${actorLabel(actor)} updated yearly trip ambitions and budget`);
+  return readTrips(db);
+}
+async function createSuggestion(db, actor, input) {
+  await ensureTrips(db);
+  const title = cleanText5(input.title, 80);
+  const startDate = cleanText5(input.startDate, 10);
+  const endDate = cleanText5(input.endDate, 10) || startDate;
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: "title_and_date_required" };
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)`,
+    [
+      id,
+      title,
+      money2(input.estimatedCostUsd ?? input.costUsd) ?? 0,
+      startDate,
+      endDate,
+      cleanText5(input.windowLabel, 80) || `${startDate} window`,
+      cleanText5(input.ambitionId, 40) || null,
+      cleanText5(input.availability, 20) || "open",
+      cleanText5(input.notes, 240),
+      at,
+      at
+    ]
+  );
+  const state = await readTrips(db);
+  const suggestion = state.suggestions.find((item) => item.id === id) ?? suggestionFromRow(await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]), state.ambitions);
+  await audit4(db, actor, "create", "trip_suggestion", id, `${actorLabel(actor)} queued trip suggestion ${title}`, suggestion);
+  return suggestion;
+}
+async function bookSuggestion(db, actor, id) {
+  await ensureTrips(db);
+  const row = await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]);
+  if (!row) return { error: "not_found", status: 404 };
+  if (String(row.status) !== "queued") return { error: "not_queued", status: 409 };
+  const itemId = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+     VALUES (?, ?, 'booked', ?, ?, ?, ?, 'queued_for_calendar', ?, ?, ?)`,
+    [itemId, String(row.title), String(row.start_date), String(row.end_date), Number(row.estimated_cost_usd ?? 0), row.ambition_id == null ? null : String(row.ambition_id), String(row.notes ?? ""), at, at]
+  );
+  await db.run("UPDATE trip_suggestions SET status = 'approved', updated_at = ? WHERE id = ?", [at, id]);
+  await ingestEvent(db, {
+    type: "trip.booked",
+    payload: {
+      tripId: itemId,
+      title: String(row.title),
+      startDate: String(row.start_date),
+      endDate: String(row.end_date),
+      costUsd: Number(row.estimated_cost_usd ?? 0),
+      calendar: "shared_family"
+    },
+    moduleSlot: "vacation",
+    tags: ["trip"],
+    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor
+  });
+  const item = itemFromRow3(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [itemId]));
+  await audit4(db, actor, "approve", "trip_item", itemId, `${actorLabel(actor)} approved and booked ${item.title}`, item);
+  return item;
+}
+async function confirmCalendar(db, actor, id, status) {
+  const current = await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run("UPDATE trip_items SET calendar_sync_status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
+  const item = itemFromRow3(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]));
+  await audit4(db, actor, "update", "trip_item", id, `${actorLabel(actor)} updated calendar sync for ${item.title}`, item);
+  return item;
+}
+function pathOf5(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleTrips(req, res, db) {
+  await ensureTrips(db);
+  const url = pathOf5(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS6);
+  if (!actor) return;
+  if ((url === "/api/trips" || url === "/api/vacation") && method === "GET") {
+    json(res, 200, await readTrips(db));
+    return;
+  }
+  if ((url === "/api/trips/ambitions" || url === "/api/trips/budget") && method === "GET") {
+    const state = await readTrips(db);
+    json(res, 200, { ambitionsYear: state.ambitionsYear, ambitions: state.ambitions, budget: state.budget });
+    return;
+  }
+  if ((url === "/api/trips/ambitions" || url === "/api/trips/budget") && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    json(res, 200, await saveAmbitions(db, actor, body));
+    return;
+  }
+  if (url === "/api/trips/availability" && method === "GET") {
+    const state = await readTrips(db);
+    json(res, 200, { today: state.today, horizonEnd: state.horizonEnd, timeline: state.timeline, horizonStatus: state.horizonStatus });
+    return;
+  }
+  if (url === "/api/trips/suggestions" && method === "GET") {
+    json(res, 200, (await readTrips(db)).suggestions);
+    return;
+  }
+  if (url === "/api/trips/suggestions" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createSuggestion(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const bookMatch = url.match(/^\/api\/trips\/suggestions\/([^/]+)\/book$/);
+  if (bookMatch && method === "POST") {
+    const booked = await bookSuggestion(db, actor, bookMatch[1]);
+    if ("error" in booked) return json(res, booked.status, { error: booked.error });
+    json(res, 200, booked);
+    return;
+  }
+  const calendarMatch = url.match(/^\/api\/trips\/items\/([^/]+)\/calendar$/);
+  if (calendarMatch && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const status = body.status === "synced" || body.status === "failed" || body.status === "queued_for_calendar" ? body.status : "synced";
+    const updated = await confirmCalendar(db, actor, calendarMatch[1], status);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
 // backend/src/api.ts
 init_hub();
 init_push();
 init_rows();
 init_util();
-function pathOf5(req) {
+function pathOf6(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf3(req) {
@@ -5809,6 +6260,7 @@ async function boardState(db) {
   const meals = await readMealPlan(db);
   const studio = await readStudio(db);
   const buysell = await readBuySell(db);
+  const trips = await readTrips(db);
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === "dinner");
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS];
   return {
@@ -5871,6 +6323,17 @@ async function boardState(db) {
           updatedAt: nowIso()
         };
       }
+      if (slot.id === "vacation") {
+        return {
+          slotId: "vacation",
+          headline: trips.horizonStatus === "booked" ? "Something is booked" : trips.horizonStatus === "in_works" ? "Something is in the works" : "Open windows ahead",
+          chips: [
+            { label: "Remaining", value: Math.round(trips.budget.remainingUsd), tone: "good" },
+            { label: "Ideas", value: trips.suggestions.length, tone: "neutral" }
+          ],
+          updatedAt: nowIso()
+        };
+      }
       if (slot.id === "todos") {
         return {
           slotId: "todos",
@@ -5921,7 +6384,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf5(req);
+  const url = pathOf6(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -5964,6 +6427,10 @@ async function handleApi(req, res, db) {
     }
     if (url === "/api/buysell" || url.startsWith("/api/buysell/") || url === "/api/purchases" || url === "/api/v1/buysell" || url.startsWith("/api/v1/buysell/") || url === "/api/v1/purchases") {
       await handleBuySell(req, res, db);
+      return true;
+    }
+    if (url === "/api/trips" || url.startsWith("/api/trips/") || url === "/api/vacation" || url === "/api/v1/trips" || url.startsWith("/api/v1/trips/") || url === "/api/v1/vacation") {
+      await handleTrips(req, res, db);
       return true;
     }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
@@ -6636,7 +7103,7 @@ async function seedDatabase(db) {
       await db.run(
         "UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?",
         [
-          id === "todos" || id === "finance" || id === "groceries" || id === "meals" || id === "homeschool" || id === "purchases" ? "live" : manifest.status,
+          id === "todos" || id === "finance" || id === "groceries" || id === "meals" || id === "homeschool" || id === "purchases" || id === "vacation" ? "live" : manifest.status,
           manifest.title,
           manifest.description,
           manifest.boardOrder,
@@ -6713,6 +7180,7 @@ async function seedDatabase(db) {
     }
   }
   await ensureBuySell(db);
+  await ensureTrips(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {

@@ -310,9 +310,9 @@ export const MODULE_REGISTRY: Record<ModuleSlotId, ModuleSlotManifest> = {
   },
   vacation: {
     id: "vacation",
-    title: "Vacation & Trips",
-    description: "Trip planning, packing, and travel countdowns.",
-    status: "empty",
+    title: "Trips & Experiences",
+    description: "Six-month lookahead, yearly ambitions, travel budget, and weekly trip suggestions.",
+    status: "live",
     boardOrder: 8,
     suggestedFillPhase: 7,
     visual: { icon: "🚐", theme: "teal", railLabel: "Trips", emptyStateCopy: "Trip maps unfold here. Slot reserved." },

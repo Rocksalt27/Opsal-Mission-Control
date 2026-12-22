@@ -23,6 +23,7 @@ import { handleFinance } from './finance.ts'
 import { handleGroceries, readGroceryList } from './groceries.ts'
 import { handleHomeschool, readStudio } from './homeschool.ts'
 import { handleMeals, readMealPlan } from './meals.ts'
+import { handleTrips, readTrips } from './trips.ts'
 import { decideDispatch, getDispatch, ingestEvent, reportBotResult, verifyBotRequest } from './hub.ts'
 import { dispatchPush, policyFromRow } from './push.ts'
 import { dispatchFromRow, eventFromRow, itemFromRow, ruleFromRow } from './rows.ts'
@@ -79,6 +80,7 @@ async function boardState(db: Db) {
   const meals = await readMealPlan(db)
   const studio = await readStudio(db)
   const buysell = await readBuySell(db)
+  const trips = await readTrips(db)
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === 'dinner')
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS]
   return {
@@ -137,6 +139,17 @@ async function boardState(db: Db) {
           chips: [
             { label: 'Approvals', value: buysell.pendingApprovals.length, tone: buysell.pendingApprovals.length ? 'warn' : 'good' },
             { label: 'Listings', value: buysell.listings.length, tone: 'neutral' },
+          ],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'vacation') {
+        return {
+          slotId: 'vacation',
+          headline: trips.horizonStatus === 'booked' ? 'Something is booked' : trips.horizonStatus === 'in_works' ? 'Something is in the works' : 'Open windows ahead',
+          chips: [
+            { label: 'Remaining', value: Math.round(trips.budget.remainingUsd), tone: 'good' },
+            { label: 'Ideas', value: trips.suggestions.length, tone: 'neutral' },
           ],
           updatedAt: nowIso(),
         }
@@ -249,6 +262,18 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       url === '/api/v1/purchases'
     ) {
       await handleBuySell(req, res, db)
+      return true
+    }
+
+    if (
+      url === '/api/trips' ||
+      url.startsWith('/api/trips/') ||
+      url === '/api/vacation' ||
+      url === '/api/v1/trips' ||
+      url.startsWith('/api/v1/trips/') ||
+      url === '/api/v1/vacation'
+    ) {
+      await handleTrips(req, res, db)
       return true
     }
 
