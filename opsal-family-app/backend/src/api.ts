@@ -28,6 +28,7 @@ import { handleMeals, readMealPlan } from './meals.ts'
 import { handleTrips, readTrips } from './trips.ts'
 import { ensureMaintenance, handleTodosMaintenance, readTodosMaintenance } from './maintenance.ts'
 import { handleSpotlight } from './spotlight.ts'
+import { handleFamilyCalendar } from './family-calendar.ts'
 import { decideDispatch, getDispatch, ingestEvent, reportBotResult, verifyBotRequest } from './hub.ts'
 import { dispatchPush, policyFromRow } from './push.ts'
 import { dispatchFromRow, eventFromRow, itemFromRow, ruleFromRow } from './rows.ts'
@@ -344,6 +345,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
 
     if (url === '/api/spotlight' || url.startsWith('/api/spotlight/') || url === '/api/v1/spotlight' || url.startsWith('/api/v1/spotlight/')) {
       await handleSpotlight(req, res, db)
+      return true
+    }
+
+    if (url === '/api/calendar' || url.startsWith('/api/calendar/') || url === '/api/v1/calendar' || url.startsWith('/api/v1/calendar/')) {
+      await handleFamilyCalendar(req, res, db)
       return true
     }
 

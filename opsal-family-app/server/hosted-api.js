@@ -3808,8 +3808,8 @@ init_audit();
 
 // shared/bot-bridge.ts
 var BOT_SOURCES = [
-  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool", "healthcare"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool.", "retirement.", "health."], defaultAutonomy: "prep_and_show" },
-  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals", "vacation", "retirement", "healthcare"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal.", "trip.", "retirement.", "health."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
+  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool", "healthcare"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool.", "retirement.", "health.", "calendar."], defaultAutonomy: "prep_and_show" },
+  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals", "vacation", "retirement", "healthcare"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal.", "trip.", "retirement.", "health.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
   { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "meals", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
   { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries", "meals"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
   { id: "ramit-bot", displayName: "Ramit Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["finance", "retirement"], allowedEventTypes: ["brief.", "finance.", "retirement."], defaultAutonomy: "prep_and_show" },
@@ -7796,12 +7796,314 @@ async function handleSpotlight(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
+// shared/family-calendar.ts
+function addDays6(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function rangeDates(today, range) {
+  if (range === "today") return [today];
+  if (range === "tomorrow") return [addDays6(today, 1)];
+  return Array.from({ length: 7 }, (_, index) => addDays6(today, index));
+}
+function googleCalendarDayUrl(isoDate) {
+  const [year, month, day] = isoDate.split("-");
+  return `https://calendar.google.com/calendar/r/day/${year}/${month}/${day}`;
+}
+function overlapsRange(start, end, dates) {
+  if (!start) return false;
+  const last = end && end >= start ? end : start;
+  return dates.some((date) => date >= start && date <= last);
+}
+
+// backend/src/family-calendar.ts
+init_audit();
+init_auth();
+init_module_auth();
+init_util();
+var BOT_WRITERS11 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal"]);
+function cleanText8(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function dateOf3(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+function rangeOf(value) {
+  return value === "tomorrow" || value === "week" ? value : "today";
+}
+async function ensureFamilyCalendar(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS calendar_events (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT,
+      start_time TEXT,
+      end_time TEXT,
+      notes TEXT,
+      source TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS calendar_shifts (
+      id TEXT PRIMARY KEY,
+      shift_date TEXT NOT NULL,
+      label TEXT NOT NULL,
+      start_time TEXT,
+      end_time TEXT,
+      updated_at TEXT NOT NULL
+    );
+  `);
+}
+function timeLabel(start, end) {
+  if (!start && !end) return null;
+  if (start && end) return `${start}\u2013${end}`;
+  return start || end;
+}
+async function readFamilyCalendar(db, range = "today") {
+  await ensureFamilyCalendar(db);
+  const today = todayInPt();
+  const dates = rangeDates(today, range);
+  const items = [];
+  const events = await db.query("SELECT * FROM calendar_events ORDER BY start_date ASC, start_time ASC");
+  for (const row of events) {
+    const start = String(row.start_date);
+    const end = row.end_date == null ? start : String(row.end_date);
+    if (!overlapsRange(start, end, dates)) continue;
+    items.push({
+      id: `event:${row.id}`,
+      date: dates.find((date) => date >= start && date <= end) ?? start,
+      endDate: end,
+      timeLabel: timeLabel(row.start_time == null ? null : String(row.start_time), row.end_time == null ? null : String(row.end_time)),
+      title: String(row.title),
+      category: "calendar",
+      detail: String(row.notes ?? "Google Calendar")
+    });
+  }
+  const syncedShifts = await db.query("SELECT * FROM calendar_shifts ORDER BY shift_date ASC");
+  const shiftDates = new Set(syncedShifts.map((row) => String(row.shift_date)));
+  for (const row of syncedShifts) {
+    const date = String(row.shift_date);
+    if (!dates.includes(date)) continue;
+    items.push({
+      id: `shift:${row.id}`,
+      date,
+      endDate: date,
+      timeLabel: timeLabel(row.start_time == null ? null : String(row.start_time), row.end_time == null ? null : String(row.end_time)),
+      title: String(row.label),
+      category: "shift",
+      detail: "Bruce shift"
+    });
+  }
+  if (syncedShifts.length === 0) {
+    for (const date of dates) {
+      if (!isShiftDay(date)) continue;
+      items.push({
+        id: `shift-pattern:${date}`,
+        date,
+        endDate: date,
+        timeLabel: "24-hour shift",
+        title: "Bruce 24-hour shift",
+        category: "shift",
+        detail: "Shift pattern until bots sync live blocks"
+      });
+    }
+  } else {
+    void shiftDates;
+  }
+  const meals = await readMealPlan(db, today, 6);
+  for (const day of meals.days) {
+    if (!dates.includes(day.date)) continue;
+    for (const meal of day.meals) {
+      items.push({
+        id: `meal:${meal.id}`,
+        date: day.date,
+        endDate: day.date,
+        timeLabel: meal.slot,
+        title: meal.title,
+        category: "meal",
+        detail: "Meal plan"
+      });
+    }
+  }
+  const maintenance = await readTodosMaintenance(db);
+  for (const item of maintenance.maintenance) {
+    if (item.status !== "active" || !dates.includes(item.nextDueDate)) continue;
+    items.push({
+      id: `maintenance:${item.id}`,
+      date: item.nextDueDate,
+      endDate: item.nextDueDate,
+      timeLabel: null,
+      title: `${item.assetName}: ${item.task}`,
+      category: "maintenance",
+      detail: `Due maintenance \xB7 ${item.assignedTo}`
+    });
+  }
+  const health = await readHealthcare(db);
+  const showOverdue = dates.includes(today);
+  for (const visit of health.visits) {
+    if (!visit.nextDueDate) continue;
+    const overdue = visit.nextDueDate < today;
+    if (!dates.includes(visit.nextDueDate) && !(showOverdue && overdue)) continue;
+    items.push({
+      id: `healthcare:${visit.id}`,
+      date: overdue ? today : visit.nextDueDate,
+      endDate: overdue ? today : visit.nextDueDate,
+      timeLabel: null,
+      title: `${visit.personName}: ${visit.title}`,
+      category: "healthcare",
+      detail: overdue ? `Overdue healthcare \xB7 was due ${visit.nextDueDate}` : "Healthcare appointment"
+    });
+  }
+  for (const vaccine of health.vaccines) {
+    if (vaccine.status === "completed" || !vaccine.plannedTargetDate) continue;
+    const overdue = vaccine.plannedTargetDate < today;
+    if (!dates.includes(vaccine.plannedTargetDate) && !(showOverdue && overdue)) continue;
+    items.push({
+      id: `vaccine:${vaccine.id}`,
+      date: overdue ? today : vaccine.plannedTargetDate,
+      endDate: overdue ? today : vaccine.plannedTargetDate,
+      timeLabel: null,
+      title: `${vaccine.personName}: ${vaccine.vaccine}`,
+      category: "healthcare",
+      detail: overdue ? `Overdue vaccine \xB7 was due ${vaccine.plannedTargetDate}` : "Planned vaccine dose"
+    });
+  }
+  const trips = await readTrips(db);
+  for (const trip of trips.booked) {
+    if (!overlapsRange(trip.startDate, trip.endDate, dates)) continue;
+    items.push({
+      id: `trip:${trip.id}`,
+      date: dates.find((date) => trip.startDate && trip.endDate && date >= trip.startDate && date <= trip.endDate) ?? trip.startDate ?? dates[0],
+      endDate: trip.endDate,
+      timeLabel: null,
+      title: trip.title,
+      category: "trip",
+      detail: trip.status === "booked" ? "Booked trip" : "Trip in the works"
+    });
+  }
+  const rank = { shift: 0, calendar: 1, meal: 2, maintenance: 3, trip: 4, healthcare: 5 };
+  items.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? "").localeCompare(b.timeLabel ?? "") || a.title.localeCompare(b.title));
+  const focusDate = dates[0] ?? today;
+  return {
+    today,
+    range,
+    dates,
+    googleUrl: googleCalendarDayUrl(focusDate),
+    syncLabel: events.length === 0 ? "Google Calendar cache awaiting Boss Bot or Chief Bot sync" : null,
+    items
+  };
+}
+async function syncCalendarEvents(db, actor, input) {
+  await ensureFamilyCalendar(db);
+  const events = Array.isArray(input.events) ? input.events : [];
+  if (input.replace === true) await db.run("DELETE FROM calendar_events");
+  const at = nowIso();
+  for (const raw of events) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw;
+    const title = cleanText8(row.title, 120);
+    const startDate = dateOf3(row.startDate ?? row.date);
+    if (!title || !startDate) continue;
+    const id = cleanText8(row.id, 80) || uuid();
+    const existing = await db.queryOne("SELECT id FROM calendar_events WHERE id = ?", [id]);
+    const values = [
+      title,
+      startDate,
+      dateOf3(row.endDate) ?? startDate,
+      cleanText8(row.startTime, 16) || null,
+      cleanText8(row.endTime, 16) || null,
+      cleanText8(row.notes, 240),
+      "google",
+      at,
+      id
+    ];
+    if (existing) {
+      await db.run(
+        "UPDATE calendar_events SET title = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?, notes = ?, source = ?, updated_at = ? WHERE id = ?",
+        values
+      );
+    } else {
+      await db.run(
+        "INSERT INTO calendar_events (title, start_date, end_date, start_time, end_time, notes, source, updated_at, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        values
+      );
+    }
+  }
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "update",
+    entityType: "calendar_cache",
+    entityId: "events",
+    via: actor.kind === "bot" ? "bot" : "web",
+    summary: `${actorLabel(actor)} synced Google Calendar events`
+  });
+  return readFamilyCalendar(db, rangeOf(typeof input.range === "string" ? input.range : null));
+}
+async function syncCalendarShifts(db, actor, input) {
+  await ensureFamilyCalendar(db);
+  const shifts = Array.isArray(input.shifts) ? input.shifts : [];
+  if (input.replace === true) await db.run("DELETE FROM calendar_shifts");
+  const at = nowIso();
+  for (const raw of shifts) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw;
+    const date = dateOf3(row.date ?? row.shiftDate);
+    if (!date) continue;
+    const id = cleanText8(row.id, 80) || `shift-${date}`;
+    const existing = await db.queryOne("SELECT id FROM calendar_shifts WHERE id = ?", [id]);
+    const values = [date, cleanText8(row.label, 80) || "Bruce 24-hour shift", cleanText8(row.startTime, 16) || null, cleanText8(row.endTime, 16) || null, at, id];
+    if (existing) {
+      await db.run("UPDATE calendar_shifts SET shift_date = ?, label = ?, start_time = ?, end_time = ?, updated_at = ? WHERE id = ?", values);
+    } else {
+      await db.run("INSERT INTO calendar_shifts (shift_date, label, start_time, end_time, updated_at, id) VALUES (?, ?, ?, ?, ?, ?)", values);
+    }
+  }
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "update",
+    entityType: "calendar_cache",
+    entityId: "shifts",
+    via: actor.kind === "bot" ? "bot" : "web",
+    summary: `${actorLabel(actor)} synced Bruce shift blocks`
+  });
+  return readFamilyCalendar(db, rangeOf(typeof input.range === "string" ? input.range : null));
+}
+function pathOf10(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleFamilyCalendar(req, res, db) {
+  await ensureFamilyCalendar(db);
+  const url = pathOf10(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS11);
+  if (!actor) return;
+  const query = new URL(req.url || "/", "http://local").searchParams;
+  if (url === "/api/calendar" && method === "GET") {
+    json(res, 200, await readFamilyCalendar(db, rangeOf(query.get("range"))));
+    return;
+  }
+  if ((url === "/api/calendar/events" || url === "/api/calendar/sync") && (method === "PUT" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    json(res, 200, await syncCalendarEvents(db, actor, body));
+    return;
+  }
+  if (url === "/api/calendar/shifts" && (method === "PUT" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    json(res, 200, await syncCalendarShifts(db, actor, body));
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
 // backend/src/api.ts
 init_hub();
 init_push();
 init_rows();
 init_util();
-function pathOf10(req) {
+function pathOf11(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf3(req) {
@@ -8000,7 +8302,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf10(req);
+  const url = pathOf11(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -8063,6 +8365,10 @@ async function handleApi(req, res, db) {
     }
     if (url === "/api/spotlight" || url.startsWith("/api/spotlight/") || url === "/api/v1/spotlight" || url.startsWith("/api/v1/spotlight/")) {
       await handleSpotlight(req, res, db);
+      return true;
+    }
+    if (url === "/api/calendar" || url.startsWith("/api/calendar/") || url === "/api/v1/calendar" || url.startsWith("/api/v1/calendar/")) {
+      await handleFamilyCalendar(req, res, db);
       return true;
     }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
@@ -9067,6 +9373,7 @@ async function seedDatabase(db) {
   await ensureMaintenance(db);
   await ensureHealthcare(db);
   await ensureSummerTracker(db);
+  await ensureFamilyCalendar(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {

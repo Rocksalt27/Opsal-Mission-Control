@@ -4,6 +4,7 @@ import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
 import { FreedomDeck } from './FreedomDeck'
 import { BuySellDeck } from './BuySellDeck'
+import { CalendarSheet } from './CalendarSheet'
 import { TripsDeck } from './TripsDeck'
 import { GroceryDeck } from './GroceryDeck'
 import { HealthcareDeck } from './HealthcareDeck'
@@ -22,7 +23,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const [dispatches, setDispatches] = useState<Dispatch[]>([])
   const [brief, setBrief] = useState<{ briefDate: string; shortText: string; voice?: { script: string } } | null>(null)
   const [active, setActive] = useState('goals')
-  const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | null>(null)
+  const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | 'calendar' | null>(null)
   const [burst, setBurst] = useState(false)
   const [error, setError] = useState('')
   const trackRef = useRef<HTMLDivElement>(null)
@@ -133,6 +134,9 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
             <button type="button" className="ghost-btn" onClick={() => setDrawer('brief')}>
               Brief
             </button>
+            <button type="button" className="ghost-btn" onClick={() => setDrawer('calendar')}>
+              Calendar
+            </button>
             <button type="button" className="ghost-btn approval-chip" onClick={() => setDrawer('hub')}>
               Approvals {pending.length ? pending.length : ''}
             </button>
@@ -218,6 +222,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
         ))}
       </div>
 
+      {drawer === 'calendar' ? <CalendarSheet onClose={() => setDrawer(null)} /> : null}
       {drawer === 'hub' ? (
         <HubDrawer
           person={person}
