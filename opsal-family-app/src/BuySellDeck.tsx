@@ -11,7 +11,7 @@ const TABS = [
 
 const PLATFORMS = ['facebook', 'offerup', 'nextdoor'] as const
 
-export function BuySellDeck({ slot, onChanged }: { slot: SlotManifest; onChanged?: () => Promise<void> | void }) {
+export function BuySellDeck({ slot, onChanged, reloadToken }: { slot: SlotManifest; onChanged?: () => Promise<void> | void; reloadToken?: number }) {
   const [state, setState] = useState<BuySellState | null>(null)
   const [error, setError] = useState('')
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('searches')
@@ -22,7 +22,7 @@ export function BuySellDeck({ slot, onChanged }: { slot: SlotManifest; onChanged
   const [listingPickup, setListingPickup] = useState('Front porch pickup')
   const [edits, setEdits] = useState<Record<string, { price: string; pickup: string }>>({})
 
-  async function refresh() {
+  async function refresh(notify = true) {
     const next = await api.buysell()
     setState(next)
     const nextEdits: Record<string, { price: string; pickup: string }> = {}
@@ -33,12 +33,12 @@ export function BuySellDeck({ slot, onChanged }: { slot: SlotManifest; onChanged
       }
     }
     setEdits(nextEdits)
-    await onChanged?.()
+    if (notify) await onChanged?.()
   }
 
   useEffect(() => {
-    void refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load Buy & Sell'))
-  }, [])
+    void refresh(false).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load Buy & Sell'))
+  }, [reloadToken])
 
   return (
     <section className={`deck ${slot.visual.theme}`} data-deck={slot.id} id={`deck-${slot.id}`}>

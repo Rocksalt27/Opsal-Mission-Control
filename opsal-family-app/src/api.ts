@@ -423,6 +423,21 @@ export type HealthcareState = {
   checklist: Array<{ id: string; title: string; done: boolean; template: boolean }>
 }
 
+export type SpotlightState = {
+  today: string
+  previewCount: number
+  items: Array<{
+    id: string
+    title: string
+    urgency: 'overdue' | 'today' | 'soon'
+    dueDate: string | null
+    moduleId: string
+    moduleLabel: string
+    owner: 'bruce' | 'summer' | 'shared'
+    action: 'done' | 'review'
+  }>
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -452,6 +467,11 @@ export const api = {
   lock: () => req('/api/lock', { method: 'POST' }),
   me: () => req<{ person: PersonId; displayName: string; fullAdmin: boolean }>('/api/me'),
   board: () => req<BoardState>('/api/board'),
+  spotlight: () => req<SpotlightState>('/api/spotlight'),
+  completeSpotlight: (id: string) =>
+    req<SpotlightState>(`/api/spotlight/${encodeURIComponent(id)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  dismissSpotlight: (id: string) =>
+    req<SpotlightState>(`/api/spotlight/${encodeURIComponent(id)}/dismiss`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   finance: () => req<FinanceSnapshot>('/api/finance'),
   groceries: () => req<GroceryListState>('/api/groceries'),
   addGrocery: (input: { name: string; quantity?: string; note?: string; storeId: string }) =>

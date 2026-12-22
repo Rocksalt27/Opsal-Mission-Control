@@ -27,6 +27,7 @@ import { handleHomeschool, readStudio } from './homeschool.ts'
 import { handleMeals, readMealPlan } from './meals.ts'
 import { handleTrips, readTrips } from './trips.ts'
 import { ensureMaintenance, handleTodosMaintenance, readTodosMaintenance } from './maintenance.ts'
+import { handleSpotlight } from './spotlight.ts'
 import { decideDispatch, getDispatch, ingestEvent, reportBotResult, verifyBotRequest } from './hub.ts'
 import { dispatchPush, policyFromRow } from './push.ts'
 import { dispatchFromRow, eventFromRow, itemFromRow, ruleFromRow } from './rows.ts'
@@ -338,6 +339,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
 
     if (url === '/api/healthcare' || url.startsWith('/api/healthcare/') || url === '/api/v1/healthcare' || url.startsWith('/api/v1/healthcare/')) {
       await handleHealthcare(req, res, db)
+      return true
+    }
+
+    if (url === '/api/spotlight' || url.startsWith('/api/spotlight/') || url === '/api/v1/spotlight' || url.startsWith('/api/v1/spotlight/')) {
+      await handleSpotlight(req, res, db)
       return true
     }
 
