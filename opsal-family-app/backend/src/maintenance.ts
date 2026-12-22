@@ -31,6 +31,9 @@ export type FamilyTodo = {
   maintenanceId: string | null
   maintenanceBadge: boolean
   notes: string
+  timeframe: string
+  module: string | null
+  moduleId: string | null
   createdAt: string
   updatedAt: string
 }
@@ -147,6 +150,9 @@ function todoFromRow(row: Record<string, unknown>): FamilyTodo {
     maintenanceId: typeof data.maintenanceId === 'string' ? data.maintenanceId : null,
     maintenanceBadge: tags.includes('maintenance') || typeof data.maintenanceId === 'string',
     notes: typeof data.notes === 'string' ? data.notes : '',
+    timeframe: typeof data.timeframe === 'string' ? data.timeframe : 'other',
+    module: typeof data.module === 'string' ? data.module : null,
+    moduleId: typeof data.moduleId === 'string' ? data.moduleId : null,
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
   }
@@ -259,9 +265,18 @@ async function upsertSurfacedTodo(db: Db, item: MaintenanceItem, today: string):
   if (item.todoId) {
     const existing = await db.queryOne('SELECT * FROM module_items WHERE id = ? AND deleted_at IS NULL', [item.todoId])
     if (existing) {
+      const previous = parseJson<Record<string, unknown>>(existing.data, {})
       await db.run(
         'UPDATE module_items SET title = ?, status = ?, tags = ?, data = ?, owner_id = ?, updated_at = ? WHERE id = ?',
-        [title, 'open', tagsParam(db, ['maintenance', 'home']), jsonParam(db, data), ownerDb(item.assignedTo), nowIso(), item.todoId],
+        [
+          String(existing.title || title),
+          'open',
+          tagsParam(db, Array.from(new Set([...asArray(existing.tags), 'maintenance', 'home']))),
+          jsonParam(db, { ...previous, ...data, notes: previous.notes || data.notes }),
+          existing.owner_id == null ? ownerDb(item.assignedTo) : String(existing.owner_id),
+          nowIso(),
+          item.todoId,
+        ],
       )
       return item.todoId
     }
@@ -291,6 +306,9 @@ export async function surfaceDueMaintenance(db: Db): Promise<void> {
     if (due) {
       await upsertSurfacedTodo(db, item, today)
     } else if (item.todoId) {
+      const linked = await db.queryOne('SELECT data FROM module_items WHERE id = ?', [item.todoId])
+      const data = parseJson<Record<string, unknown>>(linked?.data, {})
+      if (data.seed) continue
       await db.run("UPDATE module_items SET status = 'done', updated_at = ? WHERE id = ? AND status != 'done'", [nowIso(), item.todoId])
     }
   }

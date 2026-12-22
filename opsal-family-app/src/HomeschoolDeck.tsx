@@ -127,6 +127,18 @@ export function HomeschoolDeck({ slot }: { slot: SlotManifest }) {
             ))}
           </div>
 
+          {studio.topics?.length ? (
+            <article className="rewards-card">
+              <p className="kicker">Upcoming curriculum topics</p>
+              {studio.topics.map((topic) => (
+                <p key={topic.id}>
+                  <strong>{topic.title}</strong>
+                  <span className="note"> · {topic.notes}</span>
+                </p>
+              ))}
+            </article>
+          ) : null}
+
           <article className="rewards-card">
             <p className="kicker">Rewards & interest unlocks</p>
             <h3>{studio.rewards.interestTheme}</h3>

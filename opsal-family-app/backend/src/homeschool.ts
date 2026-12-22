@@ -48,6 +48,7 @@ export type HomeschoolStudioState = {
   kids: typeof HOMESCHOOL_KID_PROFILES
   sheets: HomeschoolSheet[]
   rewards: HomeschoolRewards
+  topics: Array<{ id: string; title: string; notes: string; status: string }>
   settings: HomeschoolSettings
 }
 
@@ -267,6 +268,24 @@ export async function listSheets(db: Db, date = todayInPt()): Promise<Homeschool
   return rows.map(sheetFromRow)
 }
 
+async function readTopics(db: Db): Promise<Array<{ id: string; title: string; notes: string; status: string }>> {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS homeschool_topics (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      notes TEXT,
+      status TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `)
+  return (await db.query('SELECT * FROM homeschool_topics ORDER BY title ASC')).map((row) => ({
+    id: String(row.id),
+    title: String(row.title),
+    notes: String(row.notes ?? ''),
+    status: String(row.status),
+  }))
+}
+
 export async function readStudio(db: Db, date = todayInPt()): Promise<HomeschoolStudioState> {
   const settings = await readSettings(db)
   return {
@@ -274,6 +293,7 @@ export async function readStudio(db: Db, date = todayInPt()): Promise<Homeschool
     kids: HOMESCHOOL_KID_PROFILES,
     sheets: await listSheets(db, date),
     rewards: await readRewards(db),
+    topics: await readTopics(db),
     settings: {
       curriculumFolderUrl: settings.curriculumFolderUrl,
       rewardsSheetUrl: settings.rewardsSheetUrl,

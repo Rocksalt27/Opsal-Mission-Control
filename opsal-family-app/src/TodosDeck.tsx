@@ -3,6 +3,15 @@ import { api, type Dispatch, type MaintenanceItem, type SlotManifest, type Todos
 import { Confetti, ProgressRing, SectionTitle } from './ui'
 
 const TAGS = ['sell', 'appointment', 'errand', 'home'] as const
+const TIMEFRAMES = [
+  { id: 'today', label: 'Today' },
+  { id: 'this_week', label: 'This week' },
+  { id: 'before_dec_31', label: 'Before Dec 31' },
+  { id: 'january', label: 'January' },
+  { id: 'feb_march', label: 'Feb–March' },
+  { id: 'someday', label: 'Someday / big projects' },
+  { id: 'other', label: 'Other' },
+] as const
 const CATEGORIES = [
   { id: 'vehicles', label: 'Vehicles' },
   { id: 'appliances', label: 'Appliances' },
@@ -100,47 +109,58 @@ export function TodosDeck({
               </button>
             ))}
           </div>
-          {todos.map((todo) => (
-            <article key={todo.id} className={`check-row todo-card ${todo.status === 'done' ? 'is-on' : ''}`}>
-              <button
-                type="button"
-                className="check-box"
-                onClick={() =>
-                  void api.completeFamilyTodo(todo.id).then(() => {
-                    onCelebrate()
-                    return refreshAndNotify()
-                  })
-                }
-              >
-                {todo.status === 'done' ? '✓' : ''}
-              </button>
-              <span className="check-copy">
-                <em>
-                  {todo.ownerId} · {todo.priority}
-                  {todo.dueDate ? ` · due ${todo.dueDate}` : ''}
-                  {todo.snoozedUntil && state && todo.snoozedUntil > state.today ? ` · snoozed until ${todo.snoozedUntil}` : ''}
-                  {todo.tags.includes('sell') ? ' · sell' : ''}
-                </em>
-                <span>{todo.title}</span>
-                {todo.maintenanceBadge ? <i className="maint-badge">Maintenance</i> : null}
-              </span>
-              {todo.status !== 'done' ? (
-                todo.snoozedUntil && state && todo.snoozedUntil > state.today ? (
-                  <button
-                    type="button"
-                    className="ghost-btn"
-                    onClick={() => void api.patchFamilyTodo(todo.id, { snoozedUntil: null }).then(() => refreshAndNotify())}
-                  >
-                    Unsnooze
-                  </button>
-                ) : (
-                  <button type="button" className="ghost-btn" onClick={() => void api.snoozeFamilyTodo(todo.id).then(() => refreshAndNotify())}>
-                    Snooze
-                  </button>
-                )
-              ) : null}
-            </article>
-          ))}
+          {TIMEFRAMES.map((group) => {
+            const items = todos
+              .filter((todo) => (todo.timeframe || 'other') === group.id)
+              .sort((a, b) => (a.dueDate ?? '9999-12-31').localeCompare(b.dueDate ?? '9999-12-31'))
+            if (!items.length) return null
+            return (
+              <section key={group.id}>
+                <p className="kicker">{group.label}</p>
+                {items.map((todo) => (
+                  <article key={todo.id} className={`check-row todo-card ${todo.status === 'done' ? 'is-on' : ''}`}>
+                    <button
+                      type="button"
+                      className="check-box"
+                      onClick={() =>
+                        void api.completeFamilyTodo(todo.id).then(() => {
+                          onCelebrate()
+                          return refreshAndNotify()
+                        })
+                      }
+                    >
+                      {todo.status === 'done' ? '✓' : ''}
+                    </button>
+                    <span className="check-copy">
+                      <em>
+                        {todo.ownerId} · {todo.priority}
+                        {todo.dueDate ? ` · due ${todo.dueDate}` : ''}
+                        {todo.snoozedUntil && state && todo.snoozedUntil > state.today ? ` · snoozed until ${todo.snoozedUntil}` : ''}
+                        {todo.module ? ` · ${todo.module}` : ''}
+                      </em>
+                      <span>{todo.title}</span>
+                      {todo.maintenanceBadge ? <i className="maint-badge">Maintenance</i> : null}
+                    </span>
+                    {todo.status !== 'done' ? (
+                      todo.snoozedUntil && state && todo.snoozedUntil > state.today ? (
+                        <button
+                          type="button"
+                          className="ghost-btn"
+                          onClick={() => void api.patchFamilyTodo(todo.id, { snoozedUntil: null }).then(() => refreshAndNotify())}
+                        >
+                          Unsnooze
+                        </button>
+                      ) : (
+                        <button type="button" className="ghost-btn" onClick={() => void api.snoozeFamilyTodo(todo.id).then(() => refreshAndNotify())}>
+                          Snooze
+                        </button>
+                      )
+                    ) : null}
+                  </article>
+                ))}
+              </section>
+            )
+          })}
           <form
             className="todo-form"
             onSubmit={(event) => {
