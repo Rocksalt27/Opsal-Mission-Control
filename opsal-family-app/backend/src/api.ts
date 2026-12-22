@@ -639,14 +639,18 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       const body = await readJson(req)
       const id = typeof body.deviceId === 'string' ? body.deviceId : uuid()
       const channels = Array.isArray(body.enabledChannels) ? body.enabledChannels.map(String) : ['urgent', 'approvals', 'morning_brief', 'bot_updates', 'gentle_nudge']
-      const existing = await db.queryOne('SELECT id FROM devices WHERE id = ?', [id])
+      const existing = await db.queryOne<{ id: string; owner_id: string }>('SELECT id, owner_id FROM devices WHERE id = ?', [id])
+      if (existing && existing.owner_id !== person) {
+        json(res, 403, { error: 'forbidden' })
+        return true
+      }
       if (existing) {
-        await db.run('UPDATE devices SET push_token = ?, enabled_channels = ?, last_seen_at = ?, owner_id = ? WHERE id = ?', [
+        await db.run('UPDATE devices SET push_token = ?, enabled_channels = ?, last_seen_at = ? WHERE id = ? AND owner_id = ?', [
           String(body.pushToken ?? ''),
           db.dialect === 'sqlite' ? jsonParam(db, channels) : `{${channels.join(',')}}`,
           nowIso(),
-          person,
           id,
+          person,
         ])
       } else {
         await db.run(

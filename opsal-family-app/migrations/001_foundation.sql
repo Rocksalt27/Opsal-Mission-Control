@@ -16,7 +16,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE TYPE person_id          AS ENUM ('bruce', 'summer');
 CREATE TYPE member_role        AS ENUM ('admin');
 CREATE TYPE client_platform    AS ENUM ('android', 'web_ipad', 'web_desktop', 'web_other');
-CREATE TYPE module_slot_id     AS ENUM ('goals', 'finance', 'homeschool', 'todos', 'groceries', 'meals', 'purchases', 'vacation', 'retirement');
+CREATE TYPE module_slot_id     AS ENUM ('goals', 'finance', 'homeschool', 'todos', 'groceries', 'meals', 'purchases', 'vacation', 'retirement', 'healthcare');
 CREATE TYPE module_slot_status AS ENUM ('empty', 'in_design', 'in_build', 'live', 'paused');
 CREATE TYPE actor_kind         AS ENUM ('person', 'bot', 'system');
 CREATE TYPE bot_status         AS ENUM ('active', 'planned', 'private', 'retired');
@@ -100,7 +100,7 @@ CREATE TABLE module_slots (
   description            text,
   status                 module_slot_status NOT NULL DEFAULT 'empty',
   board_order            integer NOT NULL UNIQUE,
-  suggested_fill_phase   smallint CHECK (suggested_fill_phase BETWEEN 1 AND 8),
+  suggested_fill_phase   smallint CHECK (suggested_fill_phase BETWEEN 1 AND 9),
   visual                 jsonb NOT NULL DEFAULT '{}'::jsonb,
   permissions            jsonb NOT NULL DEFAULT '{}'::jsonb,
   notifications          jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -122,12 +122,13 @@ INSERT INTO module_slots (id, title, board_order, suggested_fill_phase) VALUES
   ('meals',      'Meal Planning',               6, 2),
   ('purchases',  'Purchases & Sales',           7, 3),
   ('vacation',   'Vacation & Trips',            8, 7),
-  ('retirement', 'Retirement & Freedom',        9, 8);
+  ('retirement', 'Retirement & Freedom',        9, 8),
+  ('healthcare', 'Family Healthcare Hub',      10, 9);
 
 -- Generic per-slot items so early modules and bot write-backs have a home
 -- before a module defines its own tables. Module-specific columns go in data.
 CREATE TABLE module_items (
-  id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  id                 text PRIMARY KEY,
   slot_id            module_slot_id NOT NULL REFERENCES module_slots(id),
   kind               text NOT NULL DEFAULT 'item',
   title              text NOT NULL,
@@ -152,7 +153,7 @@ CREATE INDEX module_items_tags_idx ON module_items USING gin (tags);
 -- Shared board layout (order, hidden slots, theme). Editable by either admin.
 CREATE TABLE board_layout (
   id              smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  slot_order      module_slot_id[] NOT NULL DEFAULT ARRAY['goals','finance','homeschool','todos','groceries','meals','purchases','vacation','retirement']::module_slot_id[],
+  slot_order      module_slot_id[] NOT NULL DEFAULT ARRAY['goals','finance','homeschool','todos','groceries','meals','purchases','vacation','retirement','healthcare']::module_slot_id[],
   hidden_slots    module_slot_id[] NOT NULL DEFAULT '{}',
   theme           jsonb NOT NULL DEFAULT '{}'::jsonb,
   version         integer NOT NULL DEFAULT 1,

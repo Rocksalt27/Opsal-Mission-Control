@@ -24,9 +24,18 @@ try {
   )
   const done = new Set((await client.query('select name from schema_migrations')).rows.map((r) => r.name))
   for (const file of files.filter((f) => !done.has(f))) {
+    const sql = await readFile(path.join(root, 'migrations', file), 'utf8')
+    const addsEnumValue = /ALTER TYPE\s+\w+\s+ADD VALUE/i.test(sql)
+    if (addsEnumValue) {
+      // Postgres must commit a new enum label before later statements can use it.
+      await client.query(sql)
+      await client.query('insert into schema_migrations (name) values ($1)', [file])
+      console.log(`migrate: applied ${file}`)
+      continue
+    }
     await client.query('begin')
     try {
-      await client.query(await readFile(path.join(root, 'migrations', file), 'utf8'))
+      await client.query(sql)
       await client.query('insert into schema_migrations (name) values ($1)', [file])
       await client.query('commit')
       console.log(`migrate: applied ${file}`)

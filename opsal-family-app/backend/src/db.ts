@@ -121,7 +121,24 @@ export async function openDatabase(): Promise<Db> {
         secret text NOT NULL
       );
     `)
+    // Each ADD VALUE commits on its own. Postgres cannot use a new enum label
+    // in the same transaction that adds it, and seed writes these slot ids next.
     await db.exec(`ALTER TYPE module_slot_id ADD VALUE IF NOT EXISTS 'meals'`)
+    await db.exec(`ALTER TYPE module_slot_id ADD VALUE IF NOT EXISTS 'healthcare'`)
+    await db.exec(`
+      ALTER TABLE module_slots DROP CONSTRAINT IF EXISTS module_slots_suggested_fill_phase_check;
+      ALTER TABLE module_slots ADD CONSTRAINT module_slots_suggested_fill_phase_check
+        CHECK (suggested_fill_phase IS NULL OR suggested_fill_phase BETWEEN 1 AND 9);
+    `)
+    const itemId = await db.queryOne<{ data_type: string }>(
+      "SELECT data_type FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'module_items' AND column_name = 'id'",
+    )
+    if (itemId?.data_type === 'uuid') {
+      await db.exec(`
+        ALTER TABLE module_items ALTER COLUMN id DROP DEFAULT;
+        ALTER TABLE module_items ALTER COLUMN id TYPE text USING id::text;
+      `)
+    }
     return db
   }
 
