@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type BoardState, type Dispatch, type ModuleItem, type PersonId, type SlotManifest } from './api'
 import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
+import { GroceryDeck } from './GroceryDeck'
+import { MealDeck } from './MealDeck'
 import { readDeepLink, registerNativePush } from './native'
 import { Confetti, ProgressRing, SectionTitle } from './ui'
 import './index.css'
@@ -195,6 +197,10 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
           {slots.map((slot) =>
             slot.id === 'finance' ? (
               <FinanceDeck key={slot.id} slot={slot} />
+            ) : slot.id === 'groceries' ? (
+              <GroceryDeck key={slot.id} slot={slot} />
+            ) : slot.id === 'meals' ? (
+              <MealDeck key={slot.id} slot={slot} />
             ) : slot.id === 'todos' ? (
               <TodosDeck
                 key={slot.id}

@@ -894,6 +894,7 @@ var MODULE_SLOT_IDS = [
   "homeschool",
   "todos",
   "groceries",
+  "meals",
   "purchases",
   "vacation",
   "retirement"
@@ -973,19 +974,36 @@ var MODULE_REGISTRY = {
   },
   groceries: {
     id: "groceries",
-    title: "Groceries & Meals",
-    description: "Grocery list by store plus the 14-day rolling meal plan.",
-    status: "empty",
+    title: "Grocery List",
+    description: "Standalone grocery list grouped by store tag, with delivery or pickup per store.",
+    status: "live",
     boardOrder: 5,
     suggestedFillPhase: 2,
-    visual: { icon: "\u{1F955}", theme: "amber", railLabel: "Meals", emptyStateCopy: "Meals and grocery runs gather here. Slot reserved." },
-    permissions: perms(["meal-bot", "cal"]),
+    visual: { icon: "\u{1F6D2}", theme: "amber", railLabel: "Grocery", emptyStateCopy: "Add the next grocery run here." },
+    permissions: perms(["summer-boss-bot", "chief-bot", "meal-bot", "cal"]),
     notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
     deepLink: "opsalfamily://module/groceries",
+    migratesFromDecks: [],
+    currentSourceOfTruth: ["Opsal Family App grocery list"],
+    emitsEvents: ["grocery.list_ready"],
+    acceptsEvents: ["grocery.order_status"],
+    manifestVersion: 1
+  },
+  meals: {
+    id: "meals",
+    title: "Meal Planning",
+    description: "Today's meals, MacroFactor targets, saved recipes, and a cooking view.",
+    status: "live",
+    boardOrder: 6,
+    suggestedFillPhase: 2,
+    visual: { icon: "\u{1F37D}\uFE0F", theme: "sunset", railLabel: "Meals", emptyStateCopy: "Today's meals land here." },
+    permissions: perms(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/meals",
     migratesFromDecks: ["meals"],
-    currentSourceOfTruth: ["Shared Google Sheet (Groceries)", "Shared Google Calendar (meal plan)"],
-    emitsEvents: ["grocery.list_ready", "meal.plan_day_due"],
-    acceptsEvents: ["meal.plan_updated", "grocery.order_status"],
+    currentSourceOfTruth: ["Opsal Family App meal plan", "MacroFactor"],
+    emitsEvents: ["meal.plan_day_due"],
+    acceptsEvents: ["meal.plan_updated"],
     manifestVersion: 1
   },
   purchases: {
@@ -993,7 +1011,7 @@ var MODULE_REGISTRY = {
     title: "Purchases & Sales",
     description: "Things to buy, sell, or research (e.g., Marketplace listings handled by Mark).",
     status: "empty",
-    boardOrder: 6,
+    boardOrder: 7,
     suggestedFillPhase: 3,
     visual: { icon: "\u{1F3F7}\uFE0F", theme: "violet", railLabel: "Buy/Sell", emptyStateCopy: "Buy and sell quests appear here. Slot reserved." },
     permissions: perms(["mark", "chief-bot", "summer-boss-bot"]),
@@ -1010,7 +1028,7 @@ var MODULE_REGISTRY = {
     title: "Vacation & Trips",
     description: "Trip planning, packing, and travel countdowns.",
     status: "empty",
-    boardOrder: 7,
+    boardOrder: 8,
     suggestedFillPhase: 7,
     visual: { icon: "\u{1F690}", theme: "teal", railLabel: "Trips", emptyStateCopy: "Trip maps unfold here. Slot reserved." },
     permissions: perms(["vacation-planner", "cal", "chief-bot"]),
@@ -1027,7 +1045,7 @@ var MODULE_REGISTRY = {
     title: "Retirement & Freedom",
     description: "Long-range retirement plan (target age 53, work-back option) and financial freedom milestones.",
     status: "empty",
-    boardOrder: 8,
+    boardOrder: 9,
     suggestedFillPhase: 8,
     visual: { icon: "\u{1F305}", theme: "indigo", railLabel: "Freedom", emptyStateCopy: "The long road to freedom is charted here. Slot reserved." },
     permissions: perms(["ramit-bot", "chief-bot"]),
@@ -1076,7 +1094,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE TYPE person_id          AS ENUM ('bruce', 'summer');
 CREATE TYPE member_role        AS ENUM ('admin');
 CREATE TYPE client_platform    AS ENUM ('android', 'web_ipad', 'web_desktop', 'web_other');
-CREATE TYPE module_slot_id     AS ENUM ('goals', 'finance', 'homeschool', 'todos', 'groceries', 'purchases', 'vacation', 'retirement');
+CREATE TYPE module_slot_id     AS ENUM ('goals', 'finance', 'homeschool', 'todos', 'groceries', 'meals', 'purchases', 'vacation', 'retirement');
 CREATE TYPE module_slot_status AS ENUM ('empty', 'in_design', 'in_build', 'live', 'paused');
 CREATE TYPE actor_kind         AS ENUM ('person', 'bot', 'system');
 CREATE TYPE bot_status         AS ENUM ('active', 'planned', 'private', 'retired');
@@ -1178,10 +1196,11 @@ INSERT INTO module_slots (id, title, board_order, suggested_fill_phase) VALUES
   ('finance',    'Finance & Money Ladder',      2, 4),
   ('homeschool', 'Homeschool Studio',           3, 6),
   ('todos',      'Family To-Dos & Doable Wins', 4, 1),
-  ('groceries',  'Groceries & Meals',           5, 2),
-  ('purchases',  'Purchases & Sales',           6, 3),
-  ('vacation',   'Vacation & Trips',            7, 7),
-  ('retirement', 'Retirement & Freedom',        8, 8);
+  ('groceries',  'Grocery List',                5, 2),
+  ('meals',      'Meal Planning',               6, 2),
+  ('purchases',  'Purchases & Sales',           7, 3),
+  ('vacation',   'Vacation & Trips',            8, 7),
+  ('retirement', 'Retirement & Freedom',        9, 8);
 
 -- Generic per-slot items so early modules and bot write-backs have a home
 -- before a module defines its own tables. Module-specific columns go in data.
@@ -1211,7 +1230,7 @@ CREATE INDEX module_items_tags_idx ON module_items USING gin (tags);
 -- Shared board layout (order, hidden slots, theme). Editable by either admin.
 CREATE TABLE board_layout (
   id              smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  slot_order      module_slot_id[] NOT NULL DEFAULT ARRAY['goals','finance','homeschool','todos','groceries','purchases','vacation','retirement']::module_slot_id[],
+  slot_order      module_slot_id[] NOT NULL DEFAULT ARRAY['goals','finance','homeschool','todos','groceries','meals','purchases','vacation','retirement']::module_slot_id[],
   hidden_slots    module_slot_id[] NOT NULL DEFAULT '{}',
   theme           jsonb NOT NULL DEFAULT '{}'::jsonb,
   version         integer NOT NULL DEFAULT 1,
@@ -1588,6 +1607,7 @@ async function openDatabase() {
         secret text NOT NULL
       );
     `);
+    await db2.exec(`ALTER TYPE module_slot_id ADD VALUE IF NOT EXISTS 'meals'`);
     return db2;
   }
   const file = sqlitePath();
@@ -1638,10 +1658,10 @@ function personActor(personId) {
 
 // shared/bot-bridge.ts
 var BOT_SOURCES = [
-  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot."], defaultAutonomy: "prep_and_show" },
-  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
-  { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
-  { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
+  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal."], defaultAutonomy: "prep_and_show" },
+  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
+  { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "meals", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
+  { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries", "meals"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
   { id: "ramit-bot", displayName: "Ramit Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["finance", "retirement"], allowedEventTypes: ["brief.", "finance.", "retirement."], defaultAutonomy: "prep_and_show" },
   { id: "homeschool-bot", displayName: "Homeschool Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["homeschool"], allowedEventTypes: ["brief.", "homeschool."], defaultAutonomy: "prep_and_show" },
   { id: "mark", displayName: "Mark", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "purchases"], allowedEventTypes: ["brief.", "todo.", "purchase.", "listing."], defaultAutonomy: "prep_and_show", notes: "Buying and selling. Cannot read Summer's Boss Bot chats, so route its to-dos through the shared Family To-Do List." },
@@ -1958,6 +1978,7 @@ var SECTION_TITLES = {
   horizon_deadlines: "Horizon deadlines",
   meals_today: "Meals today",
   groceries: "Groceries",
+  meals: "Meals",
   homeschool: "Homeschool",
   money: "Money",
   bot_status: "Bot status",
@@ -3174,15 +3195,988 @@ async function handleFinance(req, res, db) {
   json(res, 200, saved);
 }
 
-// backend/src/api.ts
+// shared/grocery-stores.ts
+var GROCERY_STORES = [
+  { id: "costco", name: "Costco", badge: "bulk", description: "Bulk staples and household packs.", defaultFulfillment: "pickup", sortOrder: 1 },
+  { id: "fred-meyer", name: "Fred Meyer", badge: "delivery subscription", description: "Weekly grocery delivery subscription.", defaultFulfillment: "delivery", sortOrder: 2 },
+  { id: "grocery-outlet", name: "Grocery Outlet", badge: "produce / budget", description: "Produce and budget grocery runs.", defaultFulfillment: "pickup", sortOrder: 3 },
+  { id: "parsons-farm", name: "Parsons Farm", badge: "farm stand near Reed College", description: "Farm stand near Reed College.", defaultFulfillment: "pickup", sortOrder: 4 },
+  { id: "cash-and-carry", name: "Cash and Carry / US Chef Foods", badge: "select bulk", description: "Select bulk restaurant-supply items.", defaultFulfillment: "pickup", sortOrder: 5 },
+  { id: "emmert", name: "Emmert", badge: "Asian market, 82nd & Foster", description: "Asian market at 82nd & Foster.", defaultFulfillment: "pickup", sortOrder: 6 },
+  { id: "ottos", name: "Otto's", badge: "deli sausage", description: "Deli sausage pickup.", defaultFulfillment: "pickup", sortOrder: 7 },
+  { id: "half-cow", name: "Half-Cow Annual Purchase", badge: "annual beef order", description: "Annual half-cow beef order.", defaultFulfillment: "pickup", sortOrder: 8 },
+  { id: "natural-grocers", name: "Natural Grocers", badge: "vitamins / health foods", description: "Vitamins and health foods.", defaultFulfillment: "pickup", sortOrder: 9 },
+  { id: "azure-foods", name: "Azure Foods", badge: "orders", description: "Azure Standard grocery orders.", defaultFulfillment: "delivery", sortOrder: 10 }
+];
+var GROCERY_STORE_IDS = GROCERY_STORES.map((store) => store.id);
+function isGroceryStoreId(value) {
+  return GROCERY_STORE_IDS.includes(value);
+}
+function groceryStore(id) {
+  return GROCERY_STORES.find((store) => store.id === id);
+}
+function resolveStoreId(value) {
+  if (typeof value !== "string") return null;
+  const raw = value.trim().toLowerCase();
+  if (isGroceryStoreId(raw)) return raw;
+  const aliases = {
+    costco: "costco",
+    "fred meyer": "fred-meyer",
+    fredmeyer: "fred-meyer",
+    "grocery outlet": "grocery-outlet",
+    "parsons farm": "parsons-farm",
+    parsons: "parsons-farm",
+    "cash and carry": "cash-and-carry",
+    "cash and carry / us chef foods": "cash-and-carry",
+    "us chef foods": "cash-and-carry",
+    "us foods chef": "cash-and-carry",
+    emmert: "emmert",
+    "otto's": "ottos",
+    ottos: "ottos",
+    otto: "ottos",
+    "half-cow annual purchase": "half-cow",
+    "half cow": "half-cow",
+    "half-cow": "half-cow",
+    "natural grocers": "natural-grocers",
+    "azure foods": "azure-foods",
+    azure: "azure-foods"
+  };
+  return aliases[raw] ?? null;
+}
+
+// backend/src/groceries.ts
+init_auth();
+
+// backend/src/module-auth.ts
+init_auth();
+function headerMap2(req) {
+  const out = {};
+  for (const [key, value] of Object.entries(req.headers)) {
+    out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
+  }
+  return out;
+}
+function actorLabel(actor) {
+  return actor.kind === "person" ? actor.personId : actor.botId;
+}
+async function readModuleBody(req) {
+  return (await readRaw(req)).toString("utf8");
+}
+async function authorizeModuleActor(req, res, db, rawBody, botWriters) {
+  const headers = headerMap2(req);
+  if (headers["x-opsal-bot-id"]) {
+    const verified = await verifyBotRequest(db, headers, rawBody);
+    if ("error" in verified) {
+      json(res, verified.status, { error: verified.error });
+      return null;
+    }
+    if (!botWriters.has(verified.botId)) {
+      json(res, 403, { error: "forbidden" });
+      return null;
+    }
+    return { kind: "bot", botId: verified.botId };
+  }
+  const person = await verifiedMember(req) ?? await requireMember(req, res);
+  if (!person) return null;
+  return { kind: "person", personId: person };
+}
+function parseJsonBody(raw) {
+  if (!raw.trim()) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+// backend/src/groceries.ts
 init_util();
+var BOT_WRITERS2 = /* @__PURE__ */ new Set(["summer-boss-bot", "chief-bot", "meal-bot", "cal"]);
+function asBool(value) {
+  return value === true || value === 1 || value === "1" || value === "t" || value === "true";
+}
+function itemFromRow2(row) {
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    quantity: row.quantity == null || row.quantity === "" ? null : String(row.quantity),
+    note: row.note == null || row.note === "" ? null : String(row.note),
+    storeId: String(row.store_id),
+    checked: asBool(row.checked),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    createdBy: row.created_by == null ? null : String(row.created_by)
+  };
+}
+function cleanText(value, max) {
+  if (value == null) return null;
+  if (typeof value !== "string") return null;
+  const trimmed2 = value.trim();
+  if (!trimmed2) return null;
+  return trimmed2.slice(0, max);
+}
+async function ensureGroceries(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS grocery_store_prefs (
+      store_id TEXT PRIMARY KEY,
+      fulfillment TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS grocery_items (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      quantity TEXT,
+      note TEXT,
+      store_id TEXT NOT NULL,
+      checked INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      created_by TEXT,
+      deleted_at TEXT
+    );
+  `);
+  const at = nowIso();
+  for (const store of GROCERY_STORES) {
+    const existing = await db.queryOne("SELECT store_id FROM grocery_store_prefs WHERE store_id = ?", [store.id]);
+    if (!existing) {
+      await db.run("INSERT INTO grocery_store_prefs (store_id, fulfillment, updated_at, updated_by) VALUES (?, ?, ?, ?)", [
+        store.id,
+        store.defaultFulfillment,
+        at,
+        "system"
+      ]);
+    }
+  }
+}
+async function readGroceryList(db) {
+  await ensureGroceries(db);
+  const prefRows = await db.query("SELECT * FROM grocery_store_prefs");
+  const prefs = new Map(prefRows.map((row) => [String(row.store_id), row]));
+  const itemRows = await db.query("SELECT * FROM grocery_items WHERE deleted_at IS NULL ORDER BY checked ASC, created_at ASC");
+  const items = itemRows.map(itemFromRow2).filter((item) => groceryStore(item.storeId));
+  const groups = GROCERY_STORES.map((store) => {
+    const pref = prefs.get(store.id);
+    const storeItems = items.filter((item) => item.storeId === store.id);
+    const fulfillment = pref && (pref.fulfillment === "delivery" || pref.fulfillment === "pickup") ? pref.fulfillment : store.defaultFulfillment;
+    return {
+      id: store.id,
+      name: store.name,
+      badge: store.badge,
+      description: store.description,
+      fulfillment,
+      defaultFulfillment: store.defaultFulfillment,
+      itemCount: storeItems.length,
+      openCount: storeItems.filter((item) => !item.checked).length,
+      updatedAt: pref?.updated_at == null ? null : String(pref.updated_at),
+      updatedBy: pref?.updated_by == null ? null : String(pref.updated_by),
+      items: storeItems
+    };
+  });
+  return {
+    stores: groups.map(({ items: _items, ...store }) => store),
+    groups,
+    items,
+    openCount: items.filter((item) => !item.checked).length,
+    checkedCount: items.filter((item) => item.checked).length
+  };
+}
+async function audit(db, actor, action, entityId, summary, after, before) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType: "grocery_item",
+    entityId,
+    moduleSlot: "groceries",
+    via: actor.kind === "bot" ? "bot" : "web",
+    before,
+    after,
+    summary
+  });
+}
+async function addGroceryItem(db, actor, input) {
+  await ensureGroceries(db);
+  const name = cleanText(input.name, 80);
+  const storeId = resolveStoreId(input.storeId ?? input.store);
+  if (!name) return { error: "name_required" };
+  if (!storeId) return { error: "store_required" };
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO grocery_items (id, name, quantity, note, store_id, checked, created_at, updated_at, created_by)
+     VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+    [id, name, cleanText(input.quantity, 40), cleanText(input.note, 160), storeId, at, at, actorLabel(actor)]
+  );
+  const item = itemFromRow2(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
+  await audit(db, actor, "create", id, `${actorLabel(actor)} added ${item.name} to ${groceryStore(storeId)?.name}`, item);
+  return item;
+}
+async function updateGroceryItem(db, actor, id, input) {
+  await ensureGroceries(db);
+  const current = await db.queryOne("SELECT * FROM grocery_items WHERE id = ? AND deleted_at IS NULL", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const before = itemFromRow2(current);
+  const name = input.name == null ? before.name : cleanText(input.name, 80);
+  if (!name) return { error: "name_required", status: 400 };
+  const storeId = input.storeId == null && input.store == null ? before.storeId : resolveStoreId(input.storeId ?? input.store);
+  if (!storeId) return { error: "store_required", status: 400 };
+  const quantity = input.quantity === void 0 ? before.quantity : cleanText(input.quantity, 40);
+  const note = input.note === void 0 ? before.note : cleanText(input.note, 160);
+  const checked = input.checked === void 0 ? before.checked : Boolean(input.checked);
+  const at = nowIso();
+  await db.run("UPDATE grocery_items SET name = ?, quantity = ?, note = ?, store_id = ?, checked = ?, updated_at = ? WHERE id = ?", [
+    name,
+    quantity,
+    note,
+    storeId,
+    checked ? 1 : 0,
+    at,
+    id
+  ]);
+  const item = itemFromRow2(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
+  const action = checked && !before.checked ? "complete" : "update";
+  await audit(db, actor, action, id, `${actorLabel(actor)} updated ${item.name}`, item, before);
+  return item;
+}
+async function deleteGroceryItem(db, actor, id) {
+  await ensureGroceries(db);
+  const current = await db.queryOne("SELECT * FROM grocery_items WHERE id = ? AND deleted_at IS NULL", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run("UPDATE grocery_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [nowIso(), nowIso(), id]);
+  await audit(db, actor, "delete", id, `${actorLabel(actor)} deleted ${String(current.name)}`, null, itemFromRow2(current));
+  return { ok: true };
+}
+async function clearCheckedGroceries(db, actor) {
+  await ensureGroceries(db);
+  const rows = await db.query("SELECT * FROM grocery_items WHERE deleted_at IS NULL AND checked = 1");
+  const at = nowIso();
+  for (const row of rows) {
+    await db.run("UPDATE grocery_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [at, at, String(row.id)]);
+  }
+  if (rows.length) {
+    await audit(db, actor, "delete", "checked", `${actorLabel(actor)} cleared ${rows.length} checked grocery item${rows.length === 1 ? "" : "s"}`, {
+      cleared: rows.length
+    });
+  }
+  return { cleared: rows.length };
+}
+async function setStoreFulfillment(db, actor, storeValue, fulfillmentValue) {
+  await ensureGroceries(db);
+  const storeId = resolveStoreId(storeValue);
+  if (!storeId) return { error: "unknown_store", status: 404 };
+  if (fulfillmentValue !== "delivery" && fulfillmentValue !== "pickup") return { error: "invalid_fulfillment", status: 400 };
+  const before = await db.queryOne("SELECT * FROM grocery_store_prefs WHERE store_id = ?", [storeId]);
+  await db.run("UPDATE grocery_store_prefs SET fulfillment = ?, updated_at = ?, updated_by = ? WHERE store_id = ?", [
+    fulfillmentValue,
+    nowIso(),
+    actorLabel(actor),
+    storeId
+  ]);
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "configure",
+    entityType: "grocery_store",
+    entityId: storeId,
+    moduleSlot: "groceries",
+    via: actor.kind === "bot" ? "bot" : "web",
+    before,
+    after: { storeId, fulfillment: fulfillmentValue },
+    summary: `${actorLabel(actor)} set ${groceryStore(storeId)?.name} to ${fulfillmentValue}`
+  });
+  const list = await readGroceryList(db);
+  return list.stores.find((store) => store.id === storeId);
+}
 function pathOf(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleGroceries(req, res, db) {
+  await ensureGroceries(db);
+  const url = pathOf(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS2);
+  if (!actor) return;
+  if ((url === "/api/groceries" || url === "/api/groceries/items") && method === "GET") {
+    json(res, 200, await readGroceryList(db));
+    return;
+  }
+  if ((url === "/api/groceries" || url === "/api/groceries/items") && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const created = await addGroceryItem(db, actor, body);
+    if ("error" in created) {
+      json(res, 400, created);
+      return;
+    }
+    json(res, 201, created);
+    return;
+  }
+  if (url === "/api/groceries/clear-checked" && method === "POST") {
+    json(res, 200, await clearCheckedGroceries(db, actor));
+    return;
+  }
+  if (url === "/api/groceries/stores" && method === "GET") {
+    json(res, 200, (await readGroceryList(db)).stores);
+    return;
+  }
+  const storeMatch = url.match(/^\/api\/groceries\/stores\/([^/]+)$/);
+  if (storeMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const updated = await setStoreFulfillment(db, actor, decodeURIComponent(storeMatch[1]), body.fulfillment);
+    if ("error" in updated) {
+      json(res, updated.status, { error: updated.error });
+      return;
+    }
+    json(res, 200, updated);
+    return;
+  }
+  const itemMatch = url.match(/^\/api\/groceries\/items\/([^/]+)$/);
+  if (itemMatch && method === "PATCH") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const updated = await updateGroceryItem(db, actor, itemMatch[1], body);
+    if ("error" in updated) {
+      json(res, updated.status, { error: updated.error });
+      return;
+    }
+    json(res, 200, updated);
+    return;
+  }
+  if (itemMatch && method === "DELETE") {
+    const deleted = await deleteGroceryItem(db, actor, itemMatch[1]);
+    if ("error" in deleted) {
+      json(res, deleted.status, { error: deleted.error });
+      return;
+    }
+    json(res, 200, deleted);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
+// shared/meal-plan.ts
+var MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"];
+var DEFAULT_MACRO_TARGETS = {
+  kcal: 2583,
+  protein: 143,
+  fat: 86,
+  carbs: 308
+};
+function isMealSlot(value) {
+  return MEAL_SLOTS.includes(value);
+}
+function mealSlotLabel(slot) {
+  return slot.slice(0, 1).toUpperCase() + slot.slice(1);
+}
+function emptyMacros() {
+  return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+}
+function addMacros(left, right) {
+  return {
+    kcal: left.kcal + Number(right?.kcal ?? 0),
+    protein: left.protein + Number(right?.protein ?? 0),
+    fat: left.fat + Number(right?.fat ?? 0),
+    carbs: left.carbs + Number(right?.carbs ?? 0)
+  };
+}
+function formatMacroLine(macros) {
+  return `${Math.round(macros.kcal)} kcal \xB7 ${Math.round(macros.protein)}g P / ${Math.round(macros.fat)}g F / ${Math.round(macros.carbs)}g C`;
+}
+function formatMacroFactorCopy(input) {
+  const lines = [
+    `MacroFactor ${input.date}`,
+    `Targets: ${formatMacroLine(input.targets)}`,
+    "",
+    ...input.meals.map((meal) => `${mealSlotLabel(meal.slot)}: ${meal.title} \u2014 ${formatMacroLine(meal.macros)}`),
+    "",
+    `Day total: ${formatMacroLine(input.totals)}`
+  ];
+  return lines.join("\n");
+}
+
+// backend/src/meals.ts
+init_auth();
+init_util();
+var BOT_WRITERS3 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
+function finite2(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+}
+function cleanText2(value, max) {
+  if (typeof value !== "string") return null;
+  const trimmed2 = value.trim();
+  if (!trimmed2) return null;
+  return trimmed2.slice(0, max);
+}
+function macrosFrom(input, fallback) {
+  const source = input ?? {};
+  const nested = source.macros && typeof source.macros === "object" ? source.macros : source;
+  return {
+    kcal: finite2(nested.kcal) ?? fallback?.kcal ?? 0,
+    protein: finite2(nested.protein ?? nested.p) ?? fallback?.protein ?? 0,
+    fat: finite2(nested.fat ?? nested.f) ?? fallback?.fat ?? 0,
+    carbs: finite2(nested.carbs ?? nested.c) ?? fallback?.carbs ?? 0
+  };
+}
+function parseTargets(value) {
+  if (!value || typeof value !== "object") return null;
+  const row = value;
+  const kcal = finite2(row.kcal);
+  const protein = finite2(row.protein ?? row.p);
+  const fat = finite2(row.fat ?? row.f);
+  const carbs = finite2(row.carbs ?? row.c);
+  if (kcal == null || protein == null || fat == null || carbs == null) return null;
+  if (kcal < 800 || kcal > 6e3 || protein < 0 || fat < 0 || carbs < 0) return null;
+  return { kcal, protein, fat, carbs };
+}
+function recipeFromRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    prepMinutes: row.prep_minutes == null ? null : Number(row.prep_minutes),
+    cookMinutes: row.cook_minutes == null ? null : Number(row.cook_minutes),
+    servings: row.servings == null ? null : Number(row.servings),
+    ingredients: parseJson(row.ingredients, []),
+    steps: parseJson(row.steps, []),
+    sourceUrl: row.source_url == null || row.source_url === "" ? null : String(row.source_url),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function parseIngredients(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 40) return null;
+  const out = [];
+  for (const item of value) {
+    if (typeof item === "string") {
+      const name2 = cleanText2(item, 80);
+      if (!name2) return null;
+      out.push({ name: name2 });
+      continue;
+    }
+    if (!item || typeof item !== "object") return null;
+    const row = item;
+    const name = cleanText2(row.name, 80);
+    if (!name) return null;
+    out.push({ name, quantity: cleanText2(row.quantity, 40) });
+  }
+  return out;
+}
+function parseSteps(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 30) return null;
+  const steps = value.map((step) => cleanText2(step, 400));
+  if (steps.some((step) => !step)) return null;
+  return steps;
+}
+function addDays(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + days));
+  return next.toISOString().slice(0, 10);
+}
+var HONEY_GARLIC_RECIPE_ID = "recipe-honey-garlic-chicken";
+async function seedStarterPlan(db) {
+  const recipeCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_recipes WHERE deleted_at IS NULL");
+  const at = nowIso();
+  if (!recipeCount || Number(recipeCount.n) === 0) {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        HONEY_GARLIC_RECIPE_ID,
+        "Honey garlic chicken thighs",
+        10,
+        25,
+        4,
+        jsonParam(db, [
+          { name: "Chicken thighs", quantity: "1.5 lb" },
+          { name: "Honey", quantity: "3 tbsp" },
+          { name: "Soy sauce", quantity: "2 tbsp" },
+          { name: "Garlic", quantity: "4 cloves" },
+          { name: "Rice", quantity: "2 cups cooked" },
+          { name: "Broccoli", quantity: "1 head" }
+        ]),
+        jsonParam(db, [
+          "Pat the chicken dry and season with salt.",
+          "Whisk honey, soy sauce, and minced garlic.",
+          "Sear the thighs, then simmer in the sauce until cooked through.",
+          "Steam the broccoli and serve with rice."
+        ]),
+        null,
+        at,
+        at
+      ]
+    );
+  }
+  const mealCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_plan_entries WHERE deleted_at IS NULL");
+  if (mealCount && Number(mealCount.n) > 0) return;
+  const today = todayInPt();
+  const tomorrow = addDays(today, 1);
+  const starter = [
+    {
+      date: today,
+      slot: "breakfast",
+      title: "Greek yogurt bowl",
+      notes: "Yogurt, berries, and granola already in the fridge.",
+      macros: { kcal: 520, protein: 32, fat: 16, carbs: 58 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "lunch",
+      title: "Chicken, rice, and broccoli",
+      notes: "Use the cooked chicken and rice on hand.",
+      macros: { kcal: 680, protein: 48, fat: 18, carbs: 78 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "snack",
+      title: "Apple and cheddar",
+      notes: "Grab-and-go while the kids are busy.",
+      macros: { kcal: 280, protein: 18, fat: 12, carbs: 28 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "dinner",
+      title: "Honey garlic chicken thighs",
+      notes: "Uses chicken, rice, and broccoli already at home.",
+      macros: { kcal: 1103, protein: 45, fat: 40, carbs: 144 },
+      recipeId: HONEY_GARLIC_RECIPE_ID
+    },
+    {
+      date: tomorrow,
+      slot: "breakfast",
+      title: "Eggs and toast",
+      notes: "Simple breakfast from the fridge.",
+      macros: { kcal: 480, protein: 28, fat: 22, carbs: 40 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "lunch",
+      title: "Turkey rice bowl",
+      notes: "Leftover rice plus turkey.",
+      macros: { kcal: 640, protein: 46, fat: 16, carbs: 74 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "snack",
+      title: "Cottage cheese and berries",
+      notes: "",
+      macros: { kcal: 260, protein: 24, fat: 8, carbs: 22 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "dinner",
+      title: "Chicken, rice, and broccoli",
+      notes: "Keep dinner simple.",
+      macros: { kcal: 1203, protein: 45, fat: 40, carbs: 172 },
+      recipeId: null
+    }
+  ];
+  for (const meal of starter) {
+    await db.run(
+      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        uuid(),
+        meal.date,
+        meal.slot,
+        meal.title,
+        meal.notes || null,
+        meal.macros.kcal,
+        meal.macros.protein,
+        meal.macros.fat,
+        meal.macros.carbs,
+        meal.recipeId,
+        at,
+        at
+      ]
+    );
+  }
+}
+async function ensureMeals(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS meal_settings (
+      id TEXT PRIMARY KEY,
+      kcal REAL NOT NULL,
+      protein REAL NOT NULL,
+      fat REAL NOT NULL,
+      carbs REAL NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS meal_recipes (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      prep_minutes INTEGER,
+      cook_minutes INTEGER,
+      servings INTEGER,
+      ingredients TEXT NOT NULL,
+      steps TEXT NOT NULL,
+      source_url TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS meal_plan_entries (
+      id TEXT PRIMARY KEY,
+      plan_date TEXT NOT NULL,
+      slot TEXT NOT NULL,
+      title TEXT NOT NULL,
+      notes TEXT,
+      kcal REAL NOT NULL DEFAULT 0,
+      protein REAL NOT NULL DEFAULT 0,
+      fat REAL NOT NULL DEFAULT 0,
+      carbs REAL NOT NULL DEFAULT 0,
+      recipe_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM meal_settings WHERE id = ?", ["current"]);
+  if (!settings) {
+    await db.run("INSERT INTO meal_settings (id, kcal, protein, fat, carbs, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+      "current",
+      DEFAULT_MACRO_TARGETS.kcal,
+      DEFAULT_MACRO_TARGETS.protein,
+      DEFAULT_MACRO_TARGETS.fat,
+      DEFAULT_MACRO_TARGETS.carbs,
+      nowIso(),
+      "system"
+    ]);
+  }
+  await seedStarterPlan(db);
+}
+async function readTargets(db) {
+  await ensureMeals(db);
+  const row = await db.queryOne("SELECT * FROM meal_settings WHERE id = ?", ["current"]);
+  if (!row) return DEFAULT_MACRO_TARGETS;
+  return {
+    kcal: Number(row.kcal),
+    protein: Number(row.protein),
+    fat: Number(row.fat),
+    carbs: Number(row.carbs)
+  };
+}
+async function listRecipes(db) {
+  await ensureMeals(db);
+  const rows = await db.query("SELECT * FROM meal_recipes WHERE deleted_at IS NULL ORDER BY title ASC");
+  return rows.map(recipeFromRow);
+}
+async function recipeById(db, id) {
+  if (!id) return null;
+  const row = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [id]);
+  return row ? recipeFromRow(row) : null;
+}
+async function mealFromRow(db, row) {
+  const recipeId = row.recipe_id == null || row.recipe_id === "" ? null : String(row.recipe_id);
+  return {
+    id: String(row.id),
+    date: String(row.plan_date),
+    slot: String(row.slot),
+    title: String(row.title),
+    notes: row.notes == null || row.notes === "" ? null : String(row.notes),
+    macros: {
+      kcal: Number(row.kcal),
+      protein: Number(row.protein),
+      fat: Number(row.fat),
+      carbs: Number(row.carbs)
+    },
+    recipeId,
+    recipe: await recipeById(db, recipeId),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+async function readDayPlan(db, date) {
+  await ensureMeals(db);
+  const rows = await db.query("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND deleted_at IS NULL", [date]);
+  const meals = [];
+  for (const slot of MEAL_SLOTS) {
+    const row = rows.find((item) => String(item.slot) === slot);
+    if (row) meals.push(await mealFromRow(db, row));
+  }
+  const extras = rows.filter((row) => !isMealSlot(String(row.slot)));
+  for (const row of extras) meals.push(await mealFromRow(db, row));
+  const totals = meals.reduce((sum, meal) => addMacros(sum, meal.macros), emptyMacros());
+  const targets = await readTargets(db);
+  return {
+    date,
+    meals,
+    totals,
+    targets,
+    copyText: formatMacroFactorCopy({
+      date,
+      targets,
+      meals: meals.map((meal) => ({ slot: meal.slot, title: meal.title, macros: meal.macros })),
+      totals
+    })
+  };
+}
+async function readMealPlan(db, date = todayInPt(), upcomingDays = 2) {
+  await ensureMeals(db);
+  const days = [];
+  for (let i = 0; i <= upcomingDays; i += 1) days.push(await readDayPlan(db, addDays(date, i)));
+  return {
+    today: date,
+    targets: await readTargets(db),
+    days,
+    recipes: await listRecipes(db)
+  };
+}
+async function auditMeal(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "meals",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+async function saveTargets(db, actor, input) {
+  const targets = parseTargets(input);
+  if (!targets) return { error: "invalid_targets" };
+  await ensureMeals(db);
+  await db.run("UPDATE meal_settings SET kcal = ?, protein = ?, fat = ?, carbs = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+    targets.kcal,
+    targets.protein,
+    targets.fat,
+    targets.carbs,
+    nowIso(),
+    actorLabel(actor),
+    "current"
+  ]);
+  await auditMeal(db, actor, "configure", "meal_targets", "current", `${actorLabel(actor)} updated MacroFactor targets`, targets);
+  return targets;
+}
+async function upsertRecipe(db, actor, input, id) {
+  await ensureMeals(db);
+  const title = cleanText2(input.title, 80);
+  const ingredients = parseIngredients(input.ingredients);
+  const steps = parseSteps(input.steps);
+  if (!title) return { error: "title_required", status: 400 };
+  if (!ingredients) return { error: "invalid_ingredients", status: 400 };
+  if (!steps) return { error: "invalid_steps", status: 400 };
+  const recipeId = id ?? (typeof input.id === "string" && input.id.trim() ? input.id.trim() : uuid());
+  const existing = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [recipeId]);
+  const at = nowIso();
+  const prep = finite2(input.prepMinutes ?? input.prep_minutes);
+  const cook = finite2(input.cookMinutes ?? input.cook_minutes);
+  const servings = finite2(input.servings);
+  const sourceUrl = cleanText2(input.sourceUrl ?? input.source_url, 240);
+  if (existing) {
+    await db.run(
+      "UPDATE meal_recipes SET title = ?, prep_minutes = ?, cook_minutes = ?, servings = ?, ingredients = ?, steps = ?, source_url = ?, updated_at = ? WHERE id = ?",
+      [title, prep, cook, servings, jsonParam(db, ingredients), jsonParam(db, steps), sourceUrl, at, recipeId]
+    );
+    await auditMeal(db, actor, "update", "meal_recipe", recipeId, `${actorLabel(actor)} updated recipe ${title}`);
+  } else {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [recipeId, title, prep, cook, servings, jsonParam(db, ingredients), jsonParam(db, steps), sourceUrl, at, at]
+    );
+    await auditMeal(db, actor, "create", "meal_recipe", recipeId, `${actorLabel(actor)} saved recipe ${title}`);
+  }
+  return recipeFromRow(await db.queryOne("SELECT * FROM meal_recipes WHERE id = ?", [recipeId]));
+}
+async function upsertMeal(db, actor, input, id) {
+  await ensureMeals(db);
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
+  const slotValue = String(input.slot ?? "");
+  if (!isMealSlot(slotValue)) return { error: "invalid_slot", status: 400 };
+  const title = cleanText2(input.title, 80);
+  if (!title) return { error: "title_required", status: 400 };
+  let recipeId = typeof input.recipeId === "string" && input.recipeId.trim() ? input.recipeId.trim() : null;
+  if (input.recipe && typeof input.recipe === "object") {
+    const saved = await upsertRecipe(db, actor, input.recipe, recipeId ?? void 0);
+    if ("error" in saved) return saved;
+    recipeId = saved.id;
+  }
+  if (recipeId) {
+    const recipe = await recipeById(db, recipeId);
+    if (!recipe) return { error: "unknown_recipe", status: 400 };
+  }
+  const macros = macrosFrom(input);
+  const notes = cleanText2(input.notes, 200);
+  const at = nowIso();
+  const existingById = id ? await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ? AND deleted_at IS NULL", [id]) : void 0;
+  const existingBySlot = await db.queryOne("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [date, slotValue]);
+  const current = existingById ?? existingBySlot;
+  if (current) {
+    await db.run(
+      "UPDATE meal_plan_entries SET plan_date = ?, slot = ?, title = ?, notes = ?, kcal = ?, protein = ?, fat = ?, carbs = ?, recipe_id = ?, updated_at = ? WHERE id = ?",
+      [date, slotValue, title, notes, macros.kcal, macros.protein, macros.fat, macros.carbs, recipeId, at, String(current.id)]
+    );
+    await auditMeal(db, actor, "update", "meal_entry", String(current.id), `${actorLabel(actor)} updated ${slotValue} on ${date}`);
+    return mealFromRow(db, await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ?", [String(current.id)]));
+  }
+  const mealId = uuid();
+  await db.run(
+    `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [mealId, date, slotValue, title, notes, macros.kcal, macros.protein, macros.fat, macros.carbs, recipeId, at, at]
+  );
+  await auditMeal(db, actor, "create", "meal_entry", mealId, `${actorLabel(actor)} added ${slotValue} on ${date}`);
+  return mealFromRow(db, await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ?", [mealId]));
+}
+async function replaceDayMeals(db, actor, input) {
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
+  if (!Array.isArray(input.meals)) return { error: "meals_required", status: 400 };
+  for (const meal of input.meals) {
+    if (!meal || typeof meal !== "object") return { error: "invalid_meal", status: 400 };
+    const saved = await upsertMeal(db, actor, { ...meal, date });
+    if ("error" in saved) return saved;
+  }
+  return readDayPlan(db, date);
+}
+function pathOf2(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf(req) {
   return new URL(req.url || "/", "http://local").searchParams;
 }
-function headerMap2(req) {
+async function handleMeals(req, res, db) {
+  await ensureMeals(db);
+  const url = pathOf2(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS3);
+  if (!actor) return;
+  if (url === "/api/meals" && method === "GET") {
+    const date = queryOf(req).get("date") || todayInPt();
+    json(res, 200, await readMealPlan(db, date));
+    return;
+  }
+  if (url === "/api/meals" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    if (Array.isArray(body.meals)) {
+      const day = await replaceDayMeals(db, actor, body);
+      if ("error" in day) {
+        json(res, day.status, { error: day.error });
+        return;
+      }
+      json(res, 200, day);
+      return;
+    }
+    const meal = await upsertMeal(db, actor, body);
+    if ("error" in meal) {
+      json(res, meal.status, { error: meal.error });
+      return;
+    }
+    json(res, 201, meal);
+    return;
+  }
+  if (url === "/api/meals/targets" && method === "GET") {
+    json(res, 200, await readTargets(db));
+    return;
+  }
+  if (url === "/api/meals/targets" && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await saveTargets(db, actor, body.targets ?? body);
+    if ("error" in saved) {
+      json(res, 400, saved);
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  if (url === "/api/meals/recipes" && method === "GET") {
+    json(res, 200, await listRecipes(db));
+    return;
+  }
+  if (url === "/api/meals/recipes" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertRecipe(db, actor, body);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 201, saved);
+    return;
+  }
+  const recipeMatch = url.match(/^\/api\/meals\/recipes\/([^/]+)$/);
+  if (recipeMatch && method === "GET") {
+    const recipe = await recipeById(db, recipeMatch[1]);
+    if (!recipe) json(res, 404, { error: "not_found" });
+    else json(res, 200, recipe);
+    return;
+  }
+  if (recipeMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertRecipe(db, actor, body, recipeMatch[1]);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  const mealMatch = url.match(/^\/api\/meals\/([^/]+)$/);
+  if (mealMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertMeal(db, actor, body, mealMatch[1]);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
+// backend/src/api.ts
+init_util();
+function pathOf3(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+function queryOf2(req) {
+  return new URL(req.url || "/", "http://local").searchParams;
+}
+function headerMap3(req) {
   const out = {};
   for (const [key, value] of Object.entries(req.headers)) {
     out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
@@ -3219,6 +4213,9 @@ async function boardState(db) {
   const openTodos = todos.filter((item) => item.status !== "done");
   const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval'");
   const brief = await latestBrief(db);
+  const grocery = await readGroceryList(db);
+  const meals = await readMealPlan(db);
+  const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === "dinner");
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS];
   return {
     layout: {
@@ -3236,6 +4233,25 @@ async function boardState(db) {
           slotId: "finance",
           headline: "December money check-in",
           chips: [{ label: "Source", value: "Monarch", tone: "good" }],
+          updatedAt: nowIso()
+        };
+      }
+      if (slot.id === "groceries") {
+        return {
+          slotId: "groceries",
+          headline: `${grocery.openCount} item${grocery.openCount === 1 ? "" : "s"} to grab`,
+          chips: [
+            { label: "Open", value: grocery.openCount, tone: "warn" },
+            { label: "Stores", value: grocery.stores.filter((store) => store.openCount > 0).length, tone: "good" }
+          ],
+          updatedAt: nowIso()
+        };
+      }
+      if (slot.id === "meals") {
+        return {
+          slotId: "meals",
+          headline: todayDinner ? todayDinner.title : "Today's meals",
+          chips: [{ label: "MacroFactor", value: `${Math.round(meals.targets.kcal)} kcal`, tone: "good" }],
           updatedAt: nowIso()
         };
       }
@@ -3289,7 +4305,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf(req);
+  const url = pathOf3(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -3318,9 +4334,17 @@ async function handleApi(req, res, db) {
       await handleFinance(req, res, db);
       return true;
     }
+    if (url === "/api/groceries" || url.startsWith("/api/groceries/") || url === "/api/v1/groceries" || url.startsWith("/api/v1/groceries/")) {
+      await handleGroceries(req, res, db);
+      return true;
+    }
+    if (url === "/api/meals" || url.startsWith("/api/meals/") || url === "/api/v1/meals" || url.startsWith("/api/v1/meals/")) {
+      await handleMeals(req, res, db);
+      return true;
+    }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
       const raw = (await readRaw(req)).toString("utf8");
-      const verified = await verifyBotRequest(db, headerMap2(req), raw);
+      const verified = await verifyBotRequest(db, headerMap3(req), raw);
       if ("error" in verified) {
         json(res, verified.status, { error: verified.error });
         return true;
@@ -3361,7 +4385,7 @@ async function handleApi(req, res, db) {
         tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
         source: { kind: "bot", botId: verified.botId },
         actor: { kind: "bot", botId: verified.botId },
-        idempotencyKey: headerMap2(req)["x-opsal-idempotency-key"]
+        idempotencyKey: headerMap3(req)["x-opsal-idempotency-key"]
       });
       json(res, 202, { eventId: event.id, correlationId: event.correlationId, status: event.status });
       return true;
@@ -3721,7 +4745,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/hub/events" || url === "/api/v1/hub/events" || url === "/api/bus/events") && method === "GET") {
-      const params = queryOf(req);
+      const params = queryOf2(req);
       let sql = "SELECT * FROM bus_events WHERE 1=1";
       const values = [];
       if (params.get("correlationId")) {
@@ -3771,7 +4795,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/hub/dispatches" || url === "/api/v1/hub/dispatches" || url === "/api/approvals") && method === "GET") {
-      json(res, 200, await listDispatches(db, queryOf(req)));
+      json(res, 200, await listDispatches(db, queryOf2(req)));
       return true;
     }
     const dispatchMatch = url.match(/^\/api(?:\/v1)?\/hub\/dispatches\/([^/]+)$/);
@@ -3848,7 +4872,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/audit" || url === "/api/v1/audit") && method === "GET") {
-      const params = queryOf(req);
+      const params = queryOf2(req);
       let sql = "SELECT * FROM audit_log WHERE 1=1";
       const values = [];
       if (params.get("entityType")) {
@@ -3952,6 +4976,10 @@ async function seedDatabase(db) {
       );
     }
   }
+  const occupiedOrders = await db.query("SELECT id, board_order FROM module_slots");
+  if (occupiedOrders.length) {
+    await db.run("UPDATE module_slots SET board_order = board_order + 100");
+  }
   for (const id of MODULE_SLOT_IDS) {
     const manifest = MODULE_REGISTRY[id];
     const existing = await db.queryOne("SELECT id FROM module_slots WHERE id = ?", [id]);
@@ -3975,20 +5003,26 @@ async function seedDatabase(db) {
           at
         ]
       );
-    } else if (id === "todos" || id === "finance") {
-      await db.run("UPDATE module_slots SET status = ?, title = ?, description = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?", [
-        "live",
-        manifest.title,
-        manifest.description,
-        jsonParam(db, manifest.visual),
-        jsonParam(db, manifest.permissions),
-        jsonParam(db, manifest.notifications),
-        id
-      ]);
+    } else {
+      await db.run(
+        "UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?",
+        [
+          id === "todos" || id === "finance" || id === "groceries" || id === "meals" ? "live" : manifest.status,
+          manifest.title,
+          manifest.description,
+          manifest.boardOrder,
+          jsonParam(db, manifest.visual),
+          jsonParam(db, manifest.permissions),
+          jsonParam(db, manifest.notifications),
+          id
+        ]
+      );
     }
   }
   await ensureFinance(db);
-  const layout = await db.queryOne("SELECT id FROM board_layout WHERE id = 1");
+  await ensureGroceries(db);
+  await ensureMeals(db);
+  const layout = await db.queryOne("SELECT * FROM board_layout WHERE id = 1");
   if (!layout) {
     await db.run(
       "INSERT INTO board_layout (id, slot_order, hidden_slots, theme, version, updated_at) VALUES (1, ?, ?, ?, 1, ?)",
@@ -3999,9 +5033,28 @@ async function seedDatabase(db) {
         at
       ]
     );
+  } else {
+    const order = asArray(layout.slot_order);
+    if (!order.includes("meals")) {
+      const next = [...order];
+      const groceryAt = next.indexOf("groceries");
+      if (groceryAt >= 0) next.splice(groceryAt + 1, 0, "meals");
+      else next.push("meals");
+      await db.run("UPDATE board_layout SET slot_order = ? WHERE id = 1", [
+        db.dialect === "sqlite" ? jsonParam(db, next) : `{${next.join(",")}}`
+      ]);
+    }
   }
   for (const bot of BOT_SOURCES) {
     const existing = await db.queryOne("SELECT id FROM bot_sources WHERE id = ?", [bot.id]);
+    if (existing) {
+      await db.run("UPDATE bot_sources SET writable_slots = ?, allowed_event_types = ?, updated_at = ? WHERE id = ?", [
+        db.dialect === "sqlite" ? jsonParam(db, bot.writableSlots) : `{${bot.writableSlots.join(",")}}`,
+        db.dialect === "sqlite" ? jsonParam(db, bot.allowedEventTypes) : `{${bot.allowedEventTypes.join(",")}}`,
+        at,
+        bot.id
+      ]);
+    }
     if (!existing) {
       await db.run(
         `INSERT INTO bot_sources (id, display_name, owner, status, transport, writable_slots, allowed_event_types, default_autonomy, credential_ref, notes, created_at, updated_at)

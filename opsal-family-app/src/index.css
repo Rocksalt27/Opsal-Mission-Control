@@ -36,7 +36,7 @@ body {
   overflow: hidden;
 }
 
-button, input { font: inherit; }
+button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 
 .app {
@@ -910,6 +910,117 @@ button { cursor: pointer; }
 .card-balance h3 { margin: 4px 0 8px; font-size: 1rem; }
 .card-balance h3 span { color: var(--muted); font-weight: 700; }
 .card-balance strong { display: block; margin-bottom: 6px; }
+
+.grocery-add, .target-form, .macro-edit { display: grid; gap: 8px; margin: 10px 0 14px; }
+.grocery-add input, .grocery-add-row input, .target-form input, .macro-edit input, .sheet input, .sheet select {
+  border: 1px solid var(--line);
+  background: rgba(0,0,0,0.25);
+  color: white;
+  border-radius: 14px;
+  padding: 12px;
+  width: 100%;
+}
+.grocery-add-row, .macro-edit, .target-form { grid-template-columns: 1fr 1fr; }
+.store-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+.store-pills button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 16px;
+  padding: 10px 12px;
+  min-height: 44px;
+  background: rgba(255,255,255,0.08);
+  color: white;
+  font-weight: 800;
+  text-align: left;
+}
+.store-pills button small { display: block; font-weight: 700; color: var(--muted); font-size: 0.7rem; }
+.store-pills button.on { background: #fbbf24; color: #422006; }
+.store-pills button.on small { color: #78350f; }
+.grocery-groups { display: grid; gap: 12px; margin-top: 12px; }
+.grocery-group {
+  background: rgba(255,255,255,0.06);
+  border-radius: 20px;
+  padding: 12px;
+}
+.grocery-group header { display: flex; justify-content: space-between; gap: 8px; align-items: start; margin-bottom: 8px; }
+.grocery-group h3 { margin: 0; font-family: Fredoka, sans-serif; }
+.grocery-group header p { margin: 2px 0 0; color: var(--muted); font-size: 0.78rem; }
+.fulfillment-toggle { display: flex; background: rgba(0,0,0,0.25); border-radius: 999px; padding: 3px; }
+.fulfillment-toggle button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 10px;
+  min-height: 40px;
+  background: transparent;
+  color: white;
+  font-weight: 800;
+}
+.fulfillment-toggle button.on { background: #34d399; color: #052e16; }
+.grocery-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  background: rgba(255,255,255,0.05);
+  color: white;
+  border-radius: 16px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+.grocery-item.is-on { opacity: 0.7; }
+.grocery-item.is-on strong { text-decoration: line-through; }
+.grocery-check {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.12);
+  color: white;
+  font-weight: 800;
+}
+.grocery-item.is-on .grocery-check { background: #34d399; color: #052e16; }
+.grocery-copy { border: 0; background: transparent; color: white; text-align: left; padding: 0; }
+.grocery-copy strong, .recipe-row strong, .upcoming-meal strong { display: block; }
+.grocery-copy span, .recipe-row span { color: var(--muted); font-size: 0.8rem; }
+.edit-actions, .meal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.macro-hero {
+  background: rgba(232, 121, 249, 0.14);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.macro-hero strong { display: block; font-family: Fredoka, sans-serif; font-size: 1.35rem; margin: 4px 0; }
+.macro-split { margin: 0 0 6px; font-weight: 800; }
+.meal-macros { color: #f5d0fe; font-weight: 800; }
+.recipe-row, .upcoming-meal {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 16px;
+  padding: 12px;
+  margin: 8px 0;
+  background: rgba(255,255,255,0.08);
+  color: white;
+}
+.upcoming-day { margin-top: 14px; }
+.upcoming-meal em { display: block; color: var(--muted); font-style: normal; font-size: 0.75rem; font-weight: 800; }
+.cook-view {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  background: #1a0d2c;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.cook-view header { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.cook-view h2 { margin: 0; font-family: Fredoka, sans-serif; font-size: 1.8rem; }
+.cook-view h3 { font-family: Fredoka, sans-serif; font-size: 1.3rem; }
+.cook-steps { padding-left: 22px; font-size: 1.2rem; line-height: 1.5; }
+.cook-steps li { margin: 0 0 14px; }
+.sheet label { display: grid; gap: 6px; margin: 8px 0; font-weight: 800; }
 
 @media (min-width: 820px) {
   .money-stack { grid-template-columns: 1fr 1fr; align-items: start; }

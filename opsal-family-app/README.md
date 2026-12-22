@@ -10,3 +10,10 @@ npm run dev
 ```
 
 Published hosting uses Postgres via `DATABASE_URL`. Local preview falls back to SQLite.
+
+Grocery List and Meal Planning are separate live slots:
+
+- Grocery List: `GET/POST /api/groceries`, item edits, store delivery/pickup toggles
+- Meal Planning: `GET/POST /api/meals`, recipes, and MacroFactor targets
+
+Boss Bot, Chief Bot, and Meal Bot can write through the same endpoints with signed `x-opsal-*` headers.

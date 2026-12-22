@@ -3,7 +3,7 @@
   "title": "Purchases & Sales",
   "description": "Things to buy, sell, or research (e.g., Marketplace listings handled by Mark).",
   "status": "empty",
-  "boardOrder": 6,
+  "boardOrder": 7,
   "suggestedFillPhase": 3,
   "visual": {
     "icon": "🏷️",

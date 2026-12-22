@@ -13,6 +13,7 @@ const SECTION_TITLES: Record<string, string> = {
   horizon_deadlines: 'Horizon deadlines',
   meals_today: 'Meals today',
   groceries: 'Groceries',
+  meals: 'Meals',
   homeschool: 'Homeschool',
   money: 'Money',
   bot_status: 'Bot status',

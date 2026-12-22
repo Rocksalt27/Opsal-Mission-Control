@@ -95,6 +95,70 @@ export type FinanceSnapshot = {
   updatedBy: string
 }
 
+export type GroceryItem = {
+  id: string
+  name: string
+  quantity: string | null
+  note: string | null
+  storeId: string
+  checked: boolean
+}
+
+export type GroceryStoreState = {
+  id: string
+  name: string
+  badge: string
+  description: string
+  fulfillment: 'delivery' | 'pickup'
+  itemCount: number
+  openCount: number
+}
+
+export type GroceryListState = {
+  stores: GroceryStoreState[]
+  groups: Array<GroceryStoreState & { items: GroceryItem[] }>
+  items: GroceryItem[]
+  openCount: number
+  checkedCount: number
+}
+
+export type MealRecipe = {
+  id: string
+  title: string
+  prepMinutes: number | null
+  cookMinutes: number | null
+  servings: number | null
+  ingredients: Array<{ name: string; quantity?: string | null }>
+  steps: string[]
+  sourceUrl: string | null
+}
+
+export type MealEntry = {
+  id: string
+  date: string
+  slot: 'breakfast' | 'lunch' | 'snack' | 'dinner'
+  title: string
+  notes: string | null
+  macros: { kcal: number; protein: number; fat: number; carbs: number }
+  recipeId: string | null
+  recipe: MealRecipe | null
+}
+
+export type MealDayPlan = {
+  date: string
+  meals: MealEntry[]
+  totals: { kcal: number; protein: number; fat: number; carbs: number }
+  targets: { kcal: number; protein: number; fat: number; carbs: number }
+  copyText: string
+}
+
+export type MealPlanState = {
+  today: string
+  targets: { kcal: number; protein: number; fat: number; carbs: number }
+  days: MealDayPlan[]
+  recipes: MealRecipe[]
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -125,6 +189,40 @@ export const api = {
   me: () => req<{ person: PersonId; displayName: string; fullAdmin: boolean }>('/api/me'),
   board: () => req<BoardState>('/api/board'),
   finance: () => req<FinanceSnapshot>('/api/finance'),
+  groceries: () => req<GroceryListState>('/api/groceries'),
+  addGrocery: (input: { name: string; quantity?: string; note?: string; storeId: string }) =>
+    req<GroceryItem>('/api/groceries/items', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  patchGrocery: (id: string, patch: Record<string, unknown>) =>
+    req<GroceryItem>(`/api/groceries/items/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    }),
+  deleteGrocery: (id: string) => req(`/api/groceries/items/${id}`, { method: 'DELETE' }),
+  clearCheckedGroceries: () => req('/api/groceries/clear-checked', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  setStoreFulfillment: (storeId: string, fulfillment: 'delivery' | 'pickup') =>
+    req(`/api/groceries/stores/${storeId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fulfillment }),
+    }),
+  meals: (date?: string) => req<MealPlanState>(`/api/meals${date ? `?date=${date}` : ''}`),
+  saveMeal: (input: Record<string, unknown>) =>
+    req<MealEntry>('/api/meals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  saveMealTargets: (targets: { kcal: number; protein: number; fat: number; carbs: number }) =>
+    req('/api/meals/targets', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(targets),
+    }),
   createTodo: (input: { title: string; tags: string[]; ownerId: PersonId }) =>
     req<ModuleItem>('/api/modules/todos/items', {
       method: 'POST',
