@@ -61,6 +61,16 @@ describe('buy and sell', () => {
     assert.equal(state.listings[0]?.status, 'awaiting_approval')
     assert.ok(state.pendingApprovals.some((item) => item.kind === 'sale' && item.pickupLocation === 'Front porch pickup'))
     assert.match(listingCopy({ title: 'Stool', description: 'Nice', salePriceUsd: 18, pickupLocation: 'Front porch pickup' }), /Pickup: Front porch pickup/)
+    const bike = state.finds.find((find) => find.title.includes('bike') && find.kind === 'used')
+    assert.ok((bike?.scamRiskScore ?? 0) > 0)
+    assert.equal(bike?.kidGear, true)
+    assert.equal(bike?.recallStatus, 'check')
+    assert.ok(bike?.fairPriceLowUsd != null && bike.fairPriceHighUsd != null)
+    assert.equal(bike?.exactAddress, null)
+    assert.equal(state.searches[0]?.priceDropTargetUsd, 70)
+    assert.ok((state.radar ?? []).some((item) => item.category === 'bike' && item.season === 'spring'))
+    assert.ok((state.radar ?? []).some((item) => item.category === 'fitness' && item.season === 'january'))
+    assert.ok(state.listings[0]?.platforms.includes('facebook'))
   })
 
   it('refuses to post a listing until Bruce or Summer approve an edited price and pickup location', async () => {
@@ -118,8 +128,45 @@ describe('buy and sell', () => {
     assert.equal(signed.statusCode, 201)
     const search = await createSearch(db, { kind: 'bot', botId: 'chief-bot' }, { title: 'Wagon', budgetUsd: 50 })
     assert.equal('error' in search, false)
-    const find = await createFind(db, { kind: 'bot', botId: 'mark' }, { title: 'Used wagon', priceUsd: 35, source: 'craigslist', kind: 'used' })
+    const find = await createFind(db, { kind: 'bot', botId: 'mark' }, {
+      title: 'Used wagon',
+      priceUsd: 35,
+      source: 'craigslist',
+      kind: 'used',
+      scamRiskScore: 22,
+      recallStatus: 'check',
+      fairPriceLowUsd: 25,
+      fairPriceHighUsd: 45,
+      maxOfferUsd: 38,
+    })
     assert.equal('error' in find, false)
+    if (!('error' in find)) {
+      assert.equal(find.scamRiskScore, 22)
+      assert.equal(find.maxOfferUsd, 38)
+    }
+    const radar = (await readBuySell(db)).radar.find((item) => item.category === 'stroller')
+    assert.ok(radar)
+    const listed = await (await import('../backend/src/buysell.ts')).listRadarItem(db, { kind: 'person', personId: 'summer' }, radar!.id)
+    assert.equal('error' in listed, false)
+    if (!('error' in listed)) {
+      assert.equal(listed.status, 'awaiting_approval')
+      assert.ok(listed.platforms.includes('offerup'))
+    }
+    const shareDenied = response()
+    const credMark = cred
+    const shareRaw = '{}'
+    const shareTime = String(Math.floor(Date.now() / 1000))
+    await handleBuySell(
+      request('POST', `/api/buysell/finds/${'error' in find ? 'missing' : find.id}/share-address`, shareRaw, {
+        'x-opsal-bot-id': 'mark',
+        'x-opsal-timestamp': shareTime,
+        'x-opsal-signature': hmacHex(credMark.secret, `${shareTime}.${shareRaw}`),
+        'x-opsal-idempotency-key': 'mark-share-1',
+      }),
+      shareDenied as unknown as ServerResponse,
+      db,
+    )
+    assert.equal(shareDenied.statusCode, 403)
     const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval' AND target_bot = 'mark'")
     assert.ok(pending.length >= 1)
     const dispatch = await getDispatch(db, String(pending[0].id))

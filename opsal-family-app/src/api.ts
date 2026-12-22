@@ -201,6 +201,10 @@ export type BuySearch = {
   outreachStatus: string
   outreachNotes: string
   status: string
+  priceDropTargetUsd: number | null
+  maxOfferUsd: number | null
+  pickupWindows: string[]
+  addressLock: boolean
 }
 
 export type BuyFind = {
@@ -214,6 +218,18 @@ export type BuyFind = {
   outreachStatus: string
   outreachNotes: string
   status: string
+  scamRiskScore: number
+  redFlagNotes: string
+  recallStatus: string
+  recallNotes: string
+  kidGear: boolean
+  fairPriceLowUsd: number | null
+  fairPriceHighUsd: number | null
+  maxOfferUsd: number | null
+  pickupWindows: string[]
+  addressLock: boolean
+  addressShareApproved: boolean
+  exactAddress: string | null
 }
 
 export type SaleListing = {
@@ -224,12 +240,29 @@ export type SaleListing = {
   pickupLocation: string
   status: string
   copyText: string
+  platforms: string[]
+  minAcceptUsd: number | null
+  pickupWindows: string[]
+  addressLock: boolean
+  addressShareApproved: boolean
+  exactAddress: string | null
+}
+
+export type ResaleRadarItem = {
+  id: string
+  title: string
+  category: string
+  season: string
+  notes: string
+  suggestedPriceUsd: number | null
+  status: string
 }
 
 export type BuySellState = {
   searches: BuySearch[]
   finds: BuyFind[]
   listings: SaleListing[]
+  radar: ResaleRadarItem[]
   pendingApprovals: Array<{
     dispatchId: string
     kind: 'sale' | 'purchase'
@@ -344,6 +377,13 @@ export const api = {
   createSaleListing: (input: Record<string, unknown>) =>
     req('/api/buysell/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   submitSaleListing: (id: string) => req(`/api/buysell/listings/${id}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  patchBuySearch: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/buysell/searches/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  patchSaleListing: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/buysell/listings/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  shareFindAddress: (id: string) => req(`/api/buysell/finds/${id}/share-address`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  shareListingAddress: (id: string) => req(`/api/buysell/listings/${id}/share-address`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  listRadarItem: (id: string) => req(`/api/buysell/radar/${id}/list`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   decide: (id: string, decision: 'approve' | 'reject' | 'request_changes', chosenOption?: Record<string, unknown>) =>
     req<Dispatch>(`/api/hub/dispatches/${id}/decision`, {
       method: 'POST',

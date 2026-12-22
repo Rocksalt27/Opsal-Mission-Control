@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
-import { api, type BuyFind, type BuySearch, type BuySellState, type SaleListing, type SlotManifest } from './api'
+import { api, type BuyFind, type BuySearch, type BuySellState, type ResaleRadarItem, type SaleListing, type SlotManifest } from './api'
 
 const TABS = [
   { id: 'searches', label: 'Active Searches' },
   { id: 'finds', label: 'Found Items' },
   { id: 'approvals', label: 'Pending Approvals' },
   { id: 'listings', label: 'Sale Listings' },
+  { id: 'radar', label: 'Resale Radar' },
 ] as const
+
+const PLATFORMS = ['facebook', 'offerup', 'nextdoor'] as const
 
 export function BuySellDeck({ slot, onChanged }: { slot: SlotManifest; onChanged?: () => Promise<void> | void }) {
   const [state, setState] = useState<BuySellState | null>(null)
@@ -78,7 +81,11 @@ export function BuySellDeck({ slot, onChanged }: { slot: SlotManifest; onChanged
             </button>
           </form>
           {(state?.searches ?? []).map((search) => (
-            <SearchCard key={search.id} search={search} />
+            <SearchCard
+              key={search.id}
+              search={search}
+              onSave={(patch) => void api.patchBuySearch(search.id, patch).then(() => refresh())}
+            />
           ))}
         </>
       ) : null}
@@ -91,6 +98,8 @@ export function BuySellDeck({ slot, onChanged }: { slot: SlotManifest; onChanged
               onPursue={() => void api.pursueBuyFind(find.id).then(() => refresh())}
               onPass={() => void api.patchBuyFind(find.id, { status: 'passed' }).then(() => refresh())}
               onCall={() => void api.patchBuyFind(find.id, { outreachStatus: 'called', outreachNotes: 'Phone outreach logged.' }).then(() => refresh())}
+              onShare={() => void api.shareFindAddress(find.id).then(() => refresh())}
+              onSave={(patch) => void api.patchBuyFind(find.id, patch).then(() => refresh())}
             />
           ))
         : null}
@@ -186,15 +195,29 @@ export function BuySellDeck({ slot, onChanged }: { slot: SlotManifest; onChanged
             </button>
           </form>
           {(state?.listings ?? []).map((listing) => (
-            <ListingCard key={listing.id} listing={listing} onSubmit={() => void api.submitSaleListing(listing.id).then(() => refresh())} />
+            <ListingCard
+              key={listing.id}
+              listing={listing}
+              onSubmit={() => void api.submitSaleListing(listing.id).then(() => refresh())}
+              onShare={() => void api.shareListingAddress(listing.id).then(() => refresh())}
+              onSave={(patch) => void api.patchSaleListing(listing.id, patch).then(() => refresh())}
+            />
           ))}
         </>
       ) : null}
+
+      {tab === 'radar'
+        ? (state?.radar ?? []).map((item) => (
+            <RadarCard key={item.id} item={item} onList={() => void api.listRadarItem(item.id).then(() => refresh())} />
+          ))
+        : null}
     </section>
   )
 }
 
-function SearchCard({ search }: { search: BuySearch }) {
+function SearchCard({ search, onSave }: { search: BuySearch; onSave: (patch: Record<string, unknown>) => void }) {
+  const [drop, setDrop] = useState(search.priceDropTargetUsd != null ? String(search.priceDropTargetUsd) : '')
+  const [maxOffer, setMaxOffer] = useState(search.maxOfferUsd != null ? String(search.maxOfferUsd) : '')
   return (
     <article className="kid-sheet">
       <p className="kicker">{search.status}</p>
@@ -206,11 +229,45 @@ function SearchCard({ search }: { search: BuySearch }) {
         {search.timing || 'Timing flexible'} · outreach {search.outreachStatus}
         {search.outreachNotes ? ` · ${search.outreachNotes}` : ''}
       </p>
+      <div className="v2-grid">
+        <label>
+          Price-drop alert
+          <input value={drop} onChange={(event) => setDrop(event.target.value)} />
+        </label>
+        <label>
+          Max offer
+          <input value={maxOffer} onChange={(event) => setMaxOffer(event.target.value)} />
+        </label>
+      </div>
+      <p className="note">Address Lock · exact address hidden until Bruce or Summer approve sharing</p>
+      <ul className="window-list">
+        {search.pickupWindows.map((window) => (
+          <li key={window}>{window}</li>
+        ))}
+      </ul>
+      <button type="button" className="ghost-btn" onClick={() => onSave({ priceDropTargetUsd: Number(drop), maxOfferUsd: Number(maxOffer) })}>
+        Save alerts & offer ceiling
+      </button>
     </article>
   )
 }
 
-function FindCard({ find, onPursue, onPass, onCall }: { find: BuyFind; onPursue: () => void; onPass: () => void; onCall: () => void }) {
+function FindCard({
+  find,
+  onPursue,
+  onPass,
+  onCall,
+  onShare,
+  onSave,
+}: {
+  find: BuyFind
+  onPursue: () => void
+  onPass: () => void
+  onCall: () => void
+  onShare: () => void
+  onSave: (patch: Record<string, unknown>) => void
+}) {
+  const [maxOffer, setMaxOffer] = useState(find.maxOfferUsd != null ? String(find.maxOfferUsd) : '')
   return (
     <article className="kid-sheet">
       <p className="kicker">
@@ -220,6 +277,18 @@ function FindCard({ find, onPursue, onPass, onCall }: { find: BuyFind; onPursue:
       <p>
         {find.priceUsd != null ? `$${find.priceUsd}` : 'Price TBD'} · {find.condition || 'condition unknown'}
       </p>
+      <div className="badge-row">
+        <span className={`trust-badge ${find.scamRiskScore >= 40 ? 'alert' : 'ok'}`}>Scam risk {find.scamRiskScore}</span>
+        <span className={`trust-badge ${find.recallStatus === 'check' || find.recallStatus === 'recalled' ? 'alert' : 'ok'}`}>
+          Recall {find.recallStatus}
+          {find.kidGear ? ' · kid gear' : ''}
+        </span>
+        <span className="trust-badge ok">
+          Fair price {find.fairPriceLowUsd != null && find.fairPriceHighUsd != null ? `$${find.fairPriceLowUsd}–$${find.fairPriceHighUsd}` : 'pending'}
+        </span>
+      </div>
+      {find.redFlagNotes ? <p className="note">{find.redFlagNotes}</p> : null}
+      {find.recallNotes ? <p className="note">{find.recallNotes}</p> : null}
       {find.url ? (
         <a className="text-link" href={find.url} target="_blank" rel="noreferrer">
           Open listing
@@ -229,6 +298,19 @@ function FindCard({ find, onPursue, onPass, onCall }: { find: BuyFind; onPursue:
         Outreach {find.outreachStatus}
         {find.outreachNotes ? ` · ${find.outreachNotes}` : ''}
       </p>
+      <PickupLock
+        locked={!find.addressShareApproved}
+        exactAddress={find.exactAddress}
+        windows={find.pickupWindows}
+        onShare={onShare}
+      />
+      <label className="v2-grid">
+        Max offer ceiling
+        <input value={maxOffer} onChange={(event) => setMaxOffer(event.target.value)} />
+      </label>
+      <button type="button" className="ghost-btn" onClick={() => onSave({ maxOfferUsd: Number(maxOffer) })}>
+        Save offer ceiling
+      </button>
       {find.status === 'new' ? (
         <div className="meal-actions">
           <button type="button" className="solid-btn" onClick={onPursue}>
@@ -248,7 +330,18 @@ function FindCard({ find, onPursue, onPass, onCall }: { find: BuyFind; onPursue:
   )
 }
 
-function ListingCard({ listing, onSubmit }: { listing: SaleListing; onSubmit: () => void }) {
+function ListingCard({
+  listing,
+  onSubmit,
+  onShare,
+  onSave,
+}: {
+  listing: SaleListing
+  onSubmit: () => void
+  onShare: () => void
+  onSave: (patch: Record<string, unknown>) => void
+}) {
+  const [floor, setFloor] = useState(listing.minAcceptUsd != null ? String(listing.minAcceptUsd) : '')
   return (
     <article className="kid-sheet">
       <p className="kicker">{listing.status}</p>
@@ -256,13 +349,40 @@ function ListingCard({ listing, onSubmit }: { listing: SaleListing; onSubmit: ()
       <p>
         ${listing.salePriceUsd} · {listing.pickupLocation}
       </p>
+      <div className="badge-row">
+        {PLATFORMS.map((platform) => (
+          <button
+            key={platform}
+            type="button"
+            className={`trust-badge ${listing.platforms.includes(platform) ? 'on' : ''}`}
+            onClick={() => {
+              const next = listing.platforms.includes(platform)
+                ? listing.platforms.filter((item) => item !== platform)
+                : [...listing.platforms, platform]
+              onSave({ platforms: next.length ? next : ['facebook'] })
+            }}
+          >
+            {platform}
+          </button>
+        ))}
+      </div>
+      <p className="note">Cross-listing still waits for sale price and pickup approval.</p>
+      <PickupLock
+        locked={!listing.addressShareApproved}
+        exactAddress={listing.exactAddress}
+        windows={listing.pickupWindows}
+        onShare={onShare}
+      />
+      <label className="v2-grid">
+        Minimum accept floor
+        <input value={floor} onChange={(event) => setFloor(event.target.value)} />
+      </label>
+      <button type="button" className="ghost-btn" onClick={() => onSave({ minAcceptUsd: Number(floor) })}>
+        Save haggle floor
+      </button>
       <p className="note copy-ready">{listing.copyText}</p>
       <div className="meal-actions">
-        <button
-          type="button"
-          className="ghost-btn"
-          onClick={() => void navigator.clipboard.writeText(listing.copyText)}
-        >
+        <button type="button" className="ghost-btn" onClick={() => void navigator.clipboard.writeText(listing.copyText)}>
           Copy listing text
         </button>
         {listing.status === 'drafted' ? (
@@ -272,5 +392,56 @@ function ListingCard({ listing, onSubmit }: { listing: SaleListing; onSubmit: ()
         ) : null}
       </div>
     </article>
+  )
+}
+
+function RadarCard({ item, onList }: { item: ResaleRadarItem; onList: () => void }) {
+  return (
+    <article className="kid-sheet">
+      <p className="kicker">
+        {item.season} · {item.category}
+      </p>
+      <h3>{item.title}</h3>
+      <p>
+        {item.suggestedPriceUsd != null ? `$${item.suggestedPriceUsd}` : 'Price TBD'} · {item.status}
+      </p>
+      <p className="note">{item.notes}</p>
+      {item.status === 'watching' ? (
+        <button type="button" className="solid-btn" onClick={onList}>
+          Send to MarkBot to list
+        </button>
+      ) : (
+        <p className="note">Already sent to MarkBot. Price and pickup still need approval.</p>
+      )}
+    </article>
+  )
+}
+
+function PickupLock({
+  locked,
+  exactAddress,
+  windows,
+  onShare,
+}: {
+  locked: boolean
+  exactAddress: string | null
+  windows: string[]
+  onShare: () => void
+}) {
+  return (
+    <div className="pickup-lock">
+      <p className="kicker">{locked ? 'Address Lock' : 'Address shared'}</p>
+      <p>{locked ? 'Exact address hidden until Bruce or Summer approve sharing.' : exactAddress || 'Sharing approved.'}</p>
+      <ul className="window-list">
+        {windows.map((window) => (
+          <li key={window}>{window}</li>
+        ))}
+      </ul>
+      {locked ? (
+        <button type="button" className="ghost-btn" onClick={onShare}>
+          Approve sharing exact address
+        </button>
+      ) : null}
+    </div>
   )
 }

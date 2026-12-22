@@ -16,6 +16,6 @@ Grocery List, Meal Planning, Homeschool Studio, and Buy & Sell are separate live
 - Grocery List: `GET/POST /api/groceries`, item edits, store delivery/pickup toggles
 - Meal Planning: `GET/POST /api/meals`, recipes, and MacroFactor targets
 - Homeschool Studio: `GET/POST /api/homeschool`, printable PDFs, rewards, and printer settings
-- Buy & Sell: `GET/POST /api/buysell`, searches, finds, listings, and price/pickup approvals
+- Buy & Sell: `GET/POST /api/buysell`, searches, finds, listings, radar, trust badges, and price/pickup approvals
 
 Boss Bot, Chief Bot, Meal Bot, Homeschool Bot, and MarkBot can write through the same endpoints with signed `x-opsal-*` headers.

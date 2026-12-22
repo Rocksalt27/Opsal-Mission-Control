@@ -1078,6 +1078,30 @@ button { cursor: pointer; }
   font-weight: 800;
 }
 .buysell-tabs button.on { background: #fbbf24; color: #422006; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.trust-badge {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+.trust-badge.ok { background: rgba(52, 211, 153, 0.22); }
+.trust-badge.on { background: #fbbf24; color: #422006; }
+.trust-badge.alert { background: rgba(251, 113, 133, 0.28); }
+.v2-grid { display: grid; gap: 8px; margin: 8px 0; }
+.v2-grid input, .pickup-lock { width: 100%; }
+.v2-grid input {
+  border: 1px solid var(--line);
+  background: rgba(0,0,0,0.25);
+  color: white;
+  border-radius: 14px;
+  padding: 12px;
+}
+.pickup-lock { margin: 8px 0; }
+.window-list { margin: 6px 0 10px; padding-left: 18px; color: var(--muted); }
 
 @media (min-width: 820px) {
   .money-stack { grid-template-columns: 1fr 1fr; align-items: start; }
