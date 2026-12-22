@@ -42,6 +42,7 @@ const routes = [
   'api/calendar/events.js',
   'api/calendar/sync.js',
   'api/calendar/shifts.js',
+  'api/weather.js',
   'api/board/layout.js',
   'api/modules.js',
   'api/modules/[slot].js',
