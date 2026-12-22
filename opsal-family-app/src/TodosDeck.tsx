@@ -23,6 +23,7 @@ export function TodosDeck({
   slot,
   burst,
   dispatches,
+  reloadToken,
   onChanged,
   onCelebrate,
   onOpenHub,
@@ -31,6 +32,7 @@ export function TodosDeck({
   slot: SlotManifest
   burst: boolean
   dispatches: Dispatch[]
+  reloadToken?: number
   onChanged: () => Promise<void> | void
   onCelebrate: () => void
   onOpenHub: () => void
@@ -62,7 +64,7 @@ export function TodosDeck({
 
   useEffect(() => {
     void refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load to-dos'))
-  }, [])
+  }, [reloadToken])
 
   const todos = (state?.todos ?? []).filter((todo) => {
     const snoozed = Boolean(todo.snoozedUntil && state && todo.snoozedUntil > state.today && todo.status !== 'done')

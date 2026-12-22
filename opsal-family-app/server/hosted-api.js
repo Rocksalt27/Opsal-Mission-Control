@@ -7549,12 +7549,259 @@ async function handleTodosMaintenance(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
+// shared/spotlight.ts
+function addDays5(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function urgencyForDate(dueDate, today, windowDays = 7) {
+  if (!dueDate) return null;
+  if (dueDate < today) return "overdue";
+  if (dueDate === today) return "today";
+  if (dueDate <= addDays5(today, windowDays)) return "soon";
+  return null;
+}
+function urgencyRank(urgency) {
+  return urgency === "overdue" ? 0 : urgency === "today" ? 1 : 2;
+}
+
+// backend/src/spotlight.ts
+init_audit();
+init_auth();
+init_buysell2();
+init_module_auth();
+init_util();
+var BOT_WRITERS10 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance", "healthcare", "vacation-planner"]);
+var PREVIEW_COUNT = 6;
+function ownerOf2(value) {
+  return value === "bruce" || value === "summer" ? value : "shared";
+}
+async function ensureSpotlight(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS spotlight_dismissals (
+      id TEXT PRIMARY KEY,
+      dismissed_at TEXT NOT NULL,
+      dismissed_by TEXT
+    );
+  `);
+}
+function sortItems(items) {
+  return [...items].sort((a, b) => {
+    const urgency = urgencyRank(a.urgency) - urgencyRank(b.urgency);
+    if (urgency !== 0) return urgency;
+    return (a.dueDate ?? "9999-12-31").localeCompare(b.dueDate ?? "9999-12-31");
+  });
+}
+async function readSpotlight(db) {
+  await ensureSpotlight(db);
+  const today = todayInPt();
+  const dismissed = new Set((await db.query("SELECT id FROM spotlight_dismissals")).map((row) => String(row.id)));
+  const items = [];
+  const todos = await readTodosMaintenance(db);
+  const linkedMaintenance = new Set(todos.maintenance.filter((item) => item.todoId).map((item) => item.todoId));
+  for (const todo of todos.todos) {
+    if (todo.status === "done") continue;
+    if (todo.snoozedUntil && todo.snoozedUntil > today) continue;
+    if (todo.maintenanceId && linkedMaintenance.has(todo.id)) continue;
+    const urgency = urgencyForDate(todo.dueDate, today);
+    if (!urgency) continue;
+    items.push({
+      id: `todo:${todo.id}`,
+      title: todo.title,
+      urgency,
+      dueDate: todo.dueDate,
+      moduleId: "todos",
+      moduleLabel: "To-Dos",
+      owner: ownerOf2(todo.ownerId),
+      action: "done",
+      sourceKind: "todo",
+      sourceId: todo.id
+    });
+  }
+  for (const item of todos.maintenance) {
+    const inWindow = shouldSurfaceMaintenance({
+      status: item.status,
+      nextDueDate: item.nextDueDate,
+      leadWindowDays: item.leadWindowDays,
+      snoozedUntil: item.snoozedUntil,
+      today
+    });
+    if (!inWindow) continue;
+    const urgency = urgencyForDate(item.nextDueDate, today) ?? (item.nextDueDate < today ? "overdue" : "soon");
+    items.push({
+      id: `maintenance:${item.id}`,
+      title: `${item.assetName}: ${item.task}`,
+      urgency: item.nextDueDate < today ? "overdue" : item.nextDueDate === today ? "today" : urgency,
+      dueDate: item.nextDueDate,
+      moduleId: "todos",
+      moduleLabel: "Maintenance",
+      owner: ownerOf2(item.assignedTo),
+      action: "done",
+      sourceKind: "maintenance",
+      sourceId: item.id
+    });
+  }
+  const buysell = await readBuySell(db);
+  for (const approval of buysell.pendingApprovals) {
+    items.push({
+      id: `buysell:${approval.dispatchId}`,
+      title: approval.title,
+      urgency: "today",
+      dueDate: today,
+      moduleId: "purchases",
+      moduleLabel: "Buy & Sell",
+      owner: "shared",
+      action: "review",
+      sourceKind: "buysell",
+      sourceId: approval.dispatchId
+    });
+  }
+  const health = await readHealthcare(db);
+  for (const visit of health.visits) {
+    const urgency = urgencyForDate(visit.nextDueDate, today);
+    if (!urgency) continue;
+    items.push({
+      id: `healthcare_visit:${visit.id}`,
+      title: `${visit.personName}: ${visit.title}`,
+      urgency,
+      dueDate: visit.nextDueDate,
+      moduleId: "healthcare",
+      moduleLabel: "Healthcare",
+      owner: visit.personId === "bruce" || visit.personId === "summer" ? visit.personId : "shared",
+      action: "done",
+      sourceKind: "healthcare_visit",
+      sourceId: visit.id
+    });
+  }
+  for (const vaccine of health.vaccines) {
+    if (vaccine.status === "completed") continue;
+    const urgency = urgencyForDate(vaccine.plannedTargetDate, today);
+    if (!urgency) continue;
+    items.push({
+      id: `healthcare_vaccine:${vaccine.id}`,
+      title: `${vaccine.personName}: ${vaccine.vaccine}`,
+      urgency,
+      dueDate: vaccine.plannedTargetDate,
+      moduleId: "healthcare",
+      moduleLabel: "Healthcare",
+      owner: "shared",
+      action: "done",
+      sourceKind: "healthcare_vaccine",
+      sourceId: vaccine.id
+    });
+  }
+  const trips = await readTrips(db);
+  for (const trip of trips.booked) {
+    const urgency = urgencyForDate(trip.startDate, today);
+    if (!urgency) continue;
+    items.push({
+      id: `trip:${trip.id}`,
+      title: trip.title,
+      urgency,
+      dueDate: trip.startDate,
+      moduleId: "vacation",
+      moduleLabel: "Trips",
+      owner: "shared",
+      action: "review",
+      sourceKind: "trip",
+      sourceId: trip.id
+    });
+  }
+  for (const suggestion of trips.suggestions) {
+    items.push({
+      id: `trip_suggestion:${suggestion.id}`,
+      title: suggestion.title,
+      urgency: "soon",
+      dueDate: suggestion.startDate,
+      moduleId: "vacation",
+      moduleLabel: "Trips",
+      owner: "shared",
+      action: "review",
+      sourceKind: "trip_suggestion",
+      sourceId: suggestion.id
+    });
+  }
+  return {
+    today,
+    items: sortItems(items.filter((item) => !dismissed.has(item.id))),
+    previewCount: PREVIEW_COUNT
+  };
+}
+async function dismissSpotlight(db, actor, id) {
+  await ensureSpotlight(db);
+  const existing = await db.queryOne("SELECT id FROM spotlight_dismissals WHERE id = ?", [id]);
+  if (!existing) {
+    await db.run("INSERT INTO spotlight_dismissals (id, dismissed_at, dismissed_by) VALUES (?, ?, ?)", [id, nowIso(), actorLabel(actor)]);
+  }
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "update",
+    entityType: "spotlight_item",
+    entityId: id,
+    via: actor.kind === "bot" ? "bot" : "web",
+    summary: `${actorLabel(actor)} dismissed a Needs Attention item`
+  });
+  return readSpotlight(db);
+}
+async function completeSpotlight(db, actor, id) {
+  const [kind, sourceId] = id.split(":");
+  if (!kind || !sourceId) return { error: "invalid_id", status: 400 };
+  if (kind === "todo") {
+    const updated = await patchTodo(db, actor, sourceId, { status: "done" });
+    if ("error" in updated) return updated;
+  } else if (kind === "maintenance") {
+    const updated = await completeMaintenance(db, actor, sourceId);
+    if ("error" in updated) return updated;
+  } else if (kind === "healthcare_visit") {
+    const updated = await logVisit(db, actor, sourceId, { lastVisit: todayInPt(), nextDueDate: addDays5(todayInPt(), 365) });
+    if ("error" in updated) return updated;
+  } else if (kind === "healthcare_vaccine") {
+    const updated = await patchVaccine(db, actor, sourceId, { status: "completed", completedDate: todayInPt() });
+    if ("error" in updated) return updated;
+  } else {
+    return { error: "review_required", status: 409 };
+  }
+  return readSpotlight(db);
+}
+function pathOf9(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleSpotlight(req, res, db) {
+  const url = pathOf9(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS10);
+  if (!actor) return;
+  if (url === "/api/spotlight" && method === "GET") {
+    json(res, 200, await readSpotlight(db));
+    return;
+  }
+  const dismissMatch = url.match(/^\/api\/spotlight\/([^/]+)\/dismiss$/);
+  if (dismissMatch && method === "POST") {
+    json(res, 200, await dismissSpotlight(db, actor, decodeURIComponent(dismissMatch[1])));
+    return;
+  }
+  const doneMatch = url.match(/^\/api\/spotlight\/([^/]+)\/done$/);
+  if (doneMatch && method === "POST") {
+    const updated = await completeSpotlight(db, actor, decodeURIComponent(doneMatch[1]));
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (method !== "GET" && method !== "POST") {
+    json(res, 405, { error: "method_not_allowed" });
+    return;
+  }
+  parseJsonBody(raw);
+  json(res, 404, { error: "not_found" });
+}
+
 // backend/src/api.ts
 init_hub();
 init_push();
 init_rows();
 init_util();
-function pathOf9(req) {
+function pathOf10(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf3(req) {
@@ -7753,7 +8000,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf9(req);
+  const url = pathOf10(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -7812,6 +8059,10 @@ async function handleApi(req, res, db) {
     }
     if (url === "/api/healthcare" || url.startsWith("/api/healthcare/") || url === "/api/v1/healthcare" || url.startsWith("/api/v1/healthcare/")) {
       await handleHealthcare(req, res, db);
+      return true;
+    }
+    if (url === "/api/spotlight" || url.startsWith("/api/spotlight/") || url === "/api/v1/spotlight" || url.startsWith("/api/v1/spotlight/")) {
+      await handleSpotlight(req, res, db);
       return true;
     }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {

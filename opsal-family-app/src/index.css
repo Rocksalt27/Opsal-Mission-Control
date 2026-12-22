@@ -45,7 +45,7 @@ button { cursor: pointer; }
   max-width: 100vw;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   overflow: hidden;
 }
 
@@ -148,6 +148,42 @@ button { cursor: pointer; }
 .jump-pill.indigo { background: #312e81; }
 
 .stage { position: relative; min-height: 0; min-width: 0; max-width: 100%; overflow: hidden; }
+.spotlight {
+  margin: 6px 12px 0;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--line);
+  max-height: 34vh;
+  overflow: auto;
+}
+.spotlight-head { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
+.spotlight h2 { margin: 0; font-size: 1.05rem; }
+.spotlight-list { display: grid; gap: 6px; margin-top: 8px; }
+.spotlight-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(0,0,0,0.22);
+}
+.spotlight-copy { display: grid; gap: 2px; min-width: 0; }
+.spotlight-copy strong { font-size: 0.92rem; }
+.spotlight-copy span { color: var(--muted); font-size: 0.74rem; }
+.spotlight-actions { display: flex; gap: 6px; }
+.spotlight-actions .solid-btn, .spotlight-actions .ghost-btn { padding: 6px 8px; min-height: 36px; }
+.spotlight-badge {
+  align-self: start;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.spotlight-badge.overdue { background: rgba(251, 113, 133, 0.28); }
+.spotlight-badge.today { background: rgba(251, 191, 36, 0.28); }
+.spotlight-badge.soon { background: rgba(56, 189, 248, 0.22); }
 .deck-track {
   position: relative;
   height: 100%;

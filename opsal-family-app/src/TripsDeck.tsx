@@ -5,22 +5,22 @@ function money(value: number): string {
   return value.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 }
 
-export function TripsDeck({ slot, onChanged }: { slot: SlotManifest; onChanged?: () => Promise<void> | void }) {
+export function TripsDeck({ slot, onChanged, reloadToken }: { slot: SlotManifest; onChanged?: () => Promise<void> | void; reloadToken?: number }) {
   const [state, setState] = useState<TripsState | null>(null)
   const [error, setError] = useState('')
   const [budget, setBudget] = useState('')
   const [ambitionDraft, setAmbitionDraft] = useState('')
 
-  async function refresh() {
+  async function refresh(notify = true) {
     const next = await api.trips()
     setState(next)
     setBudget(String(next.budget.annualBudgetUsd))
-    await onChanged?.()
+    if (notify) await onChanged?.()
   }
 
   useEffect(() => {
-    void refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load trips'))
-  }, [])
+    void refresh(false).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load trips'))
+  }, [reloadToken])
 
   return (
     <section className={`deck ${slot.visual.theme}`} data-deck={slot.id} id={`deck-${slot.id}`}>

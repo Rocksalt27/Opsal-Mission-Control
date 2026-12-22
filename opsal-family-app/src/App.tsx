@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, type BoardState, type Dispatch, type PersonId, type SlotManifest } from './api'
+import { api, type BoardState, type Dispatch, type PersonId, type SlotManifest, type SpotlightState } from './api'
 import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
 import { FreedomDeck } from './FreedomDeck'
@@ -9,6 +9,7 @@ import { GroceryDeck } from './GroceryDeck'
 import { HealthcareDeck } from './HealthcareDeck'
 import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
+import { Spotlight } from './Spotlight'
 import { TodosDeck } from './TodosDeck'
 import { readDeepLink, registerNativePush } from './native'
 import { SectionTitle } from './ui'
@@ -16,6 +17,8 @@ import './index.css'
 
 export default function App({ person, onLock, onSwitch }: { person: PersonId; onLock: () => void; onSwitch: () => void }) {
   const [board, setBoard] = useState<BoardState | null>(null)
+  const [spotlight, setSpotlight] = useState<SpotlightState | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
   const [dispatches, setDispatches] = useState<Dispatch[]>([])
   const [brief, setBrief] = useState<{ briefDate: string; shortText: string; voice?: { script: string } } | null>(null)
   const [active, setActive] = useState('goals')
@@ -26,10 +29,12 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const didJump = useRef(false)
 
   async function refresh() {
-    const [nextBoard, nextDispatches, nextBrief] = await Promise.all([api.board(), api.dispatches(), api.brief()])
+    const [nextBoard, nextDispatches, nextBrief, nextSpotlight] = await Promise.all([api.board(), api.dispatches(), api.brief(), api.spotlight()])
     setBoard(nextBoard)
     setDispatches(nextDispatches)
     setBrief(nextBrief)
+    setSpotlight(nextSpotlight)
+    setRefreshKey((value) => value + 1)
   }
 
   useEffect(() => {
@@ -156,6 +161,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
         </nav>
       </header>
 
+      <Spotlight state={spotlight} onJump={jumpTo} onChanged={() => refresh()} />
+
       <div className="stage">
         <button type="button" className="chevron left" aria-label="Previous slot" onClick={() => nudge(-1)}>
           ‹
@@ -174,16 +181,17 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
             ) : slot.id === 'homeschool' ? (
               <HomeschoolDeck key={slot.id} slot={slot} />
             ) : slot.id === 'purchases' ? (
-              <BuySellDeck key={slot.id} slot={slot} onChanged={() => refresh()} />
+              <BuySellDeck key={slot.id} slot={slot} reloadToken={refreshKey} onChanged={() => refresh()} />
             ) : slot.id === 'vacation' ? (
-              <TripsDeck key={slot.id} slot={slot} onChanged={() => refresh()} />
+              <TripsDeck key={slot.id} slot={slot} reloadToken={refreshKey} onChanged={() => refresh()} />
             ) : slot.id === 'retirement' ? (
               <FreedomDeck key={slot.id} slot={slot} onOpenTrips={() => jumpTo('vacation')} />
             ) : slot.id === 'healthcare' ? (
-              <HealthcareDeck key={slot.id} slot={slot} />
+              <HealthcareDeck key={slot.id} slot={slot} reloadToken={refreshKey} />
             ) : slot.id === 'todos' ? (
               <TodosDeck
                 key={slot.id}
+                reloadToken={refreshKey}
                 slot={slot}
                 burst={burst}
                 dispatches={dispatches}

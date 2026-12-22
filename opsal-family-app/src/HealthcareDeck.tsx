@@ -5,7 +5,7 @@ function statusLabel(status: string): string {
   return status === 'up_to_date' ? 'Up to Date' : status === 'due_soon' ? 'Due Soon' : 'Overdue'
 }
 
-export function HealthcareDeck({ slot }: { slot: SlotManifest }) {
+export function HealthcareDeck({ slot, reloadToken }: { slot: SlotManifest; reloadToken?: number }) {
   const [state, setState] = useState<HealthcareState | null>(null)
   const [tab, setTab] = useState<'profiles' | 'visits' | 'vaccines' | 'insurance' | 'drive'>('profiles')
   const [error, setError] = useState('')
@@ -28,7 +28,7 @@ export function HealthcareDeck({ slot }: { slot: SlotManifest }) {
 
   useEffect(() => {
     void refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load Healthcare Hub'))
-  }, [])
+  }, [reloadToken])
 
   return (
     <section className={`deck ${slot.visual.theme}`} data-deck={slot.id} id={`deck-${slot.id}`}>
