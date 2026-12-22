@@ -26,8 +26,9 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const [dispatches, setDispatches] = useState<Dispatch[]>([])
   const [brief, setBrief] = useState<{ briefDate: string; shortText: string; voice?: { script: string } } | null>(null)
   const [active, setActive] = useState('goals')
-  const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | 'calendar' | null>(null)
+  const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | 'calendar' | 'weather' | 'spotlight' | null>(null)
   const [mode, setMode] = useState<'immediate' | 'week' | 'horizon'>('immediate')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [burst, setBurst] = useState(false)
   const [error, setError] = useState('')
   const trackRef = useRef<HTMLDivElement>(null)
@@ -61,7 +62,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   useEffect(() => {
     if (!board || didJump.current) return
     const link = readDeepLink()
-    const target = link.startsWith('module/') ? link.split('/')[1] || 'todos' : 'todos'
+    const target = link.startsWith('module/') ? link.split('/')[1] || slots[0]?.id || 'goals' : slots[0]?.id || 'goals'
     let tries = 0
     let frame = 0
     const tick = () => {
@@ -83,13 +84,19 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
       const cards = [...track.querySelectorAll<HTMLElement>('.deck')]
       const view = track.getBoundingClientRect()
       let best = cards[0]
-      let bestVisible = -1
-      for (const card of cards) {
-        const box = card.getBoundingClientRect()
-        const visible = Math.max(0, Math.min(box.right, view.right) - Math.max(box.left, view.left))
-        if (visible > bestVisible) {
-          bestVisible = visible
-          best = card
+      let bestDistance = Number.POSITIVE_INFINITY
+      const viewCenter = view.left + view.width / 2
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4
+      if (atEnd && cards.length) {
+        best = cards[cards.length - 1]
+      } else {
+        for (const card of cards) {
+          const box = card.getBoundingClientRect()
+          const distance = Math.abs(box.left + box.width / 2 - viewCenter)
+          if (distance < bestDistance) {
+            bestDistance = distance
+            best = card
+          }
         }
       }
       const id = best?.dataset.deck
@@ -107,8 +114,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
     const card = track?.querySelector<HTMLElement>(`[data-deck="${id}"]`)
     if (track && card) {
       const max = track.scrollWidth - track.clientWidth
-      const pad = Number.parseFloat(getComputedStyle(track).paddingLeft) || 16
-      track.scrollTo({ left: Math.min(Math.max(card.offsetLeft - pad, 0), max), behavior: 'smooth' })
+      const centered = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2
+      track.scrollTo({ left: Math.min(Math.max(centered, 0), max), behavior: 'smooth' })
       setActive(id)
     }
   }
@@ -142,26 +149,23 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
             <p>Swipe the slots · shared board for Bruce and Summer · Bot Hub is live</p>
           </div>
           <div className="header-actions">
-            <button type="button" className="ghost-btn" onClick={() => setDrawer('brief')}>
-              Brief
-            </button>
-            <button type="button" className="ghost-btn" onClick={() => setDrawer('calendar')}>
-              Calendar
-            </button>
-            <button type="button" className="ghost-btn approval-chip" onClick={() => setDrawer('hub')}>
-              Approvals {pending.length ? pending.length : ''}
-            </button>
             <button type="button" className="person-chip" onClick={onSwitch}>
               {person === 'bruce' ? 'Bruce' : 'Summer'}
             </button>
-            <button type="button" className="ghost-btn" onClick={() => setDrawer('settings')}>
-              Settings
-            </button>
-            <button type="button" className="ghost-btn lock-chip" onClick={onLock}>
-              Lock
+            <button type="button" className="ghost-btn" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+              Menu{pending.length ? ` ${pending.length}` : ''}
             </button>
           </div>
         </div>
+        {menuOpen ? (
+          <div className="header-menu">
+            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('brief') }}>Brief</button>
+            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('calendar') }}>Calendar</button>
+            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('hub') }}>Approvals {pending.length ? pending.length : ''}</button>
+            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('settings') }}>Settings</button>
+            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); onLock() }}>Lock</button>
+          </div>
+        ) : null}
         <div className="mode-toggle" role="tablist" aria-label="Immediate, Week, or Horizon">
           {([
             ['immediate', 'Immediate'],
@@ -185,10 +189,19 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
             </button>
           ))}
         </nav>
-        {mode === 'immediate' ? <WeatherCard state={weather} /> : null}
+        {mode === 'immediate' ? (
+          <div className="status-badges">
+            <button type="button" className="status-badge" onClick={() => setDrawer('weather')}>
+              {weather?.todayWeather
+                ? `${weather.todayWeather.icon} ${weather.todayWeather.highF}° / ${weather.todayWeather.lowF}°`
+                : 'Weather'}
+            </button>
+            <button type="button" className="status-badge" onClick={() => setDrawer('spotlight')}>
+              {spotlight ? `${spotlight.items.length} need a look` : 'Needs attention'}
+            </button>
+          </div>
+        ) : null}
       </header>
-
-      {mode === 'immediate' ? <Spotlight state={spotlight} onJump={jumpTo} onChanged={() => refresh()} /> : null}
 
       {mode === 'week' || mode === 'horizon' ? <WeekMode range={mode} /> : null}
 
@@ -248,6 +261,29 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
       </div>
 
       {drawer === 'calendar' ? <CalendarSheet onClose={() => setDrawer(null)} /> : null}
+      {drawer === 'weather' ? (
+        <div className="sheet-backdrop" onClick={() => setDrawer(null)}>
+          <div className="sheet" onClick={(event) => event.stopPropagation()} role="dialog" aria-label="Weather and wilderness gear">
+            <WeatherCard state={weather} />
+            <button type="button" className="ghost-btn" onClick={() => setDrawer(null)}>Close</button>
+          </div>
+        </div>
+      ) : null}
+      {drawer === 'spotlight' ? (
+        <div className="sheet-backdrop" onClick={() => setDrawer(null)}>
+          <div className="sheet spotlight-sheet" onClick={(event) => event.stopPropagation()} role="dialog" aria-label="Imminent and needs attention">
+            <Spotlight
+              state={spotlight}
+              onJump={(moduleId) => {
+                setDrawer(null)
+                jumpTo(moduleId)
+              }}
+              onChanged={() => refresh()}
+            />
+            <button type="button" className="ghost-btn" onClick={() => setDrawer(null)}>Close</button>
+          </div>
+        </div>
+      ) : null}
       {drawer === 'hub' ? (
         <HubDrawer
           person={person}
