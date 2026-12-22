@@ -191,6 +191,54 @@ export type HomeschoolStudioState = {
   }
 }
 
+export type BuySearch = {
+  id: string
+  title: string
+  sources: string[]
+  budgetUsd: number | null
+  urgency: string
+  timing: string
+  outreachStatus: string
+  outreachNotes: string
+  status: string
+}
+
+export type BuyFind = {
+  id: string
+  kind: string
+  title: string
+  priceUsd: number | null
+  condition: string
+  url: string
+  source: string
+  outreachStatus: string
+  outreachNotes: string
+  status: string
+}
+
+export type SaleListing = {
+  id: string
+  title: string
+  description: string
+  salePriceUsd: number
+  pickupLocation: string
+  status: string
+  copyText: string
+}
+
+export type BuySellState = {
+  searches: BuySearch[]
+  finds: BuyFind[]
+  listings: SaleListing[]
+  pendingApprovals: Array<{
+    dispatchId: string
+    kind: 'sale' | 'purchase'
+    title: string
+    salePriceUsd?: number
+    pickupLocation?: string
+  }>
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -287,7 +335,16 @@ export const api = {
       body: JSON.stringify(patch),
     }),
   dispatches: (status?: string) => req<Dispatch[]>(`/api/hub/dispatches${status ? `?status=${status}` : ''}`),
-  decide: (id: string, decision: 'approve' | 'reject', chosenOption?: Record<string, unknown>) =>
+  buysell: () => req<BuySellState>('/api/buysell'),
+  createBuySearch: (input: Record<string, unknown>) =>
+    req('/api/buysell/searches', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  patchBuyFind: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/buysell/finds/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  pursueBuyFind: (id: string) => req(`/api/buysell/finds/${id}/pursue`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  createSaleListing: (input: Record<string, unknown>) =>
+    req('/api/buysell/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  submitSaleListing: (id: string) => req(`/api/buysell/listings/${id}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  decide: (id: string, decision: 'approve' | 'reject' | 'request_changes', chosenOption?: Record<string, unknown>) =>
     req<Dispatch>(`/api/hub/dispatches/${id}/decision`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

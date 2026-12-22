@@ -7,6 +7,7 @@ import { DEFAULT_ROUTING_RULES } from '../../shared/event-bus.ts'
 import { MODULE_REGISTRY, MODULE_SLOT_IDS } from '../../shared/module-registry.ts'
 import { DEFAULT_QUIET_HOURS } from '../../shared/notifications.ts'
 import type { Db } from './db.ts'
+import { ensureBuySell } from './buysell.ts'
 import { ensureFinance } from './finance.ts'
 import { ensureGroceries } from './groceries.ts'
 import { ensureHomeschool } from './homeschool.ts'
@@ -121,7 +122,7 @@ export async function seedDatabase(db: Db): Promise<void> {
       await db.run(
         'UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?',
         [
-          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' ? 'live' : manifest.status,
+          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' || id === 'purchases' ? 'live' : manifest.status,
           manifest.title,
           manifest.description,
           manifest.boardOrder,
@@ -200,6 +201,8 @@ export async function seedDatabase(db: Db): Promise<void> {
       await db.run('INSERT INTO bot_credentials (bot_id, secret) VALUES (?, ?)', [bot.id, secret])
     }
   }
+
+  await ensureBuySell(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])

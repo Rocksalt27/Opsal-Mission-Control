@@ -18,6 +18,7 @@ import { writeAudit, personActor } from './audit.ts'
 import { assembleBrief, getBrief, latestBrief, publishBrief, recordStandup } from './brief.ts'
 import type { Db } from './db.ts'
 import { jsonParam } from './db.ts'
+import { handleBuySell, readBuySell } from './buysell.ts'
 import { handleFinance } from './finance.ts'
 import { handleGroceries, readGroceryList } from './groceries.ts'
 import { handleHomeschool, readStudio } from './homeschool.ts'
@@ -77,6 +78,7 @@ async function boardState(db: Db) {
   const grocery = await readGroceryList(db)
   const meals = await readMealPlan(db)
   const studio = await readStudio(db)
+  const buysell = await readBuySell(db)
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === 'dinner')
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS]
   return {
@@ -124,6 +126,17 @@ async function boardState(db: Db) {
           chips: [
             { label: 'Stars', value: studio.rewards.stars, tone: 'good' },
             { label: 'Theme', value: studio.rewards.interestTheme, tone: 'neutral' },
+          ],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'purchases') {
+        return {
+          slotId: 'purchases',
+          headline: `${buysell.searches.filter((search) => search.status === 'hunting').length} active searches`,
+          chips: [
+            { label: 'Approvals', value: buysell.pendingApprovals.length, tone: buysell.pendingApprovals.length ? 'warn' : 'good' },
+            { label: 'Listings', value: buysell.listings.length, tone: 'neutral' },
           ],
           updatedAt: nowIso(),
         }
@@ -224,6 +237,18 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
 
     if (url === '/api/homeschool' || url.startsWith('/api/homeschool/') || url === '/api/v1/homeschool' || url.startsWith('/api/v1/homeschool/')) {
       await handleHomeschool(req, res, db)
+      return true
+    }
+
+    if (
+      url === '/api/buysell' ||
+      url.startsWith('/api/buysell/') ||
+      url === '/api/purchases' ||
+      url === '/api/v1/buysell' ||
+      url.startsWith('/api/v1/buysell/') ||
+      url === '/api/v1/purchases'
+    ) {
+      await handleBuySell(req, res, db)
       return true
     }
 

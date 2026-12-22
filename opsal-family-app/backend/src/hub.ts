@@ -550,6 +550,13 @@ export async function decideDispatch(
     throw Object.assign(new Error('already_decided'), { status: 409 })
   }
 
+  if (decision === 'approve' && (dispatch.instruction.kind === 'sale_listing' || dispatch.preparedResult?.requiresPricePickup === true)) {
+    const { saleApprovalReady } = await import('./buysell.ts')
+    const ready = saleApprovalReady(opts.chosenOption, dispatch.preparedResult)
+    if (!ready) throw Object.assign(new Error('price_pickup_required'), { status: 400 })
+    opts = { ...opts, chosenOption: { ...(opts.chosenOption ?? {}), ...ready } }
+  }
+
   await db.run(
     `INSERT INTO dispatch_approvals (id, dispatch_id, decided_by, decision, note, decided_via, chosen_option, decided_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -557,6 +564,10 @@ export async function decideDispatch(
   )
 
   if (decision === 'reject' || decision === 'request_changes') {
+    if (dispatch.instruction.kind === 'sale_listing' || dispatch.instruction.kind === 'purchase') {
+      const { applySaleDecision } = await import('./buysell.ts')
+      await applySaleDecision(db, dispatchId, decision, opts.chosenOption)
+    }
     await transition(db, dispatchId, 'rejected', { kind: 'person', personId: person }, opts.note ?? decision)
     await writeAudit(db, {
       actor: { kind: 'person', personId: person },
@@ -591,6 +602,15 @@ export async function decideDispatch(
   if (opts.chosenOption) {
     const instruction = { ...dispatch.instruction, chosenOption: opts.chosenOption }
     await db.run('UPDATE bot_dispatches SET instruction = ? WHERE id = ?', [jsonParam(db, instruction), dispatchId])
+  }
+
+  if (dispatch.instruction.kind === 'sale_listing' || dispatch.instruction.kind === 'purchase') {
+    const { applySaleDecision } = await import('./buysell.ts')
+    await applySaleDecision(db, dispatchId, 'approve', opts.chosenOption)
+    await transition(db, dispatchId, 'dispatched', { kind: 'system', component: 'bot-hub' }, 'Approved Buy & Sell action')
+    await transition(db, dispatchId, 'in_progress', { kind: 'bot', botId: 'mark' }, 'MarkBot publishing')
+    await transition(db, dispatchId, 'completed', { kind: 'bot', botId: 'mark' }, 'Buy & Sell approval completed')
+    return getDispatch(db, dispatchId)
   }
 
   if (dispatch.autonomyTier === 'prep_and_show' && dispatch.preparedResult) {

@@ -293,9 +293,9 @@ export const MODULE_REGISTRY: Record<ModuleSlotId, ModuleSlotManifest> = {
   },
   purchases: {
     id: "purchases",
-    title: "Purchases & Sales",
-    description: "Things to buy, sell, or research (e.g., Marketplace listings handled by Mark).",
-    status: "empty",
+    title: "Buy & Sell",
+    description: "MarkBot searches, found deals, sale listings, and price/pickup approvals.",
+    status: "live",
     boardOrder: 7,
     suggestedFillPhase: 3,
     visual: { icon: "🏷️", theme: "violet", railLabel: "Buy/Sell", emptyStateCopy: "Buy and sell quests appear here. Slot reserved." },

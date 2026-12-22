@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type BoardState, type Dispatch, type ModuleItem, type PersonId, type SlotManifest } from './api'
 import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
+import { BuySellDeck } from './BuySellDeck'
 import { GroceryDeck } from './GroceryDeck'
 import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
@@ -204,6 +205,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
               <MealDeck key={slot.id} slot={slot} />
             ) : slot.id === 'homeschool' ? (
               <HomeschoolDeck key={slot.id} slot={slot} />
+            ) : slot.id === 'purchases' ? (
+              <BuySellDeck key={slot.id} slot={slot} onChanged={() => refresh()} />
             ) : slot.id === 'todos' ? (
               <TodosDeck
                 key={slot.id}
@@ -446,7 +449,7 @@ function HubDrawer({
   person: PersonId
   dispatches: Dispatch[]
   onClose: () => void
-  onDecide: (id: string, decision: 'approve' | 'reject', chosen?: Record<string, unknown>) => Promise<void>
+  onDecide: (id: string, decision: 'approve' | 'reject' | 'request_changes', chosen?: Record<string, unknown>) => Promise<void>
 }) {
   const pending = dispatches.filter((d) => d.status === 'awaiting_approval')
   return (
@@ -479,18 +482,33 @@ function ApprovalCard({
   onDecide,
 }: {
   dispatch: Dispatch
-  onDecide: (id: string, decision: 'approve' | 'reject', chosen?: Record<string, unknown>) => Promise<void>
+  onDecide: (id: string, decision: 'approve' | 'reject' | 'request_changes', chosen?: Record<string, unknown>) => Promise<void>
 }) {
   const dates = Array.isArray(dispatch.instruction.preferredDates) ? (dispatch.instruction.preferredDates as string[]) : []
   const [date, setDate] = useState(dates[0] ?? '')
+  const saleGate = dispatch.instruction.kind === 'sale_listing' || dispatch.preparedResult?.requiresPricePickup === true
+  const [price, setPrice] = useState(String(dispatch.preparedResult?.salePriceUsd ?? dispatch.instruction.salePriceUsd ?? ''))
+  const [pickup, setPickup] = useState(String(dispatch.preparedResult?.pickupLocation ?? dispatch.instruction.pickupLocation ?? ''))
   const draft = dispatch.preparedResult
   return (
     <article className="approval-card">
       <p className="kicker">{dispatch.autonomyTier.replace('_', ' ')}</p>
       <h3>
-        {dispatch.targetBot === 'mark' ? 'Mark drafted a listing' : dispatch.targetBot === 'call-bot' ? 'Call Bot needs a date' : dispatch.targetBot}
+        {saleGate ? 'Sale price and pickup need a yes' : dispatch.targetBot === 'mark' ? 'Mark drafted a listing' : dispatch.targetBot === 'call-bot' ? 'Call Bot needs a date' : dispatch.targetBot}
       </h3>
       <p>{String(draft?.draftBody ?? dispatch.instruction.reason ?? dispatch.instruction.title ?? 'A bot is waiting.')}</p>
+      {saleGate ? (
+        <>
+          <label className="date-pick">
+            Sale price
+            <input value={price} onChange={(e) => setPrice(e.target.value)} />
+          </label>
+          <label className="date-pick">
+            Pickup location
+            <input value={pickup} onChange={(e) => setPickup(e.target.value)} />
+          </label>
+        </>
+      ) : null}
       {dates.length ? (
         <label className="date-pick">
           Appointment date
@@ -504,12 +522,27 @@ function ApprovalCard({
         </label>
       ) : null}
       <div className="vote-row">
-        <button type="button" className="approve" onClick={() => void onDecide(dispatch.id, 'approve', date ? { date } : undefined)}>
+        <button
+          type="button"
+          className="approve"
+          onClick={() =>
+            void onDecide(
+              dispatch.id,
+              'approve',
+              saleGate ? { salePriceUsd: Number(price), pickupLocation: pickup } : date ? { date } : undefined,
+            )
+          }
+        >
           Approve
         </button>
         <button type="button" className="later" onClick={() => void onDecide(dispatch.id, 'reject')}>
           Reject
         </button>
+        {saleGate ? (
+          <button type="button" className="ghost-btn" onClick={() => void onDecide(dispatch.id, 'request_changes')}>
+            Revise
+          </button>
+        ) : null}
       </div>
     </article>
   )
