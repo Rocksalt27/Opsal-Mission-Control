@@ -1,0 +1,34 @@
+{
+  "id": "groceries",
+  "title": "Grocery List",
+  "description": "Standalone grocery list grouped by store tag, with delivery or pickup per store.",
+  "status": "live",
+  "boardOrder": 5,
+  "suggestedFillPhase": 2,
+  "visual": {
+    "icon": "🛒",
+    "theme": "amber",
+    "railLabel": "Grocery",
+    "emptyStateCopy": "Add the next grocery run here."
+  },
+  "permissions": {
+    "view": ["bruce", "summer"],
+    "update": ["bruce", "summer"],
+    "configure": ["bruce", "summer"],
+    "botWriters": ["summer-boss-bot", "chief-bot", "meal-bot", "cal"]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/groceries",
+  "migratesFromDecks": [],
+  "currentSourceOfTruth": ["Opsal Family App grocery list"],
+  "emitsEvents": ["grocery.list_ready"],
+  "acceptsEvents": ["grocery.order_status"],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": "GroceryDeck",
+  "notes": "Standalone Grocery List V1. Separate from Meal Planning."
+}

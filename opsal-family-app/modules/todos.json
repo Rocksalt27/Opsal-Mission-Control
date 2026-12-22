@@ -1,0 +1,34 @@
+{
+  "id": "todos",
+  "title": "Family To-Do List",
+  "description": "Shared family to-dos plus home and asset maintenance that surfaces when due.",
+  "status": "live",
+  "boardOrder": 4,
+  "suggestedFillPhase": 1,
+  "visual": {
+    "icon": "✅",
+    "theme": "coral",
+    "railLabel": "Wins",
+    "emptyStateCopy": "Today's doable wins show up here."
+  },
+  "permissions": {
+    "view": ["bruce", "summer"],
+    "update": ["bruce", "summer"],
+    "configure": ["bruce", "summer"],
+    "botWriters": ["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance"]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/todos",
+  "migratesFromDecks": ["wins"],
+  "currentSourceOfTruth": ["Opsal Family App to-do list", "Shared Google Calendar"],
+  "emitsEvents": ["todo.created", "todo.updated", "todo.completed", "todo.tagged", "maintenance.completed", "maintenance.calendar_sync"],
+  "acceptsEvents": ["todo.status_updated", "todo.suggested"],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": "TodosDeck",
+  "notes": "Family To-Do List + Home & Asset Maintenance V1."
+}

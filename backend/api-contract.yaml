@@ -1,0 +1,1174 @@
+openapi: 3.1.0
+info:
+  title: Opsal Family App API
+  version: 0.1.0-foundation
+  description: |
+    Foundation skeleton only. One backend + one database serve the native Android
+    app (Capacitor sideloaded APK on two Pixel phones) and the web app (iPad, Lenovo).
+    Bruce and Summer are separate identities with equal full-admin authority.
+    Module slots are registered but empty; module-specific endpoints are added when
+    each slot is filled. Bot traffic flows through the Bot Hub message bus.
+servers:
+  - url: https://{host}/api/v1
+    description: Production (host chosen at build time)
+    variables:
+      host:
+        default: family-app.example.invalid
+tags:
+  - name: auth
+  - name: board
+  - name: modules
+  - name: devices
+  - name: notifications
+  - name: bots
+  - name: bot-hub
+  - name: briefs
+  - name: audit
+
+security:
+  - sessionBearer: []
+
+paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Start sign-in (passkey, Google, or magic link)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method]
+              properties:
+                method: { type: string, enum: [passkey, google, magic_link] }
+                loginEmail: { type: string }
+                platform: { $ref: "#/components/schemas/ClientPlatform" }
+      responses:
+        "202": { description: Challenge or magic link issued }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /auth/verify:
+    post:
+      tags: [auth]
+      summary: Complete sign-in and receive a session token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [method, credential]
+              properties:
+                method: { type: string, enum: [passkey, google, magic_link] }
+                credential: { type: string }
+                deviceId: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  person: { $ref: "#/components/schemas/PersonId" }
+                  role: { type: string, enum: [admin] }
+                  expiresAt: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Revoke the current session
+      responses:
+        "204": { description: Logged out }
+
+  /me:
+    get:
+      tags: [auth]
+      summary: Current identity, role, and capabilities
+      responses:
+        "200":
+          description: Current member
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+
+  /board:
+    get:
+      tags: [board]
+      summary: Side-scrolling board state (layout + slot card summaries)
+      responses:
+        "200":
+          description: Board state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BoardState" }
+
+  /board/layout:
+    put:
+      tags: [board]
+      summary: Update board layout (either admin; audited)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BoardLayout" }
+      parameters:
+        - $ref: "#/components/parameters/IfMatchVersion"
+      responses:
+        "200":
+          description: Updated layout
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BoardLayout" }
+        "409": { $ref: "#/components/responses/VersionConflict" }
+
+  /modules:
+    get:
+      tags: [modules]
+      summary: List the 8 module slots and their status
+      responses:
+        "200":
+          description: Slot manifests
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ModuleSlotManifest" }
+
+  /modules/{slotId}:
+    parameters:
+      - $ref: "#/components/parameters/SlotId"
+    get:
+      tags: [modules]
+      summary: Get one slot's manifest, config, and card summary
+      responses:
+        "200":
+          description: Slot detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModuleSlotManifest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [modules]
+      summary: Configure a slot (status, visual, permissions, notification defaults); either admin
+      parameters:
+        - $ref: "#/components/parameters/IfMatchVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200": { description: Updated slot }
+        "409": { $ref: "#/components/responses/VersionConflict" }
+
+  /modules/{slotId}/items:
+    parameters:
+      - $ref: "#/components/parameters/SlotId"
+    get:
+      tags: [modules]
+      summary: List generic items in a slot (placeholder until the module defines its own model)
+      responses:
+        "200":
+          description: Items
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ModuleItem" }
+    post:
+      tags: [modules]
+      summary: Create an item (either admin; may emit a Bot Hub event if tagged for a bot)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ModuleItemInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModuleItem" }
+
+  /modules/{slotId}/items/{itemId}:
+    parameters:
+      - $ref: "#/components/parameters/SlotId"
+      - name: itemId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [modules]
+      summary: Update an item (either admin; audited with who updated what)
+      parameters:
+        - $ref: "#/components/parameters/IfMatchVersion"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ModuleItemInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModuleItem" }
+        "409": { $ref: "#/components/responses/VersionConflict" }
+    delete:
+      tags: [modules]
+      summary: Soft-delete an item (either admin; audited)
+      responses:
+        "204": { description: Deleted }
+
+  /devices:
+    post:
+      tags: [devices]
+      summary: Register or refresh a device and its FCM push token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DeviceRegistration" }
+      responses:
+        "200":
+          description: Registered device
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeviceRegistration" }
+
+  /devices/{deviceId}:
+    parameters:
+      - name: deviceId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [devices]
+      summary: Update token rotation or enabled channels for own device
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pushToken: { type: string }
+                enabledChannels:
+                  type: array
+                  items: { $ref: "#/components/schemas/NotificationChannelId" }
+      responses:
+        "200": { description: Updated }
+    delete:
+      tags: [devices]
+      summary: Unregister a device (e.g., on sign-out)
+      responses:
+        "204": { description: Unregistered }
+
+  /notifications/preferences/quiet-hours:
+    get:
+      tags: [notifications]
+      summary: Get own quiet-hours policy
+      responses:
+        "200":
+          description: Policy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuietHoursPolicy" }
+    put:
+      tags: [notifications]
+      summary: Update own quiet-hours policy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuietHoursPolicy" }
+      responses:
+        "200": { description: Saved }
+
+  /notifications/rules:
+    get:
+      tags: [notifications]
+      summary: List notification rules
+      responses:
+        "200":
+          description: Rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/NotificationRule" }
+    post:
+      tags: [notifications]
+      summary: Create a notification rule (either admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationRule" }
+      responses:
+        "201": { description: Created }
+
+  /notifications/rules/{ruleId}:
+    parameters:
+      - name: ruleId
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      tags: [notifications]
+      summary: Replace a notification rule (either admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NotificationRule" }
+      responses:
+        "200": { description: Updated }
+    delete:
+      tags: [notifications]
+      summary: Delete a notification rule (either admin)
+      responses:
+        "204": { description: Deleted }
+
+  /notifications/test:
+    post:
+      tags: [notifications]
+      summary: Send a test push to the caller's own devices
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                channel: { $ref: "#/components/schemas/NotificationChannelId" }
+      responses:
+        "202": { description: Test queued }
+
+  /bots:
+    get:
+      tags: [bots]
+      summary: List registered bot sources
+      responses:
+        "200":
+          description: Bot sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/BotSource" }
+    post:
+      tags: [bots]
+      summary: Register a new bot source (either admin); returns a credential reference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BotSource" }
+      responses:
+        "201": { description: Registered }
+
+  /bots/webhook:
+    post:
+      tags: [bots]
+      summary: Bot webhook ingestion (events, results, status updates, standup submissions)
+      description: |
+        Authenticated with HMAC headers instead of a user session. Every accepted
+        request becomes a bus_events row and is routed by the Bot Hub.
+      security:
+        - botHmac: []
+      parameters:
+        - { name: X-Opsal-Bot-Id, in: header, required: true, schema: { type: string } }
+        - { name: X-Opsal-Timestamp, in: header, required: true, schema: { type: string } }
+        - { name: X-Opsal-Signature, in: header, required: true, schema: { type: string } }
+        - { name: X-Opsal-Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/EventEnvelopeInput"
+                - $ref: "#/components/schemas/BotResultReport"
+                - $ref: "#/components/schemas/SpecialistStandupSubmission"
+      responses:
+        "202":
+          description: Accepted onto the bus
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  eventId: { type: string, format: uuid }
+                  correlationId: { type: string, format: uuid }
+                  status: { $ref: "#/components/schemas/EventStatus" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { description: Duplicate idempotency key (already processed) }
+
+  /hub/events:
+    get:
+      tags: [bot-hub]
+      summary: List bus events (filter by correlation, type, slot, status)
+      parameters:
+        - { name: correlationId, in: query, schema: { type: string, format: uuid } }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: slotId, in: query, schema: { $ref: "#/components/schemas/ModuleSlotId" } }
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/EventStatus" } }
+        - { name: limit, in: query, schema: { type: integer, default: 50, maximum: 200 } }
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/EventEnvelope" }
+    post:
+      tags: [bot-hub]
+      summary: Publish an app event onto the bus (either admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EventEnvelopeInput" }
+      responses:
+        "202":
+          description: Accepted and routed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EventEnvelope" }
+
+  /hub/events/{eventId}:
+    parameters:
+      - name: eventId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [bot-hub]
+      summary: One event plus its dispatches and results (full trace by correlation)
+      responses:
+        "200":
+          description: Event trace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event: { $ref: "#/components/schemas/EventEnvelope" }
+                  relatedEvents:
+                    type: array
+                    items: { $ref: "#/components/schemas/EventEnvelope" }
+                  dispatches:
+                    type: array
+                    items: { $ref: "#/components/schemas/BotDispatch" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /hub/routing-rules:
+    get:
+      tags: [bot-hub]
+      summary: List routing rules
+      responses:
+        "200":
+          description: Rules
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/RoutingRule" }
+    post:
+      tags: [bot-hub]
+      summary: Create a routing rule (either admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RoutingRule" }
+      responses:
+        "201": { description: Created }
+
+  /hub/routing-rules/{ruleId}:
+    parameters:
+      - name: ruleId
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      tags: [bot-hub]
+      summary: Replace a routing rule (either admin; audited)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RoutingRule" }
+      responses:
+        "200": { description: Updated }
+    delete:
+      tags: [bot-hub]
+      summary: Delete a routing rule (either admin; audited)
+      responses:
+        "204": { description: Deleted }
+
+  /hub/dispatches:
+    get:
+      tags: [bot-hub]
+      summary: List bot dispatches (e.g., status=awaiting_approval for the approvals tray)
+      parameters:
+        - { name: status, in: query, schema: { $ref: "#/components/schemas/DispatchStatus" } }
+        - { name: botId, in: query, schema: { type: string } }
+        - { name: correlationId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Dispatches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/BotDispatch" }
+
+  /hub/dispatches/{dispatchId}:
+    parameters:
+      - $ref: "#/components/parameters/DispatchId"
+    get:
+      tags: [bot-hub]
+      summary: One dispatch with status history and approvals
+      responses:
+        "200":
+          description: Dispatch
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BotDispatch" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /hub/dispatches/{dispatchId}/decision:
+    parameters:
+      - $ref: "#/components/parameters/DispatchId"
+    post:
+      tags: [bot-hub]
+      summary: Approve, reject, or request changes on a dispatch awaiting approval (either admin unless policy restricts)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApprovalDecision" }
+      responses:
+        "200":
+          description: Decision recorded; dispatch moves to approved/rejected
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BotDispatch" }
+        "403": { description: Approval policy does not allow this person }
+        "409": { description: Dispatch is not awaiting approval }
+
+  /hub/dispatches/{dispatchId}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/DispatchId"
+    post:
+      tags: [bot-hub]
+      summary: Cancel a dispatch that has not finished (either admin)
+      responses:
+        "200": { description: Cancelled }
+        "409": { description: Dispatch already terminal }
+
+  /hub/dispatches/{dispatchId}/retry:
+    parameters:
+      - $ref: "#/components/parameters/DispatchId"
+    post:
+      tags: [bot-hub]
+      summary: Re-queue a failed dispatch (either admin)
+      responses:
+        "200": { description: Re-queued }
+        "409": { description: Dispatch is not failed }
+
+  /hub/dispatches/{dispatchId}/status:
+    parameters:
+      - $ref: "#/components/parameters/DispatchId"
+    post:
+      tags: [bot-hub]
+      summary: Bot reports progress/result for its dispatch (HMAC auth)
+      security:
+        - botHmac: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BotResultReport" }
+      responses:
+        "202": { description: Status recorded; board write-backs and pushes queued }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /briefs/standups:
+    post:
+      tags: [briefs]
+      summary: Specialist submits its pre-6:00 AM PT standup (HMAC auth; same as brief.standup_submitted)
+      security:
+        - botHmac: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SpecialistStandupSubmission" }
+      responses:
+        "202": { description: Recorded for today's brief }
+
+  /briefs/{briefDate}:
+    parameters:
+      - name: briefDate
+        in: path
+        required: true
+        schema: { type: string, format: date }
+    get:
+      tags: [briefs]
+      summary: Get the unified Morning Meeting Brief for a date
+      responses:
+        "200":
+          description: Brief
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MorningBrief" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /briefs/{briefDate}/publish:
+    parameters:
+      - name: briefDate
+        in: path
+        required: true
+        schema: { type: string, format: date }
+    post:
+      tags: [briefs]
+      summary: Publish the brief and push morning_brief notifications (either admin or scheduler)
+      responses:
+        "200": { description: Published }
+
+  /audit:
+    get:
+      tags: [audit]
+      summary: Audit trail of who updated what (either admin)
+      parameters:
+        - { name: entityType, in: query, schema: { type: string } }
+        - { name: entityId, in: query, schema: { type: string } }
+        - { name: person, in: query, schema: { $ref: "#/components/schemas/PersonId" } }
+        - { name: since, in: query, schema: { type: string, format: date-time } }
+      responses:
+        "200":
+          description: Audit entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/AuditEntry" }
+
+components:
+  securitySchemes:
+    sessionBearer:
+      type: http
+      scheme: bearer
+      description: Session token issued at sign-in (web may instead use an HttpOnly cookie).
+    botHmac:
+      type: apiKey
+      in: header
+      name: X-Opsal-Signature
+      description: hex HMAC-SHA256("<timestamp>.<raw body>") with the bot's secret.
+
+  parameters:
+    SlotId:
+      name: slotId
+      in: path
+      required: true
+      schema: { $ref: "#/components/schemas/ModuleSlotId" }
+    DispatchId:
+      name: dispatchId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IfMatchVersion:
+      name: If-Match
+      in: header
+      required: false
+      description: Expected version for optimistic concurrency.
+      schema: { type: integer }
+
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Missing or invalid credentials
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    VersionConflict:
+      description: Version mismatch; reload and retry
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+
+    PersonId:
+      type: string
+      enum: [bruce, summer]
+
+    ClientPlatform:
+      type: string
+      enum: [android, web_ipad, web_desktop, web_other]
+
+    ModuleSlotId:
+      type: string
+      enum: [goals, finance, homeschool, todos, groceries, purchases, vacation, retirement]
+
+    ModuleSlotStatus:
+      type: string
+      enum: [empty, in_design, in_build, live, paused]
+
+    AutonomyTier:
+      type: string
+      enum: [auto, prep_and_show, always_ask]
+      description: 3-tier autonomy - do it / prep and show / always ask.
+
+    ApprovalPolicy:
+      type: string
+      enum: [either_admin, both_admins, affected_person, bruce_only, summer_only]
+
+    NotificationChannelId:
+      type: string
+      enum: [urgent, approvals, morning_brief, bot_updates, gentle_nudge]
+
+    EventStatus:
+      type: string
+      enum: [received, routed, unrouted, processed, ignored, rejected, failed]
+
+    DispatchStatus:
+      type: string
+      enum: [queued, awaiting_approval, approved, rejected, dispatched, in_progress, completed, failed, cancelled, expired]
+
+    Actor:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [person, bot, system] }
+        personId: { $ref: "#/components/schemas/PersonId" }
+        botId: { type: string }
+        onBehalfOf: { $ref: "#/components/schemas/PersonId" }
+        component: { type: string }
+
+    Me:
+      type: object
+      properties:
+        person: { $ref: "#/components/schemas/PersonId" }
+        displayName: { type: string }
+        role: { type: string, enum: [admin] }
+        fullAdmin: { type: boolean, enum: [true] }
+        capabilities:
+          type: array
+          items: { type: string }
+
+    BoardLayout:
+      type: object
+      properties:
+        slotOrder:
+          type: array
+          items: { $ref: "#/components/schemas/ModuleSlotId" }
+        hiddenSlots:
+          type: array
+          items: { $ref: "#/components/schemas/ModuleSlotId" }
+        theme: { type: object, additionalProperties: true }
+        version: { type: integer }
+        updatedBy: { $ref: "#/components/schemas/PersonId" }
+        updatedAt: { type: string, format: date-time }
+
+    ModuleCardSummary:
+      type: object
+      properties:
+        slotId: { $ref: "#/components/schemas/ModuleSlotId" }
+        headline: { type: string }
+        chips:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              value: { oneOf: [{ type: string }, { type: number }] }
+              tone: { type: string, enum: [neutral, good, warn, alert] }
+        progress: { type: number, minimum: 0, maximum: 1 }
+        updatedAt: { type: string, format: date-time }
+
+    BoardState:
+      type: object
+      properties:
+        layout: { $ref: "#/components/schemas/BoardLayout" }
+        slots:
+          type: array
+          items: { $ref: "#/components/schemas/ModuleSlotManifest" }
+        summaries:
+          type: array
+          items: { $ref: "#/components/schemas/ModuleCardSummary" }
+        pendingApprovals: { type: integer }
+        latestBriefDate: { type: string, format: date }
+
+    ModuleSlotManifest:
+      type: object
+      required: [id, title, status, boardOrder]
+      properties:
+        id: { $ref: "#/components/schemas/ModuleSlotId" }
+        title: { type: string }
+        description: { type: string }
+        status: { $ref: "#/components/schemas/ModuleSlotStatus" }
+        boardOrder: { type: integer }
+        suggestedFillPhase: { type: integer }
+        visual: { type: object, additionalProperties: true }
+        permissions: { type: object, additionalProperties: true }
+        notifications: { type: object, additionalProperties: true }
+        deepLink: { type: string }
+        config: { type: object, additionalProperties: true }
+        version: { type: integer }
+
+    ModuleItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        slotId: { $ref: "#/components/schemas/ModuleSlotId" }
+        kind: { type: string }
+        title: { type: string }
+        status: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        data: { type: object, additionalProperties: true }
+        ownerId: { $ref: "#/components/schemas/PersonId" }
+        version: { type: integer }
+        updatedBy: { $ref: "#/components/schemas/Actor" }
+        updatedAt: { type: string, format: date-time }
+
+    ModuleItemInput:
+      type: object
+      properties:
+        kind: { type: string }
+        title: { type: string }
+        status: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        data: { type: object, additionalProperties: true }
+        ownerId: { $ref: "#/components/schemas/PersonId" }
+
+    DeviceRegistration:
+      type: object
+      required: [platform, pushToken]
+      properties:
+        deviceId: { type: string, format: uuid }
+        owner: { $ref: "#/components/schemas/PersonId" }
+        platform: { type: string, enum: [android, web] }
+        pushToken: { type: string }
+        appVersion: { type: string }
+        osVersion: { type: string }
+        deviceModel: { type: string }
+        enabledChannels:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationChannelId" }
+
+    QuietHoursPolicy:
+      type: object
+      properties:
+        personId: { $ref: "#/components/schemas/PersonId" }
+        enabled: { type: boolean }
+        timezone: { type: string, default: America/Los_Angeles }
+        windows:
+          type: array
+          items:
+            type: object
+            properties:
+              days:
+                type: array
+                items: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] }
+              start: { type: string, pattern: "^[0-2][0-9]:[0-5][0-9]$" }
+              end: { type: string, pattern: "^[0-2][0-9]:[0-5][0-9]$" }
+        behavior: { type: string, enum: [hold_until_end, deliver_silently, drop_if_stale] }
+        allowChannels:
+          type: array
+          items: { $ref: "#/components/schemas/NotificationChannelId" }
+        shiftAware: { type: boolean }
+
+    NotificationRule:
+      type: object
+      required: [name, triggerEventType, channel, titleTemplate, bodyTemplate]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        enabled: { type: boolean }
+        triggerEventType: { type: string }
+        moduleSlot: { $ref: "#/components/schemas/ModuleSlotId" }
+        channel: { $ref: "#/components/schemas/NotificationChannelId" }
+        recipients: { type: string, enum: [both, bruce, summer, actor_only, other_person] }
+        titleTemplate: { type: string }
+        bodyTemplate: { type: string }
+        deepLink: { type: string }
+
+    PushPayload:
+      type: object
+      required: [notificationId, channel, title, body, deepLink]
+      properties:
+        notificationId: { type: string }
+        channel: { $ref: "#/components/schemas/NotificationChannelId" }
+        priority: { type: string, enum: [urgent, normal, low] }
+        title: { type: string }
+        body: { type: string }
+        deepLink: { type: string, examples: ["opsalfamily://module/purchases"] }
+        moduleSlot: { $ref: "#/components/schemas/ModuleSlotId" }
+        threadId: { type: string }
+        correlationId: { type: string, format: uuid }
+        sourceBot: { type: string }
+        collapseKey: { type: string }
+        expiresAt: { type: string, format: date-time }
+
+    BotSource:
+      type: object
+      required: [id, displayName]
+      properties:
+        id: { type: string }
+        displayName: { type: string }
+        owner: { type: string, enum: [bruce, summer, family] }
+        status: { type: string, enum: [active, planned, private, retired] }
+        transport: { type: string, enum: [webhook_push, polling_pull, manual_relay] }
+        writableSlots:
+          type: array
+          items: { $ref: "#/components/schemas/ModuleSlotId" }
+        allowedEventTypes:
+          type: array
+          items: { type: string }
+        defaultAutonomy: { $ref: "#/components/schemas/AutonomyTier" }
+        credentialRef: { type: string }
+        notes: { type: string }
+
+    EventSource:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [app, bot, system] }
+        personId: { $ref: "#/components/schemas/PersonId" }
+        surface: { type: string, enum: [android, web] }
+        botId: { type: string }
+        component: { type: string }
+
+    EventEnvelopeInput:
+      type: object
+      required: [type, payload]
+      properties:
+        type: { type: string, examples: [purchase.sell_requested, health.appointment_needed] }
+        moduleSlot: { $ref: "#/components/schemas/ModuleSlotId" }
+        payload: { type: object, additionalProperties: true }
+        autonomyTier: { $ref: "#/components/schemas/AutonomyTier" }
+        correlationId: { type: string, format: uuid }
+        tags:
+          type: array
+          items: { type: string }
+        occurredAt: { type: string, format: date-time }
+
+    EventEnvelope:
+      allOf:
+        - $ref: "#/components/schemas/EventEnvelopeInput"
+        - type: object
+          required: [id, source, actor, correlationId, status]
+          properties:
+            id: { type: string, format: uuid }
+            source: { $ref: "#/components/schemas/EventSource" }
+            actor: { $ref: "#/components/schemas/Actor" }
+            causationId: { type: string, format: uuid }
+            direction: { type: string, enum: [inbound_to_hub, outbound_to_bot, bot_result, internal] }
+            status: { $ref: "#/components/schemas/EventStatus" }
+            receivedAt: { type: string, format: date-time }
+            schemaVersion: { type: integer, const: 1 }
+
+    RoutingMatch:
+      type: object
+      required: [eventTypes]
+      properties:
+        eventTypes:
+          type: array
+          items: { type: string }
+        allTags:
+          type: array
+          items: { type: string }
+        anyTags:
+          type: array
+          items: { type: string }
+        moduleSlots:
+          type: array
+          items: { $ref: "#/components/schemas/ModuleSlotId" }
+        sourceBots:
+          type: array
+          items: { type: string }
+        payloadEquals: { type: object, additionalProperties: true }
+
+    RoutingRule:
+      type: object
+      required: [id, name, match, target]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        enabled: { type: boolean }
+        priority: { type: integer }
+        match: { $ref: "#/components/schemas/RoutingMatch" }
+        target:
+          type: object
+          required: [kind]
+          properties:
+            kind: { type: string, enum: [bot, board, brief_collector] }
+            botId: { type: string }
+            notify:
+              oneOf:
+                - type: string
+                  enum: [both]
+                - type: array
+                  items: { $ref: "#/components/schemas/PersonId" }
+        autonomyTier: { $ref: "#/components/schemas/AutonomyTier" }
+        approvalPolicy: { $ref: "#/components/schemas/ApprovalPolicy" }
+        continueMatching: { type: boolean }
+        maxChainDepth: { type: integer }
+
+    ApprovalDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [approve, reject, request_changes] }
+        note: { type: string }
+        decidedVia: { type: string, enum: [android, web, voice, slack] }
+        chosenOption:
+          description: Optional selection made while approving (e.g., the appointment date).
+          type: object
+          additionalProperties: true
+
+    BotDispatch:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        eventId: { type: string, format: uuid }
+        correlationId: { type: string, format: uuid }
+        routingRuleId: { type: string }
+        targetBot: { type: string }
+        parentDispatchId: { type: string, format: uuid }
+        chainDepth: { type: integer }
+        autonomyTier: { $ref: "#/components/schemas/AutonomyTier" }
+        approvalPolicy: { $ref: "#/components/schemas/ApprovalPolicy" }
+        status: { $ref: "#/components/schemas/DispatchStatus" }
+        instruction: { type: object, additionalProperties: true }
+        preparedResult: { type: object, additionalProperties: true }
+        attempts: { type: integer }
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              from: { $ref: "#/components/schemas/DispatchStatus" }
+              to: { $ref: "#/components/schemas/DispatchStatus" }
+              at: { type: string, format: date-time }
+              by: { $ref: "#/components/schemas/Actor" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    BoardWriteProposal:
+      type: object
+      required: [moduleSlot, operation, fields]
+      properties:
+        moduleSlot: { $ref: "#/components/schemas/ModuleSlotId" }
+        operation: { type: string, enum: [create, update, complete, append_status] }
+        itemId: { type: string }
+        fields: { type: object, additionalProperties: true }
+
+    BotResultReport:
+      type: object
+      required: [dispatchId, status, summary]
+      properties:
+        dispatchId: { type: string, format: uuid }
+        botId: { type: string }
+        correlationId: { type: string, format: uuid }
+        status: { type: string, enum: [in_progress, completed, failed] }
+        awaitingHumanReview: { type: boolean }
+        summary: { type: string }
+        result: { type: object, additionalProperties: true }
+        boardUpdates:
+          type: array
+          items: { $ref: "#/components/schemas/BoardWriteProposal" }
+        followUpEvent:
+          type: object
+          properties:
+            type: { type: string }
+            moduleSlot: { $ref: "#/components/schemas/ModuleSlotId" }
+            payload: { type: object, additionalProperties: true }
+            tags:
+              type: array
+              items: { type: string }
+        reportedAt: { type: string, format: date-time }
+
+    SpecialistStandupSubmission:
+      type: object
+      required: [botId, briefDate, sections]
+      properties:
+        botId: { type: string }
+        briefDate: { type: string, format: date }
+        submittedAt: { type: string, format: date-time }
+        sections: { type: object, additionalProperties: true }
+        shortSummary:
+          type: array
+          items: { type: string }
+        nothingToReport: { type: boolean }
+
+    MorningBrief:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        briefDate: { type: string, format: date }
+        status: { type: string, enum: [collecting, assembled, published, failed] }
+        sections:
+          type: array
+          items: { type: object, additionalProperties: true }
+        receivedFrom:
+          type: array
+          items: { type: string }
+        missingFrom:
+          type: array
+          items: { type: string }
+        shortText: { type: string }
+        voice:
+          type: object
+          properties:
+            script: { type: string }
+            audioUrl: { type: string }
+            durationSeconds: { type: number }
+            status: { type: string, enum: [pending, ready, failed] }
+        publishedAt: { type: string, format: date-time }
+
+    AuditEntry:
+      type: object
+      properties:
+        id: { type: integer }
+        at: { type: string, format: date-time }
+        actor: { $ref: "#/components/schemas/Actor" }
+        action: { type: string }
+        entityType: { type: string }
+        entityId: { type: string }
+        moduleSlot: { $ref: "#/components/schemas/ModuleSlotId" }
+        via: { type: string }
+        before: { type: [object, "null"], additionalProperties: true }
+        after: { type: [object, "null"], additionalProperties: true }
+        summary: { type: string }
