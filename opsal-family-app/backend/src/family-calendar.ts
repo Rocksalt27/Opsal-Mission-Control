@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { googleCalendarDayUrl, overlapsRange, rangeDates, type CalendarCategory, type CalendarRange } from '../../shared/family-calendar.ts'
+import { googleCalendarDayUrl, googleCalendarWeekUrl, overlapsRange, rangeDates, type CalendarCategory, type CalendarRange } from '../../shared/family-calendar.ts'
 import { isShiftDay } from '../../shared/trips.ts'
 import { writeAudit, personActor } from './audit.ts'
 import { json } from './auth.ts'
@@ -41,7 +41,7 @@ function dateOf(value: unknown): string | null {
 }
 
 function rangeOf(value: string | null): CalendarRange {
-  return value === 'tomorrow' || value === 'week' ? value : 'today'
+  return value === 'tomorrow' || value === 'week' || value === 'horizon' ? value : 'today'
 }
 
 export async function ensureFamilyCalendar(db: Db): Promise<void> {
@@ -145,6 +145,21 @@ export async function readFamilyCalendar(db: Db, range: CalendarRange = 'today')
   }
 
   const maintenance = await readTodosMaintenance(db)
+  for (const todo of maintenance.todos) {
+    if (todo.status === 'done' || todo.maintenanceBadge || !todo.dueDate) continue
+    if (todo.snoozedUntil && todo.snoozedUntil > today) continue
+    const overdue = todo.dueDate < today
+    if (!dates.includes(todo.dueDate) && !(dates.includes(today) && overdue)) continue
+    items.push({
+      id: `todo:${todo.id}`,
+      date: overdue ? today : todo.dueDate,
+      endDate: overdue ? today : todo.dueDate,
+      timeLabel: null,
+      title: todo.title,
+      category: 'todo',
+      detail: overdue ? `Overdue to-do · was due ${todo.dueDate}` : `To-do · ${todo.ownerId}`,
+    })
+  }
   for (const item of maintenance.maintenance) {
     if (item.status !== 'active' || !dates.includes(item.nextDueDate)) continue
     items.push({
@@ -203,14 +218,14 @@ export async function readFamilyCalendar(db: Db, range: CalendarRange = 'today')
     })
   }
 
-  const rank: Record<CalendarCategory, number> = { shift: 0, calendar: 1, meal: 2, maintenance: 3, trip: 4, healthcare: 5 }
+  const rank: Record<CalendarCategory, number> = { shift: 0, calendar: 1, meal: 2, todo: 3, maintenance: 4, trip: 5, healthcare: 6 }
   items.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? '').localeCompare(b.timeLabel ?? '') || a.title.localeCompare(b.title))
   const focusDate = dates[0] ?? today
   return {
     today,
     range,
     dates,
-    googleUrl: googleCalendarDayUrl(focusDate),
+    googleUrl: range === 'week' ? googleCalendarWeekUrl(focusDate) : googleCalendarDayUrl(focusDate),
     syncLabel: events.length === 0 ? 'Google Calendar cache awaiting Boss Bot or Chief Bot sync' : null,
     items,
   }

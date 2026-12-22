@@ -12,6 +12,7 @@ const FILTERS = [
   { id: 'calendar', label: 'Calendar' },
   { id: 'shift', label: 'Shifts' },
   { id: 'meal', label: 'Meals' },
+  { id: 'todo', label: 'To-dos' },
   { id: 'maintenance', label: 'Maintenance' },
   { id: 'healthcare', label: 'Healthcare' },
   { id: 'trip', label: 'Trips' },

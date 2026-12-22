@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, it, before, after } from 'node:test'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { googleCalendarDayUrl, rangeDates } from '../shared/family-calendar.ts'
+import { googleCalendarDayUrl, googleCalendarWeekUrl, rangeDates } from '../shared/family-calendar.ts'
 import { openDatabase } from '../backend/src/db.ts'
 import { handleFamilyCalendar, readFamilyCalendar, syncCalendarEvents, syncCalendarShifts } from '../backend/src/family-calendar.ts'
 import { seedDatabase } from '../backend/src/seed.ts'
@@ -56,6 +56,7 @@ describe('family calendar', () => {
     assert.deepEqual(rangeDates(today, 'today'), [today])
     assert.equal(rangeDates(today, 'week').length, 7)
     assert.match(googleCalendarDayUrl('2026-12-22'), /calendar\/r\/day\/2026\/12\/22/)
+    assert.match(googleCalendarWeekUrl('2026-12-22'), /calendar\/r\/week\/2026\/12\/22/)
     const week = await readFamilyCalendar(db, 'week')
     assert.equal(week.range, 'week')
     assert.ok(week.items.some((item) => item.category === 'meal'))
@@ -63,7 +64,12 @@ describe('family calendar', () => {
     assert.ok(week.items.some((item) => item.category === 'maintenance'))
     assert.ok(week.items.some((item) => item.category === 'healthcare'))
     assert.ok(week.items.some((item) => item.category === 'trip'))
-    assert.match(week.googleUrl, /calendar\.google\.com\/calendar\/r\/day\//)
+    assert.ok(week.items.some((item) => item.category === 'todo'))
+    assert.equal(week.dates.length, 7)
+    assert.match(week.googleUrl, /calendar\.google\.com\/calendar\/r\/week\//)
+    const horizon = await readFamilyCalendar(db, 'horizon')
+    assert.equal(horizon.dates[0] > today, true)
+    assert.equal(horizon.dates.includes(today), false)
     assert.equal(week.syncLabel, 'Google Calendar cache awaiting Boss Bot or Chief Bot sync')
   })
 

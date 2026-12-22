@@ -7804,11 +7804,16 @@ function addDays6(isoDate, days) {
 function rangeDates(today, range) {
   if (range === "today") return [today];
   if (range === "tomorrow") return [addDays6(today, 1)];
+  if (range === "horizon") return Array.from({ length: 56 }, (_, index) => addDays6(today, index + 7));
   return Array.from({ length: 7 }, (_, index) => addDays6(today, index));
 }
 function googleCalendarDayUrl(isoDate) {
   const [year, month, day] = isoDate.split("-");
   return `https://calendar.google.com/calendar/r/day/${year}/${month}/${day}`;
+}
+function googleCalendarWeekUrl(isoDate) {
+  const [year, month, day] = isoDate.split("-");
+  return `https://calendar.google.com/calendar/r/week/${year}/${month}/${day}`;
 }
 function overlapsRange(start, end, dates) {
   if (!start) return false;
@@ -7829,7 +7834,7 @@ function dateOf3(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 function rangeOf(value) {
-  return value === "tomorrow" || value === "week" ? value : "today";
+  return value === "tomorrow" || value === "week" || value === "horizon" ? value : "today";
 }
 async function ensureFamilyCalendar(db) {
   await db.exec(`
@@ -7926,6 +7931,21 @@ async function readFamilyCalendar(db, range = "today") {
     }
   }
   const maintenance = await readTodosMaintenance(db);
+  for (const todo of maintenance.todos) {
+    if (todo.status === "done" || todo.maintenanceBadge || !todo.dueDate) continue;
+    if (todo.snoozedUntil && todo.snoozedUntil > today) continue;
+    const overdue = todo.dueDate < today;
+    if (!dates.includes(todo.dueDate) && !(dates.includes(today) && overdue)) continue;
+    items.push({
+      id: `todo:${todo.id}`,
+      date: overdue ? today : todo.dueDate,
+      endDate: overdue ? today : todo.dueDate,
+      timeLabel: null,
+      title: todo.title,
+      category: "todo",
+      detail: overdue ? `Overdue to-do \xB7 was due ${todo.dueDate}` : `To-do \xB7 ${todo.ownerId}`
+    });
+  }
   for (const item of maintenance.maintenance) {
     if (item.status !== "active" || !dates.includes(item.nextDueDate)) continue;
     items.push({
@@ -7981,14 +8001,14 @@ async function readFamilyCalendar(db, range = "today") {
       detail: trip.status === "booked" ? "Booked trip" : "Trip in the works"
     });
   }
-  const rank = { shift: 0, calendar: 1, meal: 2, maintenance: 3, trip: 4, healthcare: 5 };
+  const rank = { shift: 0, calendar: 1, meal: 2, todo: 3, maintenance: 4, trip: 5, healthcare: 6 };
   items.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? "").localeCompare(b.timeLabel ?? "") || a.title.localeCompare(b.title));
   const focusDate = dates[0] ?? today;
   return {
     today,
     range,
     dates,
-    googleUrl: googleCalendarDayUrl(focusDate),
+    googleUrl: range === "week" ? googleCalendarWeekUrl(focusDate) : googleCalendarDayUrl(focusDate),
     syncLabel: events.length === 0 ? "Google Calendar cache awaiting Boss Bot or Chief Bot sync" : null,
     items
   };

@@ -12,6 +12,7 @@ import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
 import { Spotlight } from './Spotlight'
 import { TodosDeck } from './TodosDeck'
+import { WeekMode } from './WeekMode'
 import { readDeepLink, registerNativePush } from './native'
 import { SectionTitle } from './ui'
 import './index.css'
@@ -24,6 +25,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const [brief, setBrief] = useState<{ briefDate: string; shortText: string; voice?: { script: string } } | null>(null)
   const [active, setActive] = useState('goals')
   const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | 'calendar' | null>(null)
+  const [mode, setMode] = useState<'immediate' | 'week' | 'horizon'>('immediate')
   const [burst, setBurst] = useState(false)
   const [error, setError] = useState('')
   const trackRef = useRef<HTMLDivElement>(null)
@@ -151,7 +153,18 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
             </button>
           </div>
         </div>
-        <nav className="jump-strip" aria-label="Slot jump strip">
+        <div className="mode-toggle" role="tablist" aria-label="Immediate, Week, or Horizon">
+          {([
+            ['immediate', 'Immediate'],
+            ['week', 'Week'],
+            ['horizon', 'Horizon'],
+          ] as const).map(([id, label]) => (
+            <button key={id} type="button" role="tab" aria-selected={mode === id} className={mode === id ? 'on' : ''} onClick={() => setMode(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <nav className="jump-strip" aria-label="Slot jump strip" hidden={mode !== 'immediate'}>
           {slots.map((slot) => (
             <button
               key={slot.id}
@@ -165,9 +178,11 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
         </nav>
       </header>
 
-      <Spotlight state={spotlight} onJump={jumpTo} onChanged={() => refresh()} />
+      {mode === 'immediate' ? <Spotlight state={spotlight} onJump={jumpTo} onChanged={() => refresh()} /> : null}
 
-      <div className="stage">
+      {mode === 'week' || mode === 'horizon' ? <WeekMode range={mode} /> : null}
+
+      <div className="stage" hidden={mode !== 'immediate'}>
         <button type="button" className="chevron left" aria-label="Previous slot" onClick={() => nudge(-1)}>
           ‹
         </button>
@@ -216,7 +231,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
         </div>
       </div>
 
-      <div className="dots" aria-label="Slot progress">
+      <div className="dots" aria-label="Slot progress" hidden={mode !== 'immediate'}>
         {slots.map((slot) => (
           <button key={slot.id} type="button" className={active === slot.id ? 'on' : ''} aria-label={slot.title} onClick={() => jumpTo(slot.id)} />
         ))}
