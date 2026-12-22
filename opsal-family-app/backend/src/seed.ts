@@ -10,6 +10,7 @@ import type { Db } from './db.ts'
 import { ensureBuySell } from './buysell.ts'
 import { ensureFinance } from './finance.ts'
 import { ensureFreedom } from './freedom.ts'
+import { ensureMaintenance } from './maintenance.ts'
 import { ensureGroceries } from './groceries.ts'
 import { ensureHomeschool } from './homeschool.ts'
 import { ensureMeals } from './meals.ts'
@@ -207,6 +208,7 @@ export async function seedDatabase(db: Db): Promise<void> {
   await ensureBuySell(db)
   await ensureTrips(db)
   await ensureFreedom(db)
+  await ensureMaintenance(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])

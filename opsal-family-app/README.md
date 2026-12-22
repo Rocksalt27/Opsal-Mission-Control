@@ -11,7 +11,7 @@ npm run dev
 
 Published hosting uses Postgres via `DATABASE_URL`. Local preview falls back to SQLite.
 
-Grocery List, Meal Planning, Homeschool Studio, Buy & Sell, Trips & Experiences, and Freedom are separate live slots:
+Family To-Do List, Grocery List, Meal Planning, Homeschool Studio, Buy & Sell, Trips & Experiences, and Freedom are separate live slots:
 
 - Grocery List: `GET/POST /api/groceries`, item edits, store delivery/pickup toggles
 - Meal Planning: `GET/POST /api/meals`, recipes, and MacroFactor targets
@@ -19,5 +19,6 @@ Grocery List, Meal Planning, Homeschool Studio, Buy & Sell, Trips & Experiences,
 - Buy & Sell: `GET/POST /api/buysell`, searches, finds, listings, radar, trust badges, and price/pickup approvals
 - Trips & Experiences: `GET /api/trips`, ambitions/budget, availability, suggestions, and booking
 - Freedom: `GET/PUT /api/freedom` and `/api/retirement`, Coast FI / Full FI status, yearly progress, and experience drawdown. Example values stay labeled until Ramit Bot syncs.
+- Family To-Do List + Maintenance: `GET/POST /api/todos`, complete/snooze, `/api/maintenance` registry, starter templates, calendar sync, and `.ics` export.
 
-Boss Bot, Chief Bot, Meal Bot, Homeschool Bot, MarkBot, the Trip Planner bot, and Ramit Bot can write through the same endpoints with signed `x-opsal-*` headers.
+Boss Bot, Chief Bot, Meal Bot, Homeschool Bot, MarkBot, the Trip Planner bot, Ramit Bot, and the Maintenance bot can write through the same endpoints with signed `x-opsal-*` headers.

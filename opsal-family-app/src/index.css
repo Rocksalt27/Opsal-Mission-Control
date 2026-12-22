@@ -1124,6 +1124,18 @@ button { cursor: pointer; }
 .freedom-fill { display: block; height: 100%; border-radius: inherit; }
 .freedom-fill.ten { background: linear-gradient(90deg, #818cf8, #c4b5fd); }
 .freedom-fill.year { background: linear-gradient(90deg, #34d399, #a7f3d0); }
+.todo-card { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+.maint-badge {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.22);
+  color: #fde68a;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.72rem;
+}
 .freedom-drawdown {
   margin: 12px 0;
   padding: 14px;
