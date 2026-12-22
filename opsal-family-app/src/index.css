@@ -183,6 +183,17 @@ button { cursor: pointer; }
 .jump-pill.indigo { background: #312e81; }
 
 .stage { position: relative; min-height: 0; min-width: 0; max-width: 100%; overflow: hidden; }
+.weather-card {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+.weather-card h2 { margin: 0; font-family: Fredoka, Nunito, sans-serif; font-size: 1.05rem; }
+.weather-stats, .weather-gear, .week-weather { margin: 2px 0 0; font-size: 0.82rem; }
+.weather-gear { font-weight: 800; }
+.week-weather { color: var(--ink); font-weight: 800; }
 .calendar-sheet { width: min(560px, 100%); min-height: min(72dvh, 640px); max-height: 92dvh; overflow: auto; }
 .calendar-sheet .bucket-tabs { flex-wrap: wrap; overflow: visible; }
 .calendar-head { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
@@ -1283,6 +1294,7 @@ button { cursor: pointer; }
   .header-actions .ghost-btn, .header-actions .person-chip { min-height: 44px; padding: 8px 12px; }
   .command-bar { padding-bottom: 4px; }
   .jump-strip { padding-bottom: 6px; }
+  .spotlight { max-height: 168px; }
 }
 
 @media (min-width: 820px) {

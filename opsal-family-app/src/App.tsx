@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, type BoardState, type Dispatch, type PersonId, type SlotManifest, type SpotlightState } from './api'
 import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
 import { FreedomDeck } from './FreedomDeck'
@@ -12,7 +11,9 @@ import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
 import { Spotlight } from './Spotlight'
 import { TodosDeck } from './TodosDeck'
+import { WeatherCard } from './WeatherCard'
 import { WeekMode } from './WeekMode'
+import { api, type BoardState, type Dispatch, type PersonId, type SlotManifest, type SpotlightState, type WeatherState } from './api'
 import { readDeepLink, registerNativePush } from './native'
 import { SectionTitle } from './ui'
 import './index.css'
@@ -20,6 +21,7 @@ import './index.css'
 export default function App({ person, onLock, onSwitch }: { person: PersonId; onLock: () => void; onSwitch: () => void }) {
   const [board, setBoard] = useState<BoardState | null>(null)
   const [spotlight, setSpotlight] = useState<SpotlightState | null>(null)
+  const [weather, setWeather] = useState<WeatherState | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const [dispatches, setDispatches] = useState<Dispatch[]>([])
   const [brief, setBrief] = useState<{ briefDate: string; shortText: string; voice?: { script: string } } | null>(null)
@@ -32,11 +34,18 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const didJump = useRef(false)
 
   async function refresh() {
-    const [nextBoard, nextDispatches, nextBrief, nextSpotlight] = await Promise.all([api.board(), api.dispatches(), api.brief(), api.spotlight()])
+    const [nextBoard, nextDispatches, nextBrief, nextSpotlight, nextWeather] = await Promise.all([
+      api.board(),
+      api.dispatches(),
+      api.brief(),
+      api.spotlight(),
+      api.weather().catch(() => null),
+    ])
     setBoard(nextBoard)
     setDispatches(nextDispatches)
     setBrief(nextBrief)
     setSpotlight(nextSpotlight)
+    setWeather(nextWeather)
     setRefreshKey((value) => value + 1)
   }
 
@@ -176,6 +185,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
             </button>
           ))}
         </nav>
+        {mode === 'immediate' ? <WeatherCard state={weather} /> : null}
       </header>
 
       {mode === 'immediate' ? <Spotlight state={spotlight} onJump={jumpTo} onChanged={() => refresh()} /> : null}

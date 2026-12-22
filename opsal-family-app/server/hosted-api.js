@@ -8118,12 +8118,136 @@ async function handleFamilyCalendar(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
+// shared/weather.ts
+function weatherIcon(code) {
+  if (code === 0) return "\u2600\uFE0F";
+  if (code <= 3) return "\u26C5";
+  if (code === 45 || code === 48) return "\u{1F32B}\uFE0F";
+  if (code >= 71 && code <= 77) return "\u{1F328}\uFE0F";
+  if (code >= 95) return "\u26C8\uFE0F";
+  if (code >= 51) return "\u{1F327}\uFE0F";
+  return "\u2601\uFE0F";
+}
+function clothingCallout(input) {
+  const rainy = input.rainChance > 30;
+  const cold = input.lowF < 45 || input.highF < 45;
+  const warmDry = !rainy && input.highF >= 65;
+  const windy = input.windMph >= 20;
+  if (rainy && cold) return "Rain pants, shell, boots, thermal layer, fleece, and gloves.";
+  if (rainy) return "Rain pants, rain shell, and boots.";
+  if (cold) return "Thermal base layer, fleece, and gloves.";
+  if (warmDry) return windy ? "Light layers and a sun hat, plus a wind shell." : "Light layers and a sun hat.";
+  if (windy) return "A wind shell over everyday layers.";
+  return "Everyday layers, with a light jacket for the morning.";
+}
+
+// backend/src/weather.ts
+init_auth();
+init_module_auth();
+init_util();
+var PLACE = "West Linn, OR";
+var FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude=45.3657&longitude=-122.6123&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&hourly=temperature_2m";
+var BOT_READERS = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal"]);
+async function ensureWeather(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS weather_cache (
+      id TEXT PRIMARY KEY,
+      payload TEXT NOT NULL,
+      fetched_at TEXT NOT NULL
+    );
+  `);
+}
+function hourTemp(hourly, date, hour) {
+  const stamp = `${date}T${hour}`;
+  const index = hourly?.time?.indexOf(stamp) ?? -1;
+  const value = index >= 0 ? hourly?.temperature_2m?.[index] : void 0;
+  return typeof value === "number" ? Math.round(value) : null;
+}
+function forecastDays(payload) {
+  const dates = payload.daily?.time ?? [];
+  return dates.map((date, index) => {
+    const highF = Math.round(payload.daily?.temperature_2m_max?.[index] ?? 0);
+    const lowF = Math.round(payload.daily?.temperature_2m_min?.[index] ?? 0);
+    const rainChance = Math.round(payload.daily?.precipitation_probability_max?.[index] ?? 0);
+    const windMph = Math.round(payload.daily?.wind_speed_10m_max?.[index] ?? 0);
+    return {
+      date,
+      icon: weatherIcon(payload.daily?.weather_code?.[index] ?? 3),
+      highF,
+      lowF,
+      morningF: hourTemp(payload.hourly, date, "08:00"),
+      afternoonF: hourTemp(payload.hourly, date, "15:00"),
+      rainChance,
+      precipIn: Number((payload.daily?.precipitation_sum?.[index] ?? 0).toFixed(2)),
+      windMph,
+      gearCallout: clothingCallout({ lowF, highF, rainChance, windMph })
+    };
+  });
+}
+async function readCache(db) {
+  const row = await db.queryOne("SELECT payload, fetched_at FROM weather_cache WHERE id = ?", ["forecast"]);
+  if (!row) return null;
+  try {
+    const days = JSON.parse(row.payload);
+    return Array.isArray(days) ? { days, fetchedAt: row.fetched_at } : null;
+  } catch {
+    return null;
+  }
+}
+function stateFrom(days, source, fetchedAt, note) {
+  const today = todayInPt();
+  return {
+    place: PLACE,
+    today,
+    source,
+    fetchedAt,
+    note,
+    todayWeather: days.find((day) => day.date === today) ?? days[0] ?? null,
+    days
+  };
+}
+async function readWeather(db, fetcher = fetch) {
+  await ensureWeather(db);
+  try {
+    const response = await fetcher(FORECAST_URL, { signal: AbortSignal.timeout(8e3) });
+    if (!response.ok) throw new Error(`weather_${response.status}`);
+    const payload = await response.json();
+    const days = forecastDays(payload);
+    if (days.length === 0) throw new Error("weather_empty");
+    const fetchedAt = nowIso();
+    const existing = await db.queryOne("SELECT id FROM weather_cache WHERE id = ?", ["forecast"]);
+    if (existing) await db.run("UPDATE weather_cache SET payload = ?, fetched_at = ? WHERE id = ?", [JSON.stringify(days), fetchedAt, "forecast"]);
+    else await db.run("INSERT INTO weather_cache (id, payload, fetched_at) VALUES (?, ?, ?)", ["forecast", JSON.stringify(days), fetchedAt]);
+    return stateFrom(days, "live", fetchedAt, null);
+  } catch {
+    const cached = await readCache(db);
+    if (cached) return stateFrom(cached.days, "cache", cached.fetchedAt, "Showing the last saved forecast because live weather is unavailable.");
+    return stateFrom([], "offline", null, "Weather is offline right now. Check the forecast again when the connection is back.");
+  }
+}
+function pathOf11(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleWeather(req, res, db) {
+  await ensureWeather(db);
+  const url = pathOf11(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_READERS);
+  if (!actor) return;
+  if (url === "/api/weather" && method === "GET") {
+    json(res, 200, await readWeather(db));
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
 // backend/src/api.ts
 init_hub();
 init_push();
 init_rows();
 init_util();
-function pathOf11(req) {
+function pathOf12(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf3(req) {
@@ -8322,7 +8446,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf11(req);
+  const url = pathOf12(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -8389,6 +8513,10 @@ async function handleApi(req, res, db) {
     }
     if (url === "/api/calendar" || url.startsWith("/api/calendar/") || url === "/api/v1/calendar" || url.startsWith("/api/v1/calendar/")) {
       await handleFamilyCalendar(req, res, db);
+      return true;
+    }
+    if (url === "/api/weather" || url === "/api/v1/weather") {
+      await handleWeather(req, res, db);
       return true;
     }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
@@ -9394,6 +9522,7 @@ async function seedDatabase(db) {
   await ensureHealthcare(db);
   await ensureSummerTracker(db);
   await ensureFamilyCalendar(db);
+  await ensureWeather(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {

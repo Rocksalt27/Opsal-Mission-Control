@@ -455,6 +455,29 @@ export type FamilyCalendarState = {
   }>
 }
 
+export type WeatherDay = {
+  date: string
+  icon: string
+  highF: number
+  lowF: number
+  morningF: number | null
+  afternoonF: number | null
+  rainChance: number
+  precipIn: number
+  windMph: number
+  gearCallout: string
+}
+
+export type WeatherState = {
+  place: string
+  today: string
+  source: 'live' | 'cache' | 'offline'
+  fetchedAt: string | null
+  note: string | null
+  todayWeather: WeatherDay | null
+  days: WeatherDay[]
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -486,6 +509,7 @@ export const api = {
   board: () => req<BoardState>('/api/board'),
   spotlight: () => req<SpotlightState>('/api/spotlight'),
   calendar: (range: 'today' | 'tomorrow' | 'week' | 'horizon') => req<FamilyCalendarState>(`/api/calendar?range=${range}`),
+  weather: () => req<WeatherState>('/api/weather'),
   completeSpotlight: (id: string) =>
     req<SpotlightState>(`/api/spotlight/${encodeURIComponent(id)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   dismissSpotlight: (id: string) =>

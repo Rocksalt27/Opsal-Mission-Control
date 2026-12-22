@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { api, type FamilyCalendarState } from './api'
+import { api, type FamilyCalendarState, type WeatherState } from './api'
 
 const FILTERS = [
   { id: 'all', label: 'All' },
@@ -23,6 +23,7 @@ function dayLabel(isoDate: string, today: string): string {
 export function WeekMode({ range }: { range: 'week' | 'horizon' }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all')
   const [state, setState] = useState<FamilyCalendarState | null>(null)
+  const [weather, setWeather] = useState<WeatherState | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export function WeekMode({ range }: { range: 'week' | 'horizon' }) {
       .calendar(range)
       .then(setState)
       .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load this view'))
+    void api.weather().then(setWeather).catch(() => setWeather(null))
   }, [range])
 
   const items = useMemo(() => (state?.items ?? []).filter((item) => filter === 'all' || item.category === filter), [state, filter])
@@ -72,6 +74,7 @@ export function WeekMode({ range }: { range: 'week' | 'horizon' }) {
               <strong>{dayLabel(group.date, state?.today ?? group.date)}</strong>
               <span>{group.date}</span>
             </header>
+            {range === 'week' ? <DayWeather day={weather?.days.find((item) => item.date === group.date) ?? null} place={weather?.place} /> : null}
             {group.items.length === 0 ? <p className="note">Open day</p> : null}
             {group.items.map((item) => (
               <div className={`calendar-row kind-${item.category}`} key={item.id}>
@@ -89,5 +92,14 @@ export function WeekMode({ range }: { range: 'week' | 'horizon' }) {
         ))}
       </div>
     </section>
+  )
+}
+
+function DayWeather({ day, place }: { day: WeatherState['days'][number] | null; place?: string }) {
+  if (!day) return <p className="note">{place ? `${place} forecast unavailable` : 'Forecast unavailable'}</p>
+  return (
+    <p className="week-weather">
+      <span aria-hidden="true">{day.icon}</span> {day.highF}° / {day.lowF}° · Rain {day.rainChance}%
+    </p>
   )
 }
