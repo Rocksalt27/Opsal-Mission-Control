@@ -121,6 +121,7 @@ export async function openDatabase(): Promise<Db> {
         secret text NOT NULL
       );
     `)
+    await db.exec(`ALTER TYPE module_slot_id ADD VALUE IF NOT EXISTS 'meals'`)
     return db
   }
 

@@ -7,9 +7,14 @@ import { DEFAULT_ROUTING_RULES } from '../../shared/event-bus.ts'
 import { MODULE_REGISTRY, MODULE_SLOT_IDS } from '../../shared/module-registry.ts'
 import { DEFAULT_QUIET_HOURS } from '../../shared/notifications.ts'
 import type { Db } from './db.ts'
+import { ensureBuySell } from './buysell.ts'
 import { ensureFinance } from './finance.ts'
+import { ensureGroceries } from './groceries.ts'
+import { ensureHomeschool } from './homeschool.ts'
+import { ensureMeals } from './meals.ts'
+import { ensureTrips } from './trips.ts'
 import { jsonParam } from './db.ts'
-import { nowIso } from './util.ts'
+import { asArray, nowIso } from './util.ts'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -86,6 +91,11 @@ export async function seedDatabase(db: Db): Promise<void> {
     }
   }
 
+  const occupiedOrders = await db.query<{ id: string; board_order: number }>('SELECT id, board_order FROM module_slots')
+  if (occupiedOrders.length) {
+    await db.run('UPDATE module_slots SET board_order = board_order + 100')
+  }
+
   for (const id of MODULE_SLOT_IDS) {
     const manifest = MODULE_REGISTRY[id]
     const existing = await db.queryOne('SELECT id FROM module_slots WHERE id = ?', [id])
@@ -109,22 +119,29 @@ export async function seedDatabase(db: Db): Promise<void> {
           at,
         ],
       )
-    } else if (id === 'todos' || id === 'finance') {
-      await db.run('UPDATE module_slots SET status = ?, title = ?, description = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?', [
-        'live',
-        manifest.title,
-        manifest.description,
-        jsonParam(db, manifest.visual),
-        jsonParam(db, manifest.permissions),
-        jsonParam(db, manifest.notifications),
-        id,
-      ])
+    } else {
+      await db.run(
+        'UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?',
+        [
+          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' || id === 'purchases' || id === 'vacation' ? 'live' : manifest.status,
+          manifest.title,
+          manifest.description,
+          manifest.boardOrder,
+          jsonParam(db, manifest.visual),
+          jsonParam(db, manifest.permissions),
+          jsonParam(db, manifest.notifications),
+          id,
+        ],
+      )
     }
   }
 
   await ensureFinance(db)
+  await ensureGroceries(db)
+  await ensureMeals(db)
+  await ensureHomeschool(db)
 
-  const layout = await db.queryOne('SELECT id FROM board_layout WHERE id = 1')
+  const layout = await db.queryOne('SELECT * FROM board_layout WHERE id = 1')
   if (!layout) {
     await db.run(
       'INSERT INTO board_layout (id, slot_order, hidden_slots, theme, version, updated_at) VALUES (1, ?, ?, ?, 1, ?)',
@@ -135,10 +152,29 @@ export async function seedDatabase(db: Db): Promise<void> {
         at,
       ],
     )
+  } else {
+    const order = asArray(layout.slot_order)
+    if (!order.includes('meals')) {
+      const next = [...order]
+      const groceryAt = next.indexOf('groceries')
+      if (groceryAt >= 0) next.splice(groceryAt + 1, 0, 'meals')
+      else next.push('meals')
+      await db.run('UPDATE board_layout SET slot_order = ? WHERE id = 1', [
+        db.dialect === 'sqlite' ? jsonParam(db, next) : `{${next.join(',')}}`,
+      ])
+    }
   }
 
   for (const bot of BOT_SOURCES) {
     const existing = await db.queryOne('SELECT id FROM bot_sources WHERE id = ?', [bot.id])
+    if (existing) {
+      await db.run('UPDATE bot_sources SET writable_slots = ?, allowed_event_types = ?, updated_at = ? WHERE id = ?', [
+        db.dialect === 'sqlite' ? jsonParam(db, bot.writableSlots) : `{${bot.writableSlots.join(',')}}`,
+        db.dialect === 'sqlite' ? jsonParam(db, bot.allowedEventTypes) : `{${bot.allowedEventTypes.join(',')}}`,
+        at,
+        bot.id,
+      ])
+    }
     if (!existing) {
       await db.run(
         `INSERT INTO bot_sources (id, display_name, owner, status, transport, writable_slots, allowed_event_types, default_autonomy, credential_ref, notes, created_at, updated_at)
@@ -166,6 +202,9 @@ export async function seedDatabase(db: Db): Promise<void> {
       await db.run('INSERT INTO bot_credentials (bot_id, secret) VALUES (?, ?)', [bot.id, secret])
     }
   }
+
+  await ensureBuySell(db)
+  await ensureTrips(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])

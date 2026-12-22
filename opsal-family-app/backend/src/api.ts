@@ -18,7 +18,12 @@ import { writeAudit, personActor } from './audit.ts'
 import { assembleBrief, getBrief, latestBrief, publishBrief, recordStandup } from './brief.ts'
 import type { Db } from './db.ts'
 import { jsonParam } from './db.ts'
+import { handleBuySell, readBuySell } from './buysell.ts'
 import { handleFinance } from './finance.ts'
+import { handleGroceries, readGroceryList } from './groceries.ts'
+import { handleHomeschool, readStudio } from './homeschool.ts'
+import { handleMeals, readMealPlan } from './meals.ts'
+import { handleTrips, readTrips } from './trips.ts'
 import { decideDispatch, getDispatch, ingestEvent, reportBotResult, verifyBotRequest } from './hub.ts'
 import { dispatchPush, policyFromRow } from './push.ts'
 import { dispatchFromRow, eventFromRow, itemFromRow, ruleFromRow } from './rows.ts'
@@ -71,6 +76,12 @@ async function boardState(db: Db) {
   const openTodos = todos.filter((item) => item.status !== 'done')
   const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval'")
   const brief = await latestBrief(db)
+  const grocery = await readGroceryList(db)
+  const meals = await readMealPlan(db)
+  const studio = await readStudio(db)
+  const buysell = await readBuySell(db)
+  const trips = await readTrips(db)
+  const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === 'dinner')
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS]
   return {
     layout: {
@@ -88,6 +99,58 @@ async function boardState(db: Db) {
           slotId: 'finance',
           headline: 'December money check-in',
           chips: [{ label: 'Source', value: 'Monarch', tone: 'good' }],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'groceries') {
+        return {
+          slotId: 'groceries',
+          headline: `${grocery.openCount} item${grocery.openCount === 1 ? '' : 's'} to grab`,
+          chips: [
+            { label: 'Open', value: grocery.openCount, tone: 'warn' },
+            { label: 'Stores', value: grocery.stores.filter((store) => store.openCount > 0).length, tone: 'good' },
+          ],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'meals') {
+        return {
+          slotId: 'meals',
+          headline: todayDinner ? todayDinner.title : "Today's meals",
+          chips: [{ label: 'MacroFactor', value: `${Math.round(meals.targets.kcal)} kcal`, tone: 'good' }],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'homeschool') {
+        return {
+          slotId: 'homeschool',
+          headline: `${studio.sheets.length} morning sheet${studio.sheets.length === 1 ? '' : 's'} ready`,
+          chips: [
+            { label: 'Stars', value: studio.rewards.stars, tone: 'good' },
+            { label: 'Theme', value: studio.rewards.interestTheme, tone: 'neutral' },
+          ],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'purchases') {
+        return {
+          slotId: 'purchases',
+          headline: `${buysell.searches.filter((search) => search.status === 'hunting').length} active searches`,
+          chips: [
+            { label: 'Approvals', value: buysell.pendingApprovals.length, tone: buysell.pendingApprovals.length ? 'warn' : 'good' },
+            { label: 'Listings', value: buysell.listings.length, tone: 'neutral' },
+          ],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'vacation') {
+        return {
+          slotId: 'vacation',
+          headline: trips.horizonStatus === 'booked' ? 'Something is booked' : trips.horizonStatus === 'in_works' ? 'Something is in the works' : 'Open windows ahead',
+          chips: [
+            { label: 'Remaining', value: Math.round(trips.budget.remainingUsd), tone: 'good' },
+            { label: 'Ideas', value: trips.suggestions.length, tone: 'neutral' },
+          ],
           updatedAt: nowIso(),
         }
       }
@@ -172,6 +235,45 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
 
     if ((url === '/api/finance' || url === '/api/v1/finance') && (method === 'GET' || method === 'POST')) {
       await handleFinance(req, res, db)
+      return true
+    }
+
+    if (url === '/api/groceries' || url.startsWith('/api/groceries/') || url === '/api/v1/groceries' || url.startsWith('/api/v1/groceries/')) {
+      await handleGroceries(req, res, db)
+      return true
+    }
+
+    if (url === '/api/meals' || url.startsWith('/api/meals/') || url === '/api/v1/meals' || url.startsWith('/api/v1/meals/')) {
+      await handleMeals(req, res, db)
+      return true
+    }
+
+    if (url === '/api/homeschool' || url.startsWith('/api/homeschool/') || url === '/api/v1/homeschool' || url.startsWith('/api/v1/homeschool/')) {
+      await handleHomeschool(req, res, db)
+      return true
+    }
+
+    if (
+      url === '/api/buysell' ||
+      url.startsWith('/api/buysell/') ||
+      url === '/api/purchases' ||
+      url === '/api/v1/buysell' ||
+      url.startsWith('/api/v1/buysell/') ||
+      url === '/api/v1/purchases'
+    ) {
+      await handleBuySell(req, res, db)
+      return true
+    }
+
+    if (
+      url === '/api/trips' ||
+      url.startsWith('/api/trips/') ||
+      url === '/api/vacation' ||
+      url === '/api/v1/trips' ||
+      url.startsWith('/api/v1/trips/') ||
+      url === '/api/v1/vacation'
+    ) {
+      await handleTrips(req, res, db)
       return true
     }
 

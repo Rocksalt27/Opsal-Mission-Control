@@ -95,6 +95,217 @@ export type FinanceSnapshot = {
   updatedBy: string
 }
 
+export type GroceryItem = {
+  id: string
+  name: string
+  quantity: string | null
+  note: string | null
+  storeId: string
+  checked: boolean
+}
+
+export type GroceryStoreState = {
+  id: string
+  name: string
+  badge: string
+  description: string
+  fulfillment: 'delivery' | 'pickup'
+  itemCount: number
+  openCount: number
+}
+
+export type GroceryListState = {
+  stores: GroceryStoreState[]
+  groups: Array<GroceryStoreState & { items: GroceryItem[] }>
+  items: GroceryItem[]
+  openCount: number
+  checkedCount: number
+}
+
+export type MealRecipe = {
+  id: string
+  title: string
+  prepMinutes: number | null
+  cookMinutes: number | null
+  servings: number | null
+  ingredients: Array<{ name: string; quantity?: string | null }>
+  steps: string[]
+  sourceUrl: string | null
+}
+
+export type MealEntry = {
+  id: string
+  date: string
+  slot: 'breakfast' | 'lunch' | 'snack' | 'dinner'
+  title: string
+  notes: string | null
+  macros: { kcal: number; protein: number; fat: number; carbs: number }
+  recipeId: string | null
+  recipe: MealRecipe | null
+}
+
+export type MealDayPlan = {
+  date: string
+  meals: MealEntry[]
+  totals: { kcal: number; protein: number; fat: number; carbs: number }
+  targets: { kcal: number; protein: number; fat: number; carbs: number }
+  copyText: string
+}
+
+export type MealPlanState = {
+  today: string
+  targets: { kcal: number; protein: number; fat: number; carbs: number }
+  days: MealDayPlan[]
+  recipes: MealRecipe[]
+}
+
+export type HomeschoolSheet = {
+  id: string
+  kidId: 'son' | 'cameron'
+  date: string
+  title: string
+  durationMinutes: number
+  letterOfTheDay?: string
+  checklist: Array<{ id: string; label: string; minutes?: number }>
+  workspacePrompt: string
+  bonusExercises: Array<{ id: string; label: string; minutes?: number }>
+}
+
+export type HomeschoolStudioState = {
+  today: string
+  kids: Array<{ id: 'son' | 'cameron'; name: string; age: number; blurb: string }>
+  sheets: HomeschoolSheet[]
+  rewards: {
+    stars: number
+    points: number
+    lessonsCompleted: number
+    interestTheme: string
+    projects: Array<{ id: string; title: string; starsNeeded: number; unlocked: boolean }>
+  }
+  settings: {
+    curriculumFolderUrl: string
+    rewardsSheetUrl: string
+    printerName: string
+    printerNotes: string
+    printBridgeUrl: string
+  }
+}
+
+export type BuySearch = {
+  id: string
+  title: string
+  sources: string[]
+  budgetUsd: number | null
+  urgency: string
+  timing: string
+  outreachStatus: string
+  outreachNotes: string
+  status: string
+  priceDropTargetUsd: number | null
+  maxOfferUsd: number | null
+  pickupWindows: string[]
+  addressLock: boolean
+}
+
+export type BuyFind = {
+  id: string
+  kind: string
+  title: string
+  priceUsd: number | null
+  condition: string
+  url: string
+  source: string
+  outreachStatus: string
+  outreachNotes: string
+  status: string
+  scamRiskScore: number
+  redFlagNotes: string
+  recallStatus: string
+  recallNotes: string
+  kidGear: boolean
+  fairPriceLowUsd: number | null
+  fairPriceHighUsd: number | null
+  maxOfferUsd: number | null
+  pickupWindows: string[]
+  addressLock: boolean
+  addressShareApproved: boolean
+  exactAddress: string | null
+}
+
+export type SaleListing = {
+  id: string
+  title: string
+  description: string
+  salePriceUsd: number
+  pickupLocation: string
+  status: string
+  copyText: string
+  platforms: string[]
+  minAcceptUsd: number | null
+  pickupWindows: string[]
+  addressLock: boolean
+  addressShareApproved: boolean
+  exactAddress: string | null
+}
+
+export type ResaleRadarItem = {
+  id: string
+  title: string
+  category: string
+  season: string
+  notes: string
+  suggestedPriceUsd: number | null
+  status: string
+}
+
+export type BuySellState = {
+  searches: BuySearch[]
+  finds: BuyFind[]
+  listings: SaleListing[]
+  radar: ResaleRadarItem[]
+  pendingApprovals: Array<{
+    dispatchId: string
+    kind: 'sale' | 'purchase'
+    title: string
+    salePriceUsd?: number
+    pickupLocation?: string
+  }>
+}
+
+export type TripsState = {
+  today: string
+  horizonEnd: string
+  horizonStatus: 'booked' | 'in_works' | 'open'
+  timeline: Array<{
+    month: string
+    label: string
+    items: Array<{ id: string; title: string; status: string; startDate: string | null; endDate: string | null; calendarSyncStatus: string }>
+    openWindows: Array<{ startDate: string; endDate: string; label: string }>
+  }>
+  ambitions: Array<{ id: string; title: string; kind: string; notes: string; targetCostUsd: number | null }>
+  ambitionsYear: number
+  budget: {
+    annualBudgetUsd: number
+    committedUsd: number
+    spentUsd: number
+    remainingUsd: number
+    financeTravelPlanUsd: number
+    financeTravelSpentUsd: number
+    financeTravelRemainingUsd: number
+    financeMonth: string
+  }
+  suggestions: Array<{
+    id: string
+    title: string
+    estimatedCostUsd: number
+    startDate: string
+    endDate: string
+    windowLabel: string
+    ambitionTitle: string | null
+    availability: string
+  }>
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -125,6 +336,59 @@ export const api = {
   me: () => req<{ person: PersonId; displayName: string; fullAdmin: boolean }>('/api/me'),
   board: () => req<BoardState>('/api/board'),
   finance: () => req<FinanceSnapshot>('/api/finance'),
+  groceries: () => req<GroceryListState>('/api/groceries'),
+  addGrocery: (input: { name: string; quantity?: string; note?: string; storeId: string }) =>
+    req<GroceryItem>('/api/groceries/items', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  patchGrocery: (id: string, patch: Record<string, unknown>) =>
+    req<GroceryItem>(`/api/groceries/items/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    }),
+  deleteGrocery: (id: string) => req(`/api/groceries/items/${id}`, { method: 'DELETE' }),
+  clearCheckedGroceries: () => req('/api/groceries/clear-checked', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  setStoreFulfillment: (storeId: string, fulfillment: 'delivery' | 'pickup') =>
+    req(`/api/groceries/stores/${storeId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fulfillment }),
+    }),
+  meals: (date?: string) => req<MealPlanState>(`/api/meals${date ? `?date=${date}` : ''}`),
+  saveMeal: (input: Record<string, unknown>) =>
+    req<MealEntry>('/api/meals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  saveMealTargets: (targets: { kcal: number; protein: number; fat: number; carbs: number }) =>
+    req('/api/meals/targets', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(targets),
+    }),
+  homeschool: () => req<HomeschoolStudioState>('/api/homeschool'),
+  saveHomeschoolSettings: (input: Record<string, unknown>) =>
+    req('/api/homeschool/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  saveHomeschoolRewards: (input: Record<string, unknown>) =>
+    req('/api/homeschool/rewards', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  completeHomeschoolLesson: () =>
+    req('/api/homeschool/rewards/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kidId: 'son', stars: 1 }),
+    }),
   createTodo: (input: { title: string; tags: string[]; ownerId: PersonId }) =>
     req<ModuleItem>('/api/modules/todos/items', {
       method: 'POST',
@@ -138,7 +402,27 @@ export const api = {
       body: JSON.stringify(patch),
     }),
   dispatches: (status?: string) => req<Dispatch[]>(`/api/hub/dispatches${status ? `?status=${status}` : ''}`),
-  decide: (id: string, decision: 'approve' | 'reject', chosenOption?: Record<string, unknown>) =>
+  buysell: () => req<BuySellState>('/api/buysell'),
+  createBuySearch: (input: Record<string, unknown>) =>
+    req('/api/buysell/searches', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  patchBuyFind: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/buysell/finds/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  pursueBuyFind: (id: string) => req(`/api/buysell/finds/${id}/pursue`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  createSaleListing: (input: Record<string, unknown>) =>
+    req('/api/buysell/listings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  submitSaleListing: (id: string) => req(`/api/buysell/listings/${id}/submit`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  patchBuySearch: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/buysell/searches/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  patchSaleListing: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/buysell/listings/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  shareFindAddress: (id: string) => req(`/api/buysell/finds/${id}/share-address`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  shareListingAddress: (id: string) => req(`/api/buysell/listings/${id}/share-address`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  listRadarItem: (id: string) => req(`/api/buysell/radar/${id}/list`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  trips: () => req<TripsState>('/api/trips'),
+  saveTripAmbitions: (input: Record<string, unknown>) =>
+    req('/api/trips/ambitions', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  bookTripSuggestion: (id: string) => req(`/api/trips/suggestions/${id}/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  decide: (id: string, decision: 'approve' | 'reject' | 'request_changes', chosenOption?: Record<string, unknown>) =>
     req<Dispatch>(`/api/hub/dispatches/${id}/decision`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -881,184 +881,11 @@ var init_auth = __esm({
   }
 });
 
-// server/hosted-api.ts
-import { Readable } from "node:stream";
-
-// backend/src/api.ts
-init_auth_roles();
-
-// shared/module-registry.ts
-var MODULE_SLOT_IDS = [
-  "goals",
-  "finance",
-  "homeschool",
-  "todos",
-  "groceries",
-  "purchases",
-  "vacation",
-  "retirement"
-];
-var BOTH = ["bruce", "summer"];
-function perms(botWriters) {
-  return { view: BOTH, update: BOTH, configure: BOTH, botWriters };
-}
-var MODULE_REGISTRY = {
-  goals: {
-    id: "goals",
-    title: "Goals & Horizon",
-    description: "Family goals, countdowns, and registration/planning deadlines.",
-    status: "empty",
-    boardOrder: 1,
-    suggestedFillPhase: 5,
-    visual: { icon: "\u{1F3AF}", theme: "sunset", railLabel: "Goals", emptyStateCopy: "Big goals will live here. Slot reserved." },
-    permissions: perms(["chief-bot", "summer-boss-bot", "cal"]),
-    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
-    deepLink: "opsalfamily://module/goals",
-    migratesFromDecks: ["horizon"],
-    currentSourceOfTruth: ["Opsal Family Mission Control (Horizon Countdowns deck)"],
-    emitsEvents: ["goal.deadline_approaching"],
-    acceptsEvents: ["goal.updated"],
-    manifestVersion: 1
-  },
-  finance: {
-    id: "finance",
-    title: "Finance & Money Ladder",
-    description: "Conscious Spending Plan, Monarch check-ins, budget lines, sinking funds.",
-    status: "live",
-    boardOrder: 2,
-    suggestedFillPhase: 4,
-    visual: { icon: "\u{1FA9C}", theme: "emerald", railLabel: "Money", emptyStateCopy: "The money ladder climbs here. Slot reserved." },
-    permissions: perms(["ramit-bot", "cal", "chief-bot"]),
-    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
-    deepLink: "opsalfamily://module/finance",
-    migratesFromDecks: ["money"],
-    currentSourceOfTruth: ["Monarch Money", "Opsal Family Mission Control (Money Ladder deck)"],
-    emitsEvents: ["finance.budget_line_changed"],
-    acceptsEvents: ["finance.checkin_ready"],
-    manifestVersion: 1
-  },
-  homeschool: {
-    id: "homeschool",
-    title: "Homeschool Studio",
-    description: "Kids' lessons, printable sheets, and weekly homeschool rhythm.",
-    status: "empty",
-    boardOrder: 3,
-    suggestedFillPhase: 6,
-    visual: { icon: "\u{1F3A8}", theme: "sky", railLabel: "Studio", emptyStateCopy: "Learning adventures land here. Slot reserved." },
-    permissions: perms(["homeschool-bot", "summer-boss-bot"]),
-    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
-    deepLink: "opsalfamily://module/homeschool",
-    migratesFromDecks: ["school"],
-    currentSourceOfTruth: ["Summer's Homeschool 2026 Google Drive folder"],
-    emitsEvents: ["homeschool.week_planned"],
-    acceptsEvents: ["homeschool.sheets_ready"],
-    manifestVersion: 1
-  },
-  todos: {
-    id: "todos",
-    title: "Family To-Dos & Doable Wins",
-    description: "One shared Family To-Do List (to-do, errands, maintenance) with 1\u20132 daily wins.",
-    status: "live",
-    boardOrder: 4,
-    suggestedFillPhase: 1,
-    visual: { icon: "\u2705", theme: "coral", railLabel: "Wins", emptyStateCopy: "Today's doable wins show up here." },
-    permissions: perms(["chief-bot", "summer-boss-bot", "cal", "mark"]),
-    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
-    deepLink: "opsalfamily://module/todos",
-    migratesFromDecks: ["wins"],
-    currentSourceOfTruth: ["Shared Google Sheet (Family To-Do List)", "Opsal Family Mission Control (Doable Wins deck)"],
-    emitsEvents: ["todo.created", "todo.updated", "todo.completed", "todo.tagged"],
-    acceptsEvents: ["todo.status_updated", "todo.suggested"],
-    manifestVersion: 1
-  },
-  groceries: {
-    id: "groceries",
-    title: "Groceries & Meals",
-    description: "Grocery list by store plus the 14-day rolling meal plan.",
-    status: "empty",
-    boardOrder: 5,
-    suggestedFillPhase: 2,
-    visual: { icon: "\u{1F955}", theme: "amber", railLabel: "Meals", emptyStateCopy: "Meals and grocery runs gather here. Slot reserved." },
-    permissions: perms(["meal-bot", "cal"]),
-    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
-    deepLink: "opsalfamily://module/groceries",
-    migratesFromDecks: ["meals"],
-    currentSourceOfTruth: ["Shared Google Sheet (Groceries)", "Shared Google Calendar (meal plan)"],
-    emitsEvents: ["grocery.list_ready", "meal.plan_day_due"],
-    acceptsEvents: ["meal.plan_updated", "grocery.order_status"],
-    manifestVersion: 1
-  },
-  purchases: {
-    id: "purchases",
-    title: "Purchases & Sales",
-    description: "Things to buy, sell, or research (e.g., Marketplace listings handled by Mark).",
-    status: "empty",
-    boardOrder: 6,
-    suggestedFillPhase: 3,
-    visual: { icon: "\u{1F3F7}\uFE0F", theme: "violet", railLabel: "Buy/Sell", emptyStateCopy: "Buy and sell quests appear here. Slot reserved." },
-    permissions: perms(["mark", "chief-bot", "summer-boss-bot"]),
-    notifications: { defaultChannel: "bot_updates", respectQuietHours: true },
-    deepLink: "opsalfamily://module/purchases",
-    migratesFromDecks: ["horizon"],
-    currentSourceOfTruth: ["Shared Google Sheet (Family To-Do List, Purchase Goals)"],
-    emitsEvents: ["purchase.sell_requested", "purchase.buy_requested", "purchase.research_requested"],
-    acceptsEvents: ["listing.drafted", "listing.posted", "listing.sold", "purchase.status_updated"],
-    manifestVersion: 1
-  },
-  vacation: {
-    id: "vacation",
-    title: "Vacation & Trips",
-    description: "Trip planning, packing, and travel countdowns.",
-    status: "empty",
-    boardOrder: 7,
-    suggestedFillPhase: 7,
-    visual: { icon: "\u{1F690}", theme: "teal", railLabel: "Trips", emptyStateCopy: "Trip maps unfold here. Slot reserved." },
-    permissions: perms(["vacation-planner", "cal", "chief-bot"]),
-    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
-    deepLink: "opsalfamily://module/vacation",
-    migratesFromDecks: ["horizon"],
-    currentSourceOfTruth: ["Shared Google Calendar"],
-    emitsEvents: ["trip.planning_started"],
-    acceptsEvents: ["trip.itinerary_ready"],
-    manifestVersion: 1
-  },
-  retirement: {
-    id: "retirement",
-    title: "Retirement & Freedom",
-    description: "Long-range retirement plan (target age 53, work-back option) and financial freedom milestones.",
-    status: "empty",
-    boardOrder: 8,
-    suggestedFillPhase: 8,
-    visual: { icon: "\u{1F305}", theme: "indigo", railLabel: "Freedom", emptyStateCopy: "The long road to freedom is charted here. Slot reserved." },
-    permissions: perms(["ramit-bot", "chief-bot"]),
-    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
-    deepLink: "opsalfamily://module/retirement",
-    migratesFromDecks: ["money"],
-    currentSourceOfTruth: ["Monarch Money", "Retirement planning reports"],
-    emitsEvents: ["retirement.milestone_reached"],
-    acceptsEvents: ["retirement.projection_updated"],
-    manifestVersion: 1
-  }
-};
-var MODULE_STUBS = Object.fromEntries(
-  MODULE_SLOT_IDS.map((id) => [id, { manifest: MODULE_REGISTRY[id], stub: true }])
-);
-function isModuleSlotId(value) {
-  return MODULE_SLOT_IDS.includes(value);
-}
-
-// backend/src/api.ts
-init_auth();
-
-// backend/src/db.ts
-import fs from "node:fs";
-import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import pg from "pg";
-import { fileURLToPath } from "node:url";
-
 // backend/src/schema-text.ts
-var POSTGRES_SCHEMA = `-- =====================================================================
+var POSTGRES_SCHEMA, SQLITE_SCHEMA;
+var init_schema_text = __esm({
+  "backend/src/schema-text.ts"() {
+    POSTGRES_SCHEMA = `-- =====================================================================
 -- Opsal Family App \u2014 foundational relational schema (PostgreSQL 15+)
 -- ---------------------------------------------------------------------
 -- Foundation only: users, sessions, devices/push tokens, module slots,
@@ -1076,7 +903,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE TYPE person_id          AS ENUM ('bruce', 'summer');
 CREATE TYPE member_role        AS ENUM ('admin');
 CREATE TYPE client_platform    AS ENUM ('android', 'web_ipad', 'web_desktop', 'web_other');
-CREATE TYPE module_slot_id     AS ENUM ('goals', 'finance', 'homeschool', 'todos', 'groceries', 'purchases', 'vacation', 'retirement');
+CREATE TYPE module_slot_id     AS ENUM ('goals', 'finance', 'homeschool', 'todos', 'groceries', 'meals', 'purchases', 'vacation', 'retirement');
 CREATE TYPE module_slot_status AS ENUM ('empty', 'in_design', 'in_build', 'live', 'paused');
 CREATE TYPE actor_kind         AS ENUM ('person', 'bot', 'system');
 CREATE TYPE bot_status         AS ENUM ('active', 'planned', 'private', 'retired');
@@ -1178,10 +1005,11 @@ INSERT INTO module_slots (id, title, board_order, suggested_fill_phase) VALUES
   ('finance',    'Finance & Money Ladder',      2, 4),
   ('homeschool', 'Homeschool Studio',           3, 6),
   ('todos',      'Family To-Dos & Doable Wins', 4, 1),
-  ('groceries',  'Groceries & Meals',           5, 2),
-  ('purchases',  'Purchases & Sales',           6, 3),
-  ('vacation',   'Vacation & Trips',            7, 7),
-  ('retirement', 'Retirement & Freedom',        8, 8);
+  ('groceries',  'Grocery List',                5, 2),
+  ('meals',      'Meal Planning',               6, 2),
+  ('purchases',  'Purchases & Sales',           7, 3),
+  ('vacation',   'Vacation & Trips',            8, 7),
+  ('retirement', 'Retirement & Freedom',        9, 8);
 
 -- Generic per-slot items so early modules and bot write-backs have a home
 -- before a module defines its own tables. Module-specific columns go in data.
@@ -1211,7 +1039,7 @@ CREATE INDEX module_items_tags_idx ON module_items USING gin (tags);
 -- Shared board layout (order, hidden slots, theme). Editable by either admin.
 CREATE TABLE board_layout (
   id              smallint PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  slot_order      module_slot_id[] NOT NULL DEFAULT ARRAY['goals','finance','homeschool','todos','groceries','purchases','vacation','retirement']::module_slot_id[],
+  slot_order      module_slot_id[] NOT NULL DEFAULT ARRAY['goals','finance','homeschool','todos','groceries','meals','purchases','vacation','retirement']::module_slot_id[],
   hidden_slots    module_slot_id[] NOT NULL DEFAULT '{}',
   theme           jsonb NOT NULL DEFAULT '{}'::jsonb,
   version         integer NOT NULL DEFAULT 1,
@@ -1491,10 +1319,16 @@ CREATE TRIGGER audit_log_no_update_delete
   BEFORE UPDATE OR DELETE ON audit_log
   FOR EACH ROW EXECUTE FUNCTION audit_log_immutable();
 `;
-var SQLITE_SCHEMA = "-- SQLite / local-dev equivalent of backend/schema.sql\nPRAGMA foreign_keys = ON;\n\nCREATE TABLE IF NOT EXISTS users (\n  id            TEXT PRIMARY KEY,\n  display_name  TEXT NOT NULL,\n  login_email   TEXT UNIQUE,\n  role          TEXT NOT NULL DEFAULT 'admin',\n  full_admin    INTEGER NOT NULL DEFAULT 1 CHECK (full_admin = 1),\n  timezone      TEXT NOT NULL DEFAULT 'America/Los_Angeles',\n  created_at    TEXT NOT NULL DEFAULT (datetime('now'))\n);\n\nCREATE TABLE IF NOT EXISTS sessions (\n  id           TEXT PRIMARY KEY,\n  user_id      TEXT NOT NULL REFERENCES users(id),\n  device_id    TEXT,\n  platform     TEXT NOT NULL,\n  auth_method  TEXT NOT NULL,\n  token_hash   TEXT NOT NULL UNIQUE,\n  issued_at    TEXT NOT NULL,\n  expires_at   TEXT NOT NULL,\n  revoked_at   TEXT\n);\n\nCREATE TABLE IF NOT EXISTS devices (\n  id                TEXT PRIMARY KEY,\n  owner_id          TEXT NOT NULL REFERENCES users(id),\n  platform          TEXT NOT NULL CHECK (platform IN ('android', 'web')),\n  push_token        TEXT UNIQUE,\n  app_version       TEXT,\n  os_version        TEXT,\n  device_model      TEXT,\n  enabled_channels  TEXT NOT NULL,\n  registered_at     TEXT NOT NULL,\n  last_seen_at      TEXT NOT NULL,\n  invalidated_at    TEXT\n);\n\nCREATE TABLE IF NOT EXISTS quiet_hours_policies (\n  user_id         TEXT PRIMARY KEY REFERENCES users(id),\n  enabled         INTEGER NOT NULL DEFAULT 1,\n  timezone        TEXT NOT NULL DEFAULT 'America/Los_Angeles',\n  windows         TEXT NOT NULL,\n  behavior        TEXT NOT NULL DEFAULT 'hold_until_end',\n  allow_channels  TEXT NOT NULL,\n  shift_aware     INTEGER NOT NULL DEFAULT 0,\n  updated_by      TEXT REFERENCES users(id),\n  updated_at      TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS module_slots (\n  id                     TEXT PRIMARY KEY,\n  title                  TEXT NOT NULL,\n  description            TEXT,\n  status                 TEXT NOT NULL DEFAULT 'empty',\n  board_order            INTEGER NOT NULL UNIQUE,\n  suggested_fill_phase   INTEGER,\n  visual                 TEXT NOT NULL DEFAULT '{}',\n  permissions            TEXT NOT NULL DEFAULT '{}',\n  notifications          TEXT NOT NULL DEFAULT '{}',\n  config                 TEXT NOT NULL DEFAULT '{}',\n  manifest_version       INTEGER NOT NULL DEFAULT 1,\n  version                INTEGER NOT NULL DEFAULT 1,\n  updated_by_kind        TEXT,\n  updated_by_person      TEXT REFERENCES users(id),\n  updated_by_bot         TEXT,\n  updated_at             TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS module_items (\n  id                 TEXT PRIMARY KEY,\n  slot_id            TEXT NOT NULL REFERENCES module_slots(id),\n  kind               TEXT NOT NULL DEFAULT 'item',\n  title              TEXT NOT NULL,\n  status             TEXT NOT NULL DEFAULT 'open',\n  tags               TEXT NOT NULL DEFAULT '[]',\n  data               TEXT NOT NULL DEFAULT '{}',\n  owner_id           TEXT REFERENCES users(id),\n  version            INTEGER NOT NULL DEFAULT 1,\n  created_by_kind    TEXT NOT NULL,\n  created_by_person  TEXT REFERENCES users(id),\n  created_by_bot     TEXT,\n  updated_by_kind    TEXT NOT NULL,\n  updated_by_person  TEXT REFERENCES users(id),\n  updated_by_bot     TEXT,\n  created_at         TEXT NOT NULL,\n  updated_at         TEXT NOT NULL,\n  deleted_at         TEXT\n);\n\nCREATE TABLE IF NOT EXISTS board_layout (\n  id              INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  slot_order      TEXT NOT NULL,\n  hidden_slots    TEXT NOT NULL DEFAULT '[]',\n  theme           TEXT NOT NULL DEFAULT '{}',\n  version         INTEGER NOT NULL DEFAULT 1,\n  updated_by      TEXT REFERENCES users(id),\n  updated_at      TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_sources (\n  id                   TEXT PRIMARY KEY,\n  display_name         TEXT NOT NULL,\n  owner                TEXT NOT NULL DEFAULT 'family',\n  status               TEXT NOT NULL DEFAULT 'planned',\n  transport            TEXT NOT NULL DEFAULT 'webhook_push',\n  writable_slots       TEXT NOT NULL DEFAULT '[]',\n  allowed_event_types  TEXT NOT NULL DEFAULT '[]',\n  default_autonomy     TEXT NOT NULL DEFAULT 'prep_and_show',\n  credential_ref       TEXT,\n  webhook_url          TEXT,\n  notes                TEXT,\n  created_at           TEXT NOT NULL,\n  updated_at           TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_webhook_receipts (\n  bot_id           TEXT NOT NULL REFERENCES bot_sources(id),\n  idempotency_key  TEXT NOT NULL,\n  received_at      TEXT NOT NULL,\n  PRIMARY KEY (bot_id, idempotency_key)\n);\n\nCREATE TABLE IF NOT EXISTS bus_events (\n  id               TEXT PRIMARY KEY,\n  type             TEXT NOT NULL,\n  direction        TEXT NOT NULL DEFAULT 'inbound_to_hub',\n  status           TEXT NOT NULL DEFAULT 'received',\n  source_kind      TEXT NOT NULL,\n  source_person    TEXT REFERENCES users(id),\n  source_bot       TEXT REFERENCES bot_sources(id),\n  source_surface   TEXT,\n  module_slot      TEXT REFERENCES module_slots(id),\n  payload          TEXT NOT NULL DEFAULT '{}',\n  tags             TEXT NOT NULL DEFAULT '[]',\n  actor_kind       TEXT NOT NULL,\n  actor_person     TEXT REFERENCES users(id),\n  actor_bot        TEXT REFERENCES bot_sources(id),\n  autonomy_tier    TEXT NOT NULL DEFAULT 'prep_and_show',\n  correlation_id   TEXT NOT NULL,\n  causation_id     TEXT REFERENCES bus_events(id),\n  idempotency_key  TEXT,\n  occurred_at      TEXT NOT NULL,\n  received_at      TEXT NOT NULL,\n  schema_version   INTEGER NOT NULL DEFAULT 1\n);\n\nCREATE TABLE IF NOT EXISTS routing_rules (\n  id                  TEXT PRIMARY KEY,\n  name                TEXT NOT NULL,\n  enabled             INTEGER NOT NULL DEFAULT 1,\n  priority            INTEGER NOT NULL DEFAULT 100,\n  match               TEXT NOT NULL,\n  target_kind         TEXT NOT NULL,\n  target_bot          TEXT REFERENCES bot_sources(id),\n  target_notify       TEXT NOT NULL DEFAULT '[]',\n  autonomy_tier       TEXT NOT NULL DEFAULT 'prep_and_show',\n  approval_policy     TEXT,\n  continue_matching   INTEGER NOT NULL DEFAULT 0,\n  max_chain_depth     INTEGER NOT NULL DEFAULT 3,\n  notes               TEXT,\n  updated_by          TEXT REFERENCES users(id),\n  updated_at          TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_dispatches (\n  id                  TEXT PRIMARY KEY,\n  event_id            TEXT NOT NULL REFERENCES bus_events(id),\n  correlation_id      TEXT NOT NULL,\n  routing_rule_id     TEXT REFERENCES routing_rules(id),\n  target_bot          TEXT NOT NULL REFERENCES bot_sources(id),\n  parent_dispatch_id  TEXT REFERENCES bot_dispatches(id),\n  chain_depth         INTEGER NOT NULL DEFAULT 0,\n  autonomy_tier       TEXT NOT NULL,\n  approval_policy     TEXT,\n  status              TEXT NOT NULL DEFAULT 'queued',\n  instruction         TEXT NOT NULL DEFAULT '{}',\n  prepared_result     TEXT,\n  result              TEXT,\n  attempts            INTEGER NOT NULL DEFAULT 0,\n  last_error          TEXT,\n  created_at          TEXT NOT NULL,\n  updated_at          TEXT NOT NULL,\n  dispatched_at       TEXT,\n  completed_at        TEXT,\n  approval_expires_at TEXT\n);\n\nCREATE TABLE IF NOT EXISTS dispatch_status_history (\n  id            INTEGER PRIMARY KEY AUTOINCREMENT,\n  dispatch_id   TEXT NOT NULL REFERENCES bot_dispatches(id) ON DELETE CASCADE,\n  from_status   TEXT,\n  to_status     TEXT NOT NULL,\n  actor_kind    TEXT NOT NULL,\n  actor_person  TEXT REFERENCES users(id),\n  actor_bot     TEXT REFERENCES bot_sources(id),\n  note          TEXT,\n  at            TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS dispatch_approvals (\n  id           TEXT PRIMARY KEY,\n  dispatch_id  TEXT NOT NULL REFERENCES bot_dispatches(id) ON DELETE CASCADE,\n  decided_by   TEXT NOT NULL REFERENCES users(id),\n  decision     TEXT NOT NULL,\n  note         TEXT,\n  decided_via  TEXT NOT NULL DEFAULT 'web',\n  chosen_option TEXT,\n  decided_at   TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS notification_rules (\n  id               TEXT PRIMARY KEY,\n  name             TEXT NOT NULL,\n  enabled          INTEGER NOT NULL DEFAULT 1,\n  trigger_event    TEXT NOT NULL,\n  module_slot      TEXT REFERENCES module_slots(id),\n  channel          TEXT NOT NULL,\n  recipients       TEXT NOT NULL DEFAULT 'both',\n  title_template   TEXT NOT NULL,\n  body_template    TEXT NOT NULL,\n  deep_link        TEXT,\n  updated_by       TEXT REFERENCES users(id),\n  updated_at       TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS notification_deliveries (\n  id               TEXT PRIMARY KEY,\n  device_id        TEXT REFERENCES devices(id) ON DELETE SET NULL,\n  recipient        TEXT NOT NULL REFERENCES users(id),\n  channel          TEXT NOT NULL,\n  payload          TEXT NOT NULL,\n  correlation_id   TEXT,\n  state            TEXT NOT NULL DEFAULT 'pending',\n  deliver_after    TEXT,\n  fcm_message_id   TEXT,\n  error            TEXT,\n  created_at       TEXT NOT NULL,\n  sent_at          TEXT\n);\n\nCREATE TABLE IF NOT EXISTS morning_brief_standups (\n  id            TEXT PRIMARY KEY,\n  brief_date    TEXT NOT NULL,\n  bot_id        TEXT NOT NULL REFERENCES bot_sources(id),\n  submission    TEXT NOT NULL,\n  submitted_at  TEXT NOT NULL,\n  UNIQUE (brief_date, bot_id)\n);\n\nCREATE TABLE IF NOT EXISTS morning_briefs (\n  id                 TEXT PRIMARY KEY,\n  brief_date         TEXT NOT NULL UNIQUE,\n  status             TEXT NOT NULL DEFAULT 'collecting',\n  sections           TEXT NOT NULL DEFAULT '[]',\n  received_from      TEXT NOT NULL DEFAULT '[]',\n  missing_from       TEXT NOT NULL DEFAULT '[]',\n  short_text         TEXT,\n  voice_script       TEXT,\n  voice_audio_url    TEXT,\n  voice_status       TEXT,\n  assembled_at       TEXT,\n  published_at       TEXT,\n  acknowledged_by    TEXT NOT NULL DEFAULT '[]'\n);\n\nCREATE TABLE IF NOT EXISTS audit_log (\n  id             INTEGER PRIMARY KEY AUTOINCREMENT,\n  at             TEXT NOT NULL,\n  actor_kind     TEXT NOT NULL,\n  actor_person   TEXT REFERENCES users(id),\n  actor_bot      TEXT REFERENCES bot_sources(id),\n  actor_system   TEXT,\n  action         TEXT NOT NULL,\n  entity_type    TEXT NOT NULL,\n  entity_id      TEXT NOT NULL,\n  module_slot    TEXT REFERENCES module_slots(id),\n  via            TEXT NOT NULL,\n  before_state   TEXT,\n  after_state    TEXT,\n  summary        TEXT NOT NULL\n);\n\nCREATE TRIGGER IF NOT EXISTS audit_log_no_update\nBEFORE UPDATE ON audit_log\nBEGIN\n  SELECT RAISE(ABORT, 'audit_log is append-only');\nEND;\n\nCREATE TRIGGER IF NOT EXISTS audit_log_no_delete\nBEFORE DELETE ON audit_log\nBEGIN\n  SELECT RAISE(ABORT, 'audit_log is append-only');\nEND;\n";
+    SQLITE_SCHEMA = "-- SQLite / local-dev equivalent of backend/schema.sql\nPRAGMA foreign_keys = ON;\n\nCREATE TABLE IF NOT EXISTS users (\n  id            TEXT PRIMARY KEY,\n  display_name  TEXT NOT NULL,\n  login_email   TEXT UNIQUE,\n  role          TEXT NOT NULL DEFAULT 'admin',\n  full_admin    INTEGER NOT NULL DEFAULT 1 CHECK (full_admin = 1),\n  timezone      TEXT NOT NULL DEFAULT 'America/Los_Angeles',\n  created_at    TEXT NOT NULL DEFAULT (datetime('now'))\n);\n\nCREATE TABLE IF NOT EXISTS sessions (\n  id           TEXT PRIMARY KEY,\n  user_id      TEXT NOT NULL REFERENCES users(id),\n  device_id    TEXT,\n  platform     TEXT NOT NULL,\n  auth_method  TEXT NOT NULL,\n  token_hash   TEXT NOT NULL UNIQUE,\n  issued_at    TEXT NOT NULL,\n  expires_at   TEXT NOT NULL,\n  revoked_at   TEXT\n);\n\nCREATE TABLE IF NOT EXISTS devices (\n  id                TEXT PRIMARY KEY,\n  owner_id          TEXT NOT NULL REFERENCES users(id),\n  platform          TEXT NOT NULL CHECK (platform IN ('android', 'web')),\n  push_token        TEXT UNIQUE,\n  app_version       TEXT,\n  os_version        TEXT,\n  device_model      TEXT,\n  enabled_channels  TEXT NOT NULL,\n  registered_at     TEXT NOT NULL,\n  last_seen_at      TEXT NOT NULL,\n  invalidated_at    TEXT\n);\n\nCREATE TABLE IF NOT EXISTS quiet_hours_policies (\n  user_id         TEXT PRIMARY KEY REFERENCES users(id),\n  enabled         INTEGER NOT NULL DEFAULT 1,\n  timezone        TEXT NOT NULL DEFAULT 'America/Los_Angeles',\n  windows         TEXT NOT NULL,\n  behavior        TEXT NOT NULL DEFAULT 'hold_until_end',\n  allow_channels  TEXT NOT NULL,\n  shift_aware     INTEGER NOT NULL DEFAULT 0,\n  updated_by      TEXT REFERENCES users(id),\n  updated_at      TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS module_slots (\n  id                     TEXT PRIMARY KEY,\n  title                  TEXT NOT NULL,\n  description            TEXT,\n  status                 TEXT NOT NULL DEFAULT 'empty',\n  board_order            INTEGER NOT NULL UNIQUE,\n  suggested_fill_phase   INTEGER,\n  visual                 TEXT NOT NULL DEFAULT '{}',\n  permissions            TEXT NOT NULL DEFAULT '{}',\n  notifications          TEXT NOT NULL DEFAULT '{}',\n  config                 TEXT NOT NULL DEFAULT '{}',\n  manifest_version       INTEGER NOT NULL DEFAULT 1,\n  version                INTEGER NOT NULL DEFAULT 1,\n  updated_by_kind        TEXT,\n  updated_by_person      TEXT REFERENCES users(id),\n  updated_by_bot         TEXT,\n  updated_at             TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS module_items (\n  id                 TEXT PRIMARY KEY,\n  slot_id            TEXT NOT NULL REFERENCES module_slots(id),\n  kind               TEXT NOT NULL DEFAULT 'item',\n  title              TEXT NOT NULL,\n  status             TEXT NOT NULL DEFAULT 'open',\n  tags               TEXT NOT NULL DEFAULT '[]',\n  data               TEXT NOT NULL DEFAULT '{}',\n  owner_id           TEXT REFERENCES users(id),\n  version            INTEGER NOT NULL DEFAULT 1,\n  created_by_kind    TEXT NOT NULL,\n  created_by_person  TEXT REFERENCES users(id),\n  created_by_bot     TEXT,\n  updated_by_kind    TEXT NOT NULL,\n  updated_by_person  TEXT REFERENCES users(id),\n  updated_by_bot     TEXT,\n  created_at         TEXT NOT NULL,\n  updated_at         TEXT NOT NULL,\n  deleted_at         TEXT\n);\n\nCREATE TABLE IF NOT EXISTS board_layout (\n  id              INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),\n  slot_order      TEXT NOT NULL,\n  hidden_slots    TEXT NOT NULL DEFAULT '[]',\n  theme           TEXT NOT NULL DEFAULT '{}',\n  version         INTEGER NOT NULL DEFAULT 1,\n  updated_by      TEXT REFERENCES users(id),\n  updated_at      TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_sources (\n  id                   TEXT PRIMARY KEY,\n  display_name         TEXT NOT NULL,\n  owner                TEXT NOT NULL DEFAULT 'family',\n  status               TEXT NOT NULL DEFAULT 'planned',\n  transport            TEXT NOT NULL DEFAULT 'webhook_push',\n  writable_slots       TEXT NOT NULL DEFAULT '[]',\n  allowed_event_types  TEXT NOT NULL DEFAULT '[]',\n  default_autonomy     TEXT NOT NULL DEFAULT 'prep_and_show',\n  credential_ref       TEXT,\n  webhook_url          TEXT,\n  notes                TEXT,\n  created_at           TEXT NOT NULL,\n  updated_at           TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_webhook_receipts (\n  bot_id           TEXT NOT NULL REFERENCES bot_sources(id),\n  idempotency_key  TEXT NOT NULL,\n  received_at      TEXT NOT NULL,\n  PRIMARY KEY (bot_id, idempotency_key)\n);\n\nCREATE TABLE IF NOT EXISTS bus_events (\n  id               TEXT PRIMARY KEY,\n  type             TEXT NOT NULL,\n  direction        TEXT NOT NULL DEFAULT 'inbound_to_hub',\n  status           TEXT NOT NULL DEFAULT 'received',\n  source_kind      TEXT NOT NULL,\n  source_person    TEXT REFERENCES users(id),\n  source_bot       TEXT REFERENCES bot_sources(id),\n  source_surface   TEXT,\n  module_slot      TEXT REFERENCES module_slots(id),\n  payload          TEXT NOT NULL DEFAULT '{}',\n  tags             TEXT NOT NULL DEFAULT '[]',\n  actor_kind       TEXT NOT NULL,\n  actor_person     TEXT REFERENCES users(id),\n  actor_bot        TEXT REFERENCES bot_sources(id),\n  autonomy_tier    TEXT NOT NULL DEFAULT 'prep_and_show',\n  correlation_id   TEXT NOT NULL,\n  causation_id     TEXT REFERENCES bus_events(id),\n  idempotency_key  TEXT,\n  occurred_at      TEXT NOT NULL,\n  received_at      TEXT NOT NULL,\n  schema_version   INTEGER NOT NULL DEFAULT 1\n);\n\nCREATE TABLE IF NOT EXISTS routing_rules (\n  id                  TEXT PRIMARY KEY,\n  name                TEXT NOT NULL,\n  enabled             INTEGER NOT NULL DEFAULT 1,\n  priority            INTEGER NOT NULL DEFAULT 100,\n  match               TEXT NOT NULL,\n  target_kind         TEXT NOT NULL,\n  target_bot          TEXT REFERENCES bot_sources(id),\n  target_notify       TEXT NOT NULL DEFAULT '[]',\n  autonomy_tier       TEXT NOT NULL DEFAULT 'prep_and_show',\n  approval_policy     TEXT,\n  continue_matching   INTEGER NOT NULL DEFAULT 0,\n  max_chain_depth     INTEGER NOT NULL DEFAULT 3,\n  notes               TEXT,\n  updated_by          TEXT REFERENCES users(id),\n  updated_at          TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS bot_dispatches (\n  id                  TEXT PRIMARY KEY,\n  event_id            TEXT NOT NULL REFERENCES bus_events(id),\n  correlation_id      TEXT NOT NULL,\n  routing_rule_id     TEXT REFERENCES routing_rules(id),\n  target_bot          TEXT NOT NULL REFERENCES bot_sources(id),\n  parent_dispatch_id  TEXT REFERENCES bot_dispatches(id),\n  chain_depth         INTEGER NOT NULL DEFAULT 0,\n  autonomy_tier       TEXT NOT NULL,\n  approval_policy     TEXT,\n  status              TEXT NOT NULL DEFAULT 'queued',\n  instruction         TEXT NOT NULL DEFAULT '{}',\n  prepared_result     TEXT,\n  result              TEXT,\n  attempts            INTEGER NOT NULL DEFAULT 0,\n  last_error          TEXT,\n  created_at          TEXT NOT NULL,\n  updated_at          TEXT NOT NULL,\n  dispatched_at       TEXT,\n  completed_at        TEXT,\n  approval_expires_at TEXT\n);\n\nCREATE TABLE IF NOT EXISTS dispatch_status_history (\n  id            INTEGER PRIMARY KEY AUTOINCREMENT,\n  dispatch_id   TEXT NOT NULL REFERENCES bot_dispatches(id) ON DELETE CASCADE,\n  from_status   TEXT,\n  to_status     TEXT NOT NULL,\n  actor_kind    TEXT NOT NULL,\n  actor_person  TEXT REFERENCES users(id),\n  actor_bot     TEXT REFERENCES bot_sources(id),\n  note          TEXT,\n  at            TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS dispatch_approvals (\n  id           TEXT PRIMARY KEY,\n  dispatch_id  TEXT NOT NULL REFERENCES bot_dispatches(id) ON DELETE CASCADE,\n  decided_by   TEXT NOT NULL REFERENCES users(id),\n  decision     TEXT NOT NULL,\n  note         TEXT,\n  decided_via  TEXT NOT NULL DEFAULT 'web',\n  chosen_option TEXT,\n  decided_at   TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS notification_rules (\n  id               TEXT PRIMARY KEY,\n  name             TEXT NOT NULL,\n  enabled          INTEGER NOT NULL DEFAULT 1,\n  trigger_event    TEXT NOT NULL,\n  module_slot      TEXT REFERENCES module_slots(id),\n  channel          TEXT NOT NULL,\n  recipients       TEXT NOT NULL DEFAULT 'both',\n  title_template   TEXT NOT NULL,\n  body_template    TEXT NOT NULL,\n  deep_link        TEXT,\n  updated_by       TEXT REFERENCES users(id),\n  updated_at       TEXT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS notification_deliveries (\n  id               TEXT PRIMARY KEY,\n  device_id        TEXT REFERENCES devices(id) ON DELETE SET NULL,\n  recipient        TEXT NOT NULL REFERENCES users(id),\n  channel          TEXT NOT NULL,\n  payload          TEXT NOT NULL,\n  correlation_id   TEXT,\n  state            TEXT NOT NULL DEFAULT 'pending',\n  deliver_after    TEXT,\n  fcm_message_id   TEXT,\n  error            TEXT,\n  created_at       TEXT NOT NULL,\n  sent_at          TEXT\n);\n\nCREATE TABLE IF NOT EXISTS morning_brief_standups (\n  id            TEXT PRIMARY KEY,\n  brief_date    TEXT NOT NULL,\n  bot_id        TEXT NOT NULL REFERENCES bot_sources(id),\n  submission    TEXT NOT NULL,\n  submitted_at  TEXT NOT NULL,\n  UNIQUE (brief_date, bot_id)\n);\n\nCREATE TABLE IF NOT EXISTS morning_briefs (\n  id                 TEXT PRIMARY KEY,\n  brief_date         TEXT NOT NULL UNIQUE,\n  status             TEXT NOT NULL DEFAULT 'collecting',\n  sections           TEXT NOT NULL DEFAULT '[]',\n  received_from      TEXT NOT NULL DEFAULT '[]',\n  missing_from       TEXT NOT NULL DEFAULT '[]',\n  short_text         TEXT,\n  voice_script       TEXT,\n  voice_audio_url    TEXT,\n  voice_status       TEXT,\n  assembled_at       TEXT,\n  published_at       TEXT,\n  acknowledged_by    TEXT NOT NULL DEFAULT '[]'\n);\n\nCREATE TABLE IF NOT EXISTS audit_log (\n  id             INTEGER PRIMARY KEY AUTOINCREMENT,\n  at             TEXT NOT NULL,\n  actor_kind     TEXT NOT NULL,\n  actor_person   TEXT REFERENCES users(id),\n  actor_bot      TEXT REFERENCES bot_sources(id),\n  actor_system   TEXT,\n  action         TEXT NOT NULL,\n  entity_type    TEXT NOT NULL,\n  entity_id      TEXT NOT NULL,\n  module_slot    TEXT REFERENCES module_slots(id),\n  via            TEXT NOT NULL,\n  before_state   TEXT,\n  after_state    TEXT,\n  summary        TEXT NOT NULL\n);\n\nCREATE TRIGGER IF NOT EXISTS audit_log_no_update\nBEFORE UPDATE ON audit_log\nBEGIN\n  SELECT RAISE(ABORT, 'audit_log is append-only');\nEND;\n\nCREATE TRIGGER IF NOT EXISTS audit_log_no_delete\nBEFORE DELETE ON audit_log\nBEGIN\n  SELECT RAISE(ABORT, 'audit_log is append-only');\nEND;\n";
+  }
+});
 
 // backend/src/db.ts
-var ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+import fs from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import pg from "pg";
+import { fileURLToPath } from "node:url";
 function sqliteParams(params) {
   return params.map((value) => {
     if (typeof value === "boolean") return value ? 1 : 0;
@@ -1506,55 +1340,6 @@ function toPg(sql) {
   let i = 0;
   return sql.replace(/\?/g, () => `$${++i}`);
 }
-var SqliteDb = class {
-  constructor(db) {
-    this.db = db;
-  }
-  db;
-  dialect = "sqlite";
-  async exec(sql) {
-    this.db.exec(sql);
-  }
-  async query(sql, params = []) {
-    const stmt = this.db.prepare(sql);
-    return stmt.all(...sqliteParams(params));
-  }
-  async queryOne(sql, params = []) {
-    const stmt = this.db.prepare(sql);
-    return stmt.get(...sqliteParams(params)) ?? void 0;
-  }
-  async run(sql, params = []) {
-    const stmt = this.db.prepare(sql);
-    stmt.run(...sqliteParams(params));
-  }
-  async close() {
-    this.db.close();
-  }
-};
-var PostgresDb = class {
-  constructor(pool) {
-    this.pool = pool;
-  }
-  pool;
-  dialect = "postgres";
-  async exec(sql) {
-    await this.pool.query(sql);
-  }
-  async query(sql, params = []) {
-    const result = await this.pool.query(toPg(sql), params);
-    return result.rows;
-  }
-  async queryOne(sql, params = []) {
-    const rows = await this.query(sql, params);
-    return rows[0];
-  }
-  async run(sql, params = []) {
-    await this.pool.query(toPg(sql), params);
-  }
-  async close() {
-    await this.pool.end();
-  }
-};
 function sqlitePath() {
   if (process.env.SQLITE_PATH) return process.env.SQLITE_PATH;
   const preferred = path.join(ROOT, "data", "opsal-family.sqlite");
@@ -1588,6 +1373,7 @@ async function openDatabase() {
         secret text NOT NULL
       );
     `);
+    await db2.exec(`ALTER TYPE module_slot_id ADD VALUE IF NOT EXISTS 'meals'`);
     return db2;
   }
   const file = sqlitePath();
@@ -1608,9 +1394,64 @@ function jsonParam(db, value) {
   void db;
   return JSON.stringify(value ?? null);
 }
+var ROOT, SqliteDb, PostgresDb;
+var init_db = __esm({
+  "backend/src/db.ts"() {
+    init_schema_text();
+    ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+    SqliteDb = class {
+      constructor(db) {
+        this.db = db;
+      }
+      db;
+      dialect = "sqlite";
+      async exec(sql) {
+        this.db.exec(sql);
+      }
+      async query(sql, params = []) {
+        const stmt = this.db.prepare(sql);
+        return stmt.all(...sqliteParams(params));
+      }
+      async queryOne(sql, params = []) {
+        const stmt = this.db.prepare(sql);
+        return stmt.get(...sqliteParams(params)) ?? void 0;
+      }
+      async run(sql, params = []) {
+        const stmt = this.db.prepare(sql);
+        stmt.run(...sqliteParams(params));
+      }
+      async close() {
+        this.db.close();
+      }
+    };
+    PostgresDb = class {
+      constructor(pool) {
+        this.pool = pool;
+      }
+      pool;
+      dialect = "postgres";
+      async exec(sql) {
+        await this.pool.query(sql);
+      }
+      async query(sql, params = []) {
+        const result = await this.pool.query(toPg(sql), params);
+        return result.rows;
+      }
+      async queryOne(sql, params = []) {
+        const rows = await this.query(sql, params);
+        return rows[0];
+      }
+      async run(sql, params = []) {
+        await this.pool.query(toPg(sql), params);
+      }
+      async close() {
+        await this.pool.end();
+      }
+    };
+  }
+});
 
 // backend/src/audit.ts
-init_util();
 async function writeAudit(db, entry) {
   await db.run(
     `INSERT INTO audit_log (at, actor_kind, actor_person, actor_bot, actor_system, action, entity_type, entity_id, module_slot, via, before_state, after_state, summary)
@@ -1635,112 +1476,97 @@ async function writeAudit(db, entry) {
 function personActor(personId) {
   return { kind: "person", personId };
 }
+var init_audit = __esm({
+  "backend/src/audit.ts"() {
+    init_db();
+    init_util();
+  }
+});
 
-// shared/bot-bridge.ts
-var BOT_SOURCES = [
-  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot."], defaultAutonomy: "prep_and_show" },
-  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
-  { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
-  { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
-  { id: "ramit-bot", displayName: "Ramit Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["finance", "retirement"], allowedEventTypes: ["brief.", "finance.", "retirement."], defaultAutonomy: "prep_and_show" },
-  { id: "homeschool-bot", displayName: "Homeschool Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["homeschool"], allowedEventTypes: ["brief.", "homeschool."], defaultAutonomy: "prep_and_show" },
-  { id: "mark", displayName: "Mark", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "purchases"], allowedEventTypes: ["brief.", "todo.", "purchase.", "listing."], defaultAutonomy: "prep_and_show", notes: "Buying and selling. Cannot read Summer's Boss Bot chats, so route its to-dos through the shared Family To-Do List." },
-  { id: "scratch-pad", displayName: "Scratch Pad", owner: "bruce", status: "private", transport: "manual_relay", writableSlots: [], allowedEventTypes: ["idea.promoted"], defaultAutonomy: "always_ask", notes: 'Private riff space. Only emits idea.promoted after Bruce explicitly says "promote this"; then Bruce and Chief Bot decide together.' },
-  { id: "vacation-planner", displayName: "Vacation Planner", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["vacation"], allowedEventTypes: ["brief.", "trip."], defaultAutonomy: "prep_and_show" },
-  { id: "maintenance", displayName: "Maintenance", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos"], allowedEventTypes: ["brief.", "maintenance.", "todo."], defaultAutonomy: "prep_and_show" },
-  { id: "healthcare", displayName: "Healthcare", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos", "goals"], allowedEventTypes: ["brief.", "health.", "appointment."], defaultAutonomy: "always_ask" },
-  { id: "call-bot", displayName: "Call Bot", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos"], allowedEventTypes: ["call.", "appointment."], defaultAutonomy: "always_ask", notes: "Places phone calls on the family's behalf; always human-approved before dialing." }
-];
-var DEFAULT_BRIEF_SCHEDULE = {
-  timezone: "America/Los_Angeles",
-  standupDeadline: "05:30",
-  assembleAt: "05:45",
-  publishBy: "06:00",
-  expectedSpecialists: ["cal", "meal-bot", "ramit-bot", "homeschool-bot", "mark", "summer-boss-bot", "chief-bot"]
-};
+// shared/notifications.ts
+var NOTIFICATION_CHANNELS, DEFAULT_QUIET_HOURS;
+var init_notifications = __esm({
+  "shared/notifications.ts"() {
+    NOTIFICATION_CHANNELS = {
+      urgent: {
+        id: "urgent",
+        name: "Urgent",
+        description: "Time-critical family alerts that should reach you right away.",
+        importance: "high",
+        sound: "alert",
+        vibration: true,
+        headsUp: true,
+        bypassQuietHours: true,
+        lockScreenVisibility: "private"
+      },
+      approvals: {
+        id: "approvals",
+        name: "Approvals",
+        description: "A bot prepared something that needs a yes or no (prep & show / always ask).",
+        importance: "high",
+        sound: "default",
+        vibration: true,
+        headsUp: true,
+        bypassQuietHours: false,
+        lockScreenVisibility: "private"
+      },
+      morning_brief: {
+        id: "morning_brief",
+        name: "Morning Meeting Brief",
+        description: "The daily unified brief, ready before 6:00 AM PT.",
+        importance: "default",
+        sound: "soft",
+        vibration: false,
+        headsUp: false,
+        bypassQuietHours: false,
+        lockScreenVisibility: "private"
+      },
+      bot_updates: {
+        id: "bot_updates",
+        name: "Bot updates",
+        description: "Status flowing back from bots (listing posted, appointment booked, and so on).",
+        importance: "default",
+        sound: "default",
+        vibration: true,
+        headsUp: false,
+        bypassQuietHours: false,
+        lockScreenVisibility: "private"
+      },
+      gentle_nudge: {
+        id: "gentle_nudge",
+        name: "Gentle nudges",
+        description: "Low-pressure reminders and 1\u20132 doable wins.",
+        importance: "low",
+        sound: "none",
+        vibration: false,
+        headsUp: false,
+        bypassQuietHours: false,
+        lockScreenVisibility: "private"
+      }
+    };
+    DEFAULT_QUIET_HOURS = {
+      bruce: {
+        personId: "bruce",
+        enabled: true,
+        timezone: "America/Los_Angeles",
+        windows: [{ days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], start: "21:30", end: "06:00" }],
+        behavior: "hold_until_end",
+        allowChannels: ["urgent"]
+      },
+      summer: {
+        personId: "summer",
+        enabled: true,
+        timezone: "America/Los_Angeles",
+        windows: [{ days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], start: "21:30", end: "06:00" }],
+        behavior: "hold_until_end",
+        allowChannels: ["urgent"]
+      }
+    };
+  }
+});
 
 // backend/src/push.ts
 import crypto3 from "node:crypto";
-
-// shared/notifications.ts
-var NOTIFICATION_CHANNELS = {
-  urgent: {
-    id: "urgent",
-    name: "Urgent",
-    description: "Time-critical family alerts that should reach you right away.",
-    importance: "high",
-    sound: "alert",
-    vibration: true,
-    headsUp: true,
-    bypassQuietHours: true,
-    lockScreenVisibility: "private"
-  },
-  approvals: {
-    id: "approvals",
-    name: "Approvals",
-    description: "A bot prepared something that needs a yes or no (prep & show / always ask).",
-    importance: "high",
-    sound: "default",
-    vibration: true,
-    headsUp: true,
-    bypassQuietHours: false,
-    lockScreenVisibility: "private"
-  },
-  morning_brief: {
-    id: "morning_brief",
-    name: "Morning Meeting Brief",
-    description: "The daily unified brief, ready before 6:00 AM PT.",
-    importance: "default",
-    sound: "soft",
-    vibration: false,
-    headsUp: false,
-    bypassQuietHours: false,
-    lockScreenVisibility: "private"
-  },
-  bot_updates: {
-    id: "bot_updates",
-    name: "Bot updates",
-    description: "Status flowing back from bots (listing posted, appointment booked, and so on).",
-    importance: "default",
-    sound: "default",
-    vibration: true,
-    headsUp: false,
-    bypassQuietHours: false,
-    lockScreenVisibility: "private"
-  },
-  gentle_nudge: {
-    id: "gentle_nudge",
-    name: "Gentle nudges",
-    description: "Low-pressure reminders and 1\u20132 doable wins.",
-    importance: "low",
-    sound: "none",
-    vibration: false,
-    headsUp: false,
-    bypassQuietHours: false,
-    lockScreenVisibility: "private"
-  }
-};
-var DEFAULT_QUIET_HOURS = {
-  bruce: {
-    personId: "bruce",
-    enabled: true,
-    timezone: "America/Los_Angeles",
-    windows: [{ days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], start: "21:30", end: "06:00" }],
-    behavior: "hold_until_end",
-    allowChannels: ["urgent"]
-  },
-  summer: {
-    personId: "summer",
-    enabled: true,
-    timezone: "America/Los_Angeles",
-    windows: [{ days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], start: "21:30", end: "06:00" }],
-    behavior: "hold_until_end",
-    allowChannels: ["urgent"]
-  }
-};
-
-// backend/src/push.ts
-init_util();
 function fcmConfigured() {
   return Boolean(
     process.env.FCM_PROJECT_ID && (process.env.FCM_SERVICE_ACCOUNT_JSON || process.env.FCM_CLIENT_EMAIL && process.env.FCM_PRIVATE_KEY)
@@ -1948,295 +1774,62 @@ async function dispatchPush(db, recipients, payload) {
     }
   }
 }
+var init_push = __esm({
+  "backend/src/push.ts"() {
+    init_notifications();
+    init_db();
+    init_util();
+  }
+});
 
-// backend/src/brief.ts
-init_util();
-var SECTION_TITLES = {
-  today_top_wins: "Today's top wins",
-  decisions_waiting: "Decisions waiting",
-  approvals_pending: "Approvals pending",
-  horizon_deadlines: "Horizon deadlines",
-  meals_today: "Meals today",
-  groceries: "Groceries",
-  homeschool: "Homeschool",
-  money: "Money",
-  bot_status: "Bot status",
-  calendar: "Calendar"
-};
-async function recordStandup(db, submission) {
-  const existing = await db.queryOne("SELECT id FROM morning_brief_standups WHERE brief_date = ? AND bot_id = ?", [
-    submission.briefDate,
-    submission.botId
-  ]);
-  if (existing) {
-    await db.run("UPDATE morning_brief_standups SET submission = ?, submitted_at = ? WHERE id = ?", [
-      jsonParam(db, submission),
-      submission.submittedAt || nowIso(),
-      String(existing.id)
-    ]);
-  } else {
-    await db.run("INSERT INTO morning_brief_standups (id, brief_date, bot_id, submission, submitted_at) VALUES (?, ?, ?, ?, ?)", [
-      uuid(),
-      submission.briefDate,
-      submission.botId,
-      jsonParam(db, submission),
-      submission.submittedAt || nowIso()
-    ]);
-  }
-  await assembleBrief(db, submission.briefDate);
+// shared/buysell.ts
+function isSearchSource(value) {
+  return SEARCH_SOURCES.includes(value);
 }
-async function assembleBrief(db, briefDate) {
-  const standups = await db.query("SELECT * FROM morning_brief_standups WHERE brief_date = ?", [briefDate]);
-  const received = standups.map((row) => String(row.bot_id));
-  const missing = DEFAULT_BRIEF_SCHEDULE.expectedSpecialists.filter((id2) => !received.includes(id2));
-  const buckets = /* @__PURE__ */ new Map();
-  const shorts = [];
-  for (const row of standups) {
-    const submission = parseJson(row.submission, {
-      botId: String(row.bot_id),
-      briefDate,
-      submittedAt: String(row.submitted_at),
-      sections: {}
-    });
-    if (submission.shortSummary?.length) shorts.push(...submission.shortSummary.slice(0, 2));
-    for (const [kind, items] of Object.entries(submission.sections ?? {})) {
-      const bucket = buckets.get(kind) ?? { items: [], bots: /* @__PURE__ */ new Set() };
-      bucket.items.push(...items ?? []);
-      bucket.bots.add(submission.botId);
-      buckets.set(kind, bucket);
-    }
-  }
-  const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval'");
-  if (pending.length) {
-    const bucket = buckets.get("approvals_pending") ?? { items: [], bots: /* @__PURE__ */ new Set() };
-    bucket.items.push({ title: `${pending.length} approval${pending.length === 1 ? "" : "s"} waiting`, deepLink: "opsalfamily://board" });
-    buckets.set("approvals_pending", bucket);
-  }
-  const sections = [...buckets.entries()].map(([kind, bucket]) => ({
-    kind,
-    title: SECTION_TITLES[kind] ?? kind,
-    items: bucket.items,
-    contributedBy: [...bucket.bots]
-  }));
-  const shortText = (shorts.length ? shorts : ["Morning brief is collecting standups."]).slice(0, 5).join("\n");
-  const voiceScript = `Good morning. ${shortText.replace(/\n/g, " ")} That's the 60-second family brief.`;
-  const existing = await db.queryOne("SELECT * FROM morning_briefs WHERE brief_date = ?", [briefDate]);
-  const id = existing ? String(existing.id) : uuid();
-  const status = existing?.status === "published" ? "published" : "assembled";
-  if (existing) {
-    await db.run(
-      `UPDATE morning_briefs SET status = ?, sections = ?, received_from = ?, missing_from = ?, short_text = ?, voice_script = ?, voice_status = ?, assembled_at = ? WHERE id = ?`,
-      [
-        status,
-        jsonParam(db, sections),
-        db.dialect === "sqlite" ? jsonParam(db, received) : `{${received.join(",")}}`,
-        db.dialect === "sqlite" ? jsonParam(db, missing) : `{${missing.join(",")}}`,
-        shortText,
-        voiceScript,
-        "ready",
-        nowIso(),
-        id
-      ]
-    );
-  } else {
-    await db.run(
-      `INSERT INTO morning_briefs (id, brief_date, status, sections, received_from, missing_from, short_text, voice_script, voice_status, assembled_at, acknowledged_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)`,
-      [
-        id,
-        briefDate,
-        status,
-        jsonParam(db, sections),
-        db.dialect === "sqlite" ? jsonParam(db, received) : `{${received.join(",")}}`,
-        db.dialect === "sqlite" ? jsonParam(db, missing) : `{${missing.join(",")}}`,
-        shortText,
-        voiceScript,
-        nowIso(),
-        db.dialect === "sqlite" ? "[]" : "{}"
-      ]
-    );
-  }
-  return await getBrief(db, briefDate);
+function isListingPlatform(value) {
+  return LISTING_PLATFORMS.includes(value);
 }
-async function getBrief(db, briefDate) {
-  const row = await db.queryOne("SELECT * FROM morning_briefs WHERE brief_date = ?", [briefDate]);
-  if (!row) return null;
-  return {
-    id: String(row.id),
-    briefDate: String(row.brief_date),
-    status: String(row.status),
-    targetPublishLocalTime: "06:00",
-    timezone: "America/Los_Angeles",
-    sections: parseJson(row.sections, []),
-    receivedFrom: asArray(row.received_from),
-    missingFrom: asArray(row.missing_from),
-    shortText: String(row.short_text ?? ""),
-    voice: {
-      script: String(row.voice_script ?? ""),
-      audioUrl: row.voice_audio_url ? String(row.voice_audio_url) : void 0,
-      durationSeconds: 60,
-      status: row.voice_status ?? "pending"
-    },
-    assembledBy: { kind: "system", component: "scheduler" },
-    publishedAt: row.published_at ? String(row.published_at) : void 0,
-    acknowledgedBy: asArray(row.acknowledged_by)
-  };
-}
-async function latestBrief(db) {
-  const today = todayInPt();
-  const assembled = await assembleBrief(db, today);
-  if (assembled) return assembled;
-  const row = await db.queryOne("SELECT brief_date FROM morning_briefs ORDER BY brief_date DESC LIMIT 1");
-  return row ? getBrief(db, String(row.brief_date)) : null;
-}
-async function publishBrief(db, briefDate) {
-  const brief = await getBrief(db, briefDate) ?? await assembleBrief(db, briefDate);
-  await db.run("UPDATE morning_briefs SET status = 'published', published_at = ? WHERE brief_date = ?", [nowIso(), briefDate]);
-  await dispatchPush(db, ["bruce", "summer"], {
-    channel: "morning_brief",
-    priority: "normal",
-    title: "Morning Meeting Brief",
-    body: brief.shortText.split("\n")[0] || "Your family brief is ready.",
-    deepLink: `opsalfamily://brief/${briefDate}`
-  });
-  return await getBrief(db, briefDate);
-}
+function listingCopy(input) {
+  const platforms = input.platforms?.length ? `
+Platforms: ${input.platforms.join(", ")}` : "";
+  return `${input.title}
+$${input.salePriceUsd}
+Pickup: ${input.pickupLocation}${platforms}
 
-// backend/src/finance.ts
-init_auth();
+${input.description}`;
+}
+function looksLikeKidGear(title) {
+  return /stroller|crib|car seat|bike|scooter|high chair|booster|snowsuit|rain/i.test(title);
+}
+function proposedPickupWindows() {
+  return [
+    "After a 24-hour shift \xB7 next morning 10:00-12:00 porch pickup",
+    "Off-day evening 17:00-19:00 meetup",
+    "Weekend morning 09:00-11:00 porch pickup"
+  ];
+}
+function seasonForCategory(category2) {
+  const value = category2.toLowerCase();
+  if (/bike|stroller|scooter/.test(value)) return "spring";
+  if (/fitness|dumbbell|gym/.test(value)) return "january";
+  if (/rain|snow|boot|jacket/.test(value)) return "fall";
+  return "year-round";
+}
+var SEARCH_SOURCES, LISTING_PLATFORMS;
+var init_buysell = __esm({
+  "shared/buysell.ts"() {
+    SEARCH_SOURCES = ["facebook", "craigslist", "local", "online"];
+    LISTING_PLATFORMS = ["facebook", "offerup", "nextdoor"];
+  }
+});
 
 // shared/event-bus.ts
-var DISPATCH_TRANSITIONS = {
-  queued: ["awaiting_approval", "dispatched", "cancelled"],
-  awaiting_approval: ["approved", "rejected", "expired", "cancelled"],
-  approved: ["dispatched", "cancelled"],
-  dispatched: ["in_progress", "awaiting_approval", "completed", "failed", "cancelled"],
-  in_progress: ["in_progress", "awaiting_approval", "completed", "failed", "cancelled"],
-  rejected: [],
-  completed: [],
-  failed: ["queued"],
-  cancelled: [],
-  expired: []
-};
 function canTransition(from, to) {
   return DISPATCH_TRANSITIONS[from].includes(to);
 }
 function initialDispatchStatus(tier) {
   return tier === "always_ask" ? "awaiting_approval" : "queued";
 }
-var DEFAULT_ROUTING_RULES = [
-  {
-    id: "route-sell-to-mark",
-    name: "Sell requests go to Mark",
-    enabled: true,
-    priority: 10,
-    match: {
-      eventTypes: ["purchase.sell_requested", "todo.created", "todo.tagged"],
-      anyTags: ["sell", "marketplace", "facebook_marketplace"]
-    },
-    target: { kind: "bot", botId: "mark" },
-    autonomyTier: "prep_and_show",
-    approvalPolicy: "either_admin",
-    notes: "Mark drafts the listing; posting publicly requires a human yes."
-  },
-  {
-    id: "route-buy-to-mark",
-    name: "Buy/research requests go to Mark",
-    enabled: true,
-    priority: 20,
-    match: { eventTypes: ["purchase.buy_requested", "purchase.research_requested"] },
-    target: { kind: "bot", botId: "mark" },
-    autonomyTier: "prep_and_show",
-    approvalPolicy: "either_admin"
-  },
-  {
-    id: "route-mark-listing-status",
-    name: "Mark listing/sale status flows back to the board",
-    enabled: true,
-    priority: 10,
-    match: { eventTypes: ["listing.*", "purchase.status_updated"], sourceBots: ["mark"] },
-    target: { kind: "board", notify: "both" },
-    autonomyTier: "auto",
-    notes: "Status updates are informational board writes; notify both with bot_updates pushes."
-  },
-  {
-    id: "route-health-appointment-needed",
-    name: "Healthcare flags needed appointment -> Call Bot (always ask)",
-    enabled: true,
-    priority: 10,
-    match: { eventTypes: ["health.appointment_needed", "appointment.needed"], sourceBots: ["healthcare"] },
-    target: { kind: "bot", botId: "call-bot" },
-    autonomyTier: "always_ask",
-    approvalPolicy: "either_admin",
-    maxChainDepth: 3,
-    notes: "Human picks/confirms the date and approves before Call Bot dials the office."
-  },
-  {
-    id: "route-appointment-booked",
-    name: "Booking confirmation flows back to the board",
-    enabled: true,
-    priority: 10,
-    match: { eventTypes: ["appointment.booked", "call.completed"], sourceBots: ["call-bot"] },
-    target: { kind: "board", notify: "both" },
-    autonomyTier: "auto"
-  },
-  {
-    id: "route-meals-to-meal-bot",
-    name: "Meal plan day due goes to Meal Bot",
-    enabled: true,
-    priority: 30,
-    match: { eventTypes: ["meal.plan_day_due"] },
-    target: { kind: "bot", botId: "meal-bot" },
-    autonomyTier: "prep_and_show"
-  },
-  {
-    id: "route-homeschool-to-homeschool-bot",
-    name: "Homeschool prep requests go to Homeschool Bot",
-    enabled: true,
-    priority: 30,
-    match: { eventTypes: ["homeschool.*"], moduleSlots: ["homeschool"] },
-    target: { kind: "bot", botId: "homeschool-bot" },
-    autonomyTier: "prep_and_show"
-  },
-  {
-    id: "route-trip-to-vacation-planner",
-    name: "Trip planning goes to Vacation Planner (future bot)",
-    enabled: false,
-    priority: 30,
-    match: { eventTypes: ["trip.planning_started"] },
-    target: { kind: "bot", botId: "vacation-planner" },
-    autonomyTier: "prep_and_show"
-  },
-  {
-    id: "route-maintenance-to-maintenance-bot",
-    name: "Home maintenance to-dos go to Maintenance (future bot)",
-    enabled: false,
-    priority: 30,
-    match: { eventTypes: ["todo.created", "todo.tagged"], anyTags: ["maintenance"], moduleSlots: ["todos"] },
-    target: { kind: "bot", botId: "maintenance" },
-    autonomyTier: "prep_and_show"
-  },
-  {
-    id: "route-brief-standup",
-    name: "Specialist standups go to the Morning Brief collector",
-    enabled: true,
-    priority: 5,
-    match: { eventTypes: ["brief.standup_submitted"] },
-    target: { kind: "brief_collector" },
-    autonomyTier: "auto"
-  },
-  {
-    id: "route-scratch-pad-promoted",
-    name: "Promoted Scratch Pad ideas go to the board for Bruce + Chief Bot review",
-    enabled: true,
-    priority: 5,
-    match: { eventTypes: ["idea.promoted"], sourceBots: ["scratch-pad"] },
-    target: { kind: "board", notify: ["bruce"] },
-    autonomyTier: "always_ask",
-    approvalPolicy: "bruce_only",
-    notes: 'Only fires after Bruce explicitly says "promote this".'
-  }
-];
 function typeMatches(pattern, type) {
   if (pattern === "*") return true;
   if (pattern.endsWith(".*")) return type.startsWith(pattern.slice(0, -1));
@@ -2267,9 +1860,138 @@ function routeEvent(event, rules = DEFAULT_ROUTING_RULES) {
   }
   return hits;
 }
+var DISPATCH_TRANSITIONS, DEFAULT_ROUTING_RULES;
+var init_event_bus = __esm({
+  "shared/event-bus.ts"() {
+    DISPATCH_TRANSITIONS = {
+      queued: ["awaiting_approval", "dispatched", "cancelled"],
+      awaiting_approval: ["approved", "rejected", "expired", "cancelled"],
+      approved: ["dispatched", "cancelled"],
+      dispatched: ["in_progress", "awaiting_approval", "completed", "failed", "cancelled"],
+      in_progress: ["in_progress", "awaiting_approval", "completed", "failed", "cancelled"],
+      rejected: [],
+      completed: [],
+      failed: ["queued"],
+      cancelled: [],
+      expired: []
+    };
+    DEFAULT_ROUTING_RULES = [
+      {
+        id: "route-sell-to-mark",
+        name: "Sell requests go to Mark",
+        enabled: true,
+        priority: 10,
+        match: {
+          eventTypes: ["purchase.sell_requested", "todo.created", "todo.tagged"],
+          anyTags: ["sell", "marketplace", "facebook_marketplace"]
+        },
+        target: { kind: "bot", botId: "mark" },
+        autonomyTier: "prep_and_show",
+        approvalPolicy: "either_admin",
+        notes: "Mark drafts the listing; posting publicly requires a human yes."
+      },
+      {
+        id: "route-buy-to-mark",
+        name: "Buy/research requests go to Mark",
+        enabled: true,
+        priority: 20,
+        match: { eventTypes: ["purchase.buy_requested", "purchase.research_requested"] },
+        target: { kind: "bot", botId: "mark" },
+        autonomyTier: "prep_and_show",
+        approvalPolicy: "either_admin"
+      },
+      {
+        id: "route-mark-listing-status",
+        name: "Mark listing/sale status flows back to the board",
+        enabled: true,
+        priority: 10,
+        match: { eventTypes: ["listing.*", "purchase.status_updated"], sourceBots: ["mark"] },
+        target: { kind: "board", notify: "both" },
+        autonomyTier: "auto",
+        notes: "Status updates are informational board writes; notify both with bot_updates pushes."
+      },
+      {
+        id: "route-health-appointment-needed",
+        name: "Healthcare flags needed appointment -> Call Bot (always ask)",
+        enabled: true,
+        priority: 10,
+        match: { eventTypes: ["health.appointment_needed", "appointment.needed"], sourceBots: ["healthcare"] },
+        target: { kind: "bot", botId: "call-bot" },
+        autonomyTier: "always_ask",
+        approvalPolicy: "either_admin",
+        maxChainDepth: 3,
+        notes: "Human picks/confirms the date and approves before Call Bot dials the office."
+      },
+      {
+        id: "route-appointment-booked",
+        name: "Booking confirmation flows back to the board",
+        enabled: true,
+        priority: 10,
+        match: { eventTypes: ["appointment.booked", "call.completed"], sourceBots: ["call-bot"] },
+        target: { kind: "board", notify: "both" },
+        autonomyTier: "auto"
+      },
+      {
+        id: "route-meals-to-meal-bot",
+        name: "Meal plan day due goes to Meal Bot",
+        enabled: true,
+        priority: 30,
+        match: { eventTypes: ["meal.plan_day_due"] },
+        target: { kind: "bot", botId: "meal-bot" },
+        autonomyTier: "prep_and_show"
+      },
+      {
+        id: "route-homeschool-to-homeschool-bot",
+        name: "Homeschool prep requests go to Homeschool Bot",
+        enabled: true,
+        priority: 30,
+        match: { eventTypes: ["homeschool.*"], moduleSlots: ["homeschool"] },
+        target: { kind: "bot", botId: "homeschool-bot" },
+        autonomyTier: "prep_and_show"
+      },
+      {
+        id: "route-trip-to-vacation-planner",
+        name: "Trip planning goes to Vacation Planner (future bot)",
+        enabled: false,
+        priority: 30,
+        match: { eventTypes: ["trip.planning_started"] },
+        target: { kind: "bot", botId: "vacation-planner" },
+        autonomyTier: "prep_and_show"
+      },
+      {
+        id: "route-maintenance-to-maintenance-bot",
+        name: "Home maintenance to-dos go to Maintenance (future bot)",
+        enabled: false,
+        priority: 30,
+        match: { eventTypes: ["todo.created", "todo.tagged"], anyTags: ["maintenance"], moduleSlots: ["todos"] },
+        target: { kind: "bot", botId: "maintenance" },
+        autonomyTier: "prep_and_show"
+      },
+      {
+        id: "route-brief-standup",
+        name: "Specialist standups go to the Morning Brief collector",
+        enabled: true,
+        priority: 5,
+        match: { eventTypes: ["brief.standup_submitted"] },
+        target: { kind: "brief_collector" },
+        autonomyTier: "auto"
+      },
+      {
+        id: "route-scratch-pad-promoted",
+        name: "Promoted Scratch Pad ideas go to the board for Bruce + Chief Bot review",
+        enabled: true,
+        priority: 5,
+        match: { eventTypes: ["idea.promoted"], sourceBots: ["scratch-pad"] },
+        target: { kind: "board", notify: ["bruce"] },
+        autonomyTier: "always_ask",
+        approvalPolicy: "bruce_only",
+        notes: 'Only fires after Bruce explicitly says "promote this".'
+      }
+    ];
+  }
+});
 
 // backend/src/rows.ts
-init_util();
 function actorFromRow(row, prefix = "actor") {
   const kind = String(row[`${prefix}_kind`] ?? row.updated_by_kind ?? "system");
   if (kind === "person") {
@@ -2373,9 +2095,13 @@ function itemFromRow(row) {
     createdAt: String(row.created_at)
   };
 }
+var init_rows = __esm({
+  "backend/src/rows.ts"() {
+    init_util();
+  }
+});
 
 // backend/src/hub.ts
-init_util();
 async function loadRules(db) {
   const rows = await db.query("SELECT * FROM routing_rules");
   return rows.map(ruleFromRow);
@@ -2857,12 +2583,22 @@ async function decideDispatch(db, dispatchId, person, decision, opts = {}) {
   if (dispatch.approvals.some((approval) => approval.decidedBy === person)) {
     throw Object.assign(new Error("already_decided"), { status: 409 });
   }
+  if (decision === "approve" && (dispatch.instruction.kind === "sale_listing" || dispatch.preparedResult?.requiresPricePickup === true)) {
+    const { saleApprovalReady: saleApprovalReady2 } = await Promise.resolve().then(() => (init_buysell2(), buysell_exports));
+    const ready = saleApprovalReady2(opts.chosenOption, dispatch.preparedResult);
+    if (!ready) throw Object.assign(new Error("price_pickup_required"), { status: 400 });
+    opts = { ...opts, chosenOption: { ...opts.chosenOption ?? {}, ...ready } };
+  }
   await db.run(
     `INSERT INTO dispatch_approvals (id, dispatch_id, decided_by, decision, note, decided_via, chosen_option, decided_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [uuid(), dispatchId, person, decision, opts.note ?? null, opts.decidedVia ?? "web", opts.chosenOption ? jsonParam(db, opts.chosenOption) : null, nowIso()]
   );
   if (decision === "reject" || decision === "request_changes") {
+    if (dispatch.instruction.kind === "sale_listing" || dispatch.instruction.kind === "purchase") {
+      const { applySaleDecision: applySaleDecision2 } = await Promise.resolve().then(() => (init_buysell2(), buysell_exports));
+      await applySaleDecision2(db, dispatchId, decision, opts.chosenOption);
+    }
     await transition(db, dispatchId, "rejected", { kind: "person", personId: person }, opts.note ?? decision);
     await writeAudit(db, {
       actor: { kind: "person", personId: person },
@@ -2895,6 +2631,14 @@ async function decideDispatch(db, dispatchId, person, decision, opts = {}) {
     const instruction = { ...dispatch.instruction, chosenOption: opts.chosenOption };
     await db.run("UPDATE bot_dispatches SET instruction = ? WHERE id = ?", [jsonParam(db, instruction), dispatchId]);
   }
+  if (dispatch.instruction.kind === "sale_listing" || dispatch.instruction.kind === "purchase") {
+    const { applySaleDecision: applySaleDecision2 } = await Promise.resolve().then(() => (init_buysell2(), buysell_exports));
+    await applySaleDecision2(db, dispatchId, "approve", opts.chosenOption);
+    await transition(db, dispatchId, "dispatched", { kind: "system", component: "bot-hub" }, "Approved Buy & Sell action");
+    await transition(db, dispatchId, "in_progress", { kind: "bot", botId: "mark" }, "MarkBot publishing");
+    await transition(db, dispatchId, "completed", { kind: "bot", botId: "mark" }, "Buy & Sell approval completed");
+    return getDispatch(db, dispatchId);
+  }
   if (dispatch.autonomyTier === "prep_and_show" && dispatch.preparedResult) {
     await transition(db, dispatchId, "dispatched", { kind: "system", component: "bot-hub" }, "Approved prepared result");
     await simulateBot(db, dispatchId);
@@ -2921,10 +2665,1319 @@ async function verifyBotRequest(db, headers, rawBody) {
   await db.run("INSERT INTO bot_webhook_receipts (bot_id, idempotency_key, received_at) VALUES (?, ?, ?)", [botId, idem, nowIso()]);
   return { botId };
 }
+var init_hub = __esm({
+  "backend/src/hub.ts"() {
+    init_event_bus();
+    init_audit();
+    init_db();
+    init_push();
+    init_rows();
+    init_util();
+  }
+});
+
+// backend/src/module-auth.ts
+function headerMap(req) {
+  const out = {};
+  for (const [key, value] of Object.entries(req.headers)) {
+    out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
+  }
+  return out;
+}
+function actorLabel(actor) {
+  return actor.kind === "person" ? actor.personId : actor.botId;
+}
+async function readModuleBody(req) {
+  return (await readRaw(req)).toString("utf8");
+}
+async function authorizeModuleActor(req, res, db, rawBody, botWriters) {
+  const headers = headerMap(req);
+  if (headers["x-opsal-bot-id"]) {
+    const verified = await verifyBotRequest(db, headers, rawBody);
+    if ("error" in verified) {
+      json(res, verified.status, { error: verified.error });
+      return null;
+    }
+    if (!botWriters.has(verified.botId)) {
+      json(res, 403, { error: "forbidden" });
+      return null;
+    }
+    return { kind: "bot", botId: verified.botId };
+  }
+  const person = await verifiedMember(req) ?? await requireMember(req, res);
+  if (!person) return null;
+  return { kind: "person", personId: person };
+}
+function parseJsonBody(raw) {
+  if (!raw.trim()) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+var init_module_auth = __esm({
+  "backend/src/module-auth.ts"() {
+    init_auth();
+    init_hub();
+  }
+});
+
+// backend/src/buysell.ts
+var buysell_exports = {};
+__export(buysell_exports, {
+  applySaleDecision: () => applySaleDecision,
+  createFind: () => createFind,
+  createListing: () => createListing,
+  createRadarItem: () => createRadarItem,
+  createSearch: () => createSearch,
+  ensureBuySell: () => ensureBuySell,
+  handleBuySell: () => handleBuySell,
+  listFinds: () => listFinds,
+  listListings: () => listListings,
+  listRadar: () => listRadar,
+  listRadarItem: () => listRadarItem,
+  listSearches: () => listSearches,
+  pursueFind: () => pursueFind,
+  readBuySell: () => readBuySell,
+  saleApprovalReady: () => saleApprovalReady,
+  submitListing: () => submitListing,
+  updateFind: () => updateFind,
+  updateListing: () => updateListing,
+  updateRadarItem: () => updateRadarItem,
+  updateSearch: () => updateSearch
+});
+function cleanText(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function money(value) {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+}
+function sourcesFrom(value) {
+  const raw = Array.isArray(value) ? value.map(String) : typeof value === "string" ? value.split(",") : [];
+  const sources = raw.map((item) => item.trim().toLowerCase()).filter(isSearchSource);
+  return sources.length ? [...new Set(sources)] : ["facebook", "craigslist"];
+}
+function platformsFrom(value, fallback = ["facebook"]) {
+  const raw = Array.isArray(value) ? value.map(String) : typeof value === "string" ? value.split(",") : [];
+  const platforms = raw.map((item) => item.trim().toLowerCase()).filter(isListingPlatform);
+  return platforms.length ? [...new Set(platforms)] : fallback;
+}
+function windowsFrom(value) {
+  const parsed = Array.isArray(value) ? value.map(String) : parseJson(value, []);
+  return parsed.map((item) => item.trim()).filter(Boolean).slice(0, 6);
+}
+function asBool(value, fallback = false) {
+  if (value === true || value === 1 || value === "1" || value === "true") return true;
+  if (value === false || value === 0 || value === "0" || value === "false") return false;
+  return fallback;
+}
+function recallFrom(value, kidGear) {
+  if (value === "clear" || value === "check" || value === "recalled" || value === "unknown") return value;
+  return kidGear ? "check" : "unknown";
+}
+function searchFromRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    sources: parseJson(row.sources, ["facebook", "craigslist"]),
+    budgetUsd: row.budget_usd == null ? null : Number(row.budget_usd),
+    urgency: String(row.urgency ?? "normal"),
+    timing: String(row.timing ?? ""),
+    outreachStatus: String(row.outreach_status ?? "none"),
+    outreachNotes: String(row.outreach_notes ?? ""),
+    status: String(row.status),
+    priceDropTargetUsd: row.price_drop_target_usd == null ? null : Number(row.price_drop_target_usd),
+    maxOfferUsd: row.max_offer_usd == null ? null : Number(row.max_offer_usd),
+    pickupWindows: windowsFrom(row.pickup_windows).length ? windowsFrom(row.pickup_windows) : proposedPickupWindows(),
+    addressLock: asBool(row.address_lock, true),
+    addressShareApproved: asBool(row.address_share_approved, false),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function findFromRow(row) {
+  return {
+    id: String(row.id),
+    searchId: row.search_id == null ? null : String(row.search_id),
+    kind: String(row.kind),
+    title: String(row.title),
+    priceUsd: row.price_usd == null ? null : Number(row.price_usd),
+    condition: String(row.condition ?? ""),
+    url: String(row.url ?? ""),
+    source: String(row.source ?? "facebook"),
+    outreachStatus: String(row.outreach_status ?? "none"),
+    outreachNotes: String(row.outreach_notes ?? ""),
+    status: String(row.status),
+    scamRiskScore: Number(row.scam_risk_score ?? 0),
+    redFlagNotes: String(row.red_flag_notes ?? ""),
+    recallStatus: recallFrom(row.recall_status, asBool(row.kid_gear, looksLikeKidGear(String(row.title)))),
+    recallNotes: String(row.recall_notes ?? ""),
+    kidGear: asBool(row.kid_gear, looksLikeKidGear(String(row.title))),
+    fairPriceLowUsd: row.fair_price_low_usd == null ? null : Number(row.fair_price_low_usd),
+    fairPriceHighUsd: row.fair_price_high_usd == null ? null : Number(row.fair_price_high_usd),
+    maxOfferUsd: row.max_offer_usd == null ? null : Number(row.max_offer_usd),
+    pickupWindows: windowsFrom(row.pickup_windows).length ? windowsFrom(row.pickup_windows) : proposedPickupWindows(),
+    addressLock: asBool(row.address_lock, true),
+    addressShareApproved: asBool(row.address_share_approved, false),
+    exactAddress: asBool(row.address_share_approved, false) ? String(row.exact_address ?? "") || null : null,
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function listingFromRow(row) {
+  const listing = {
+    id: String(row.id),
+    title: String(row.title),
+    description: String(row.description ?? ""),
+    salePriceUsd: Number(row.sale_price_usd),
+    pickupLocation: String(row.pickup_location ?? ""),
+    status: String(row.status),
+    dispatchId: row.dispatch_id == null ? null : String(row.dispatch_id),
+    platforms: platformsFrom(parseJson(row.platforms, ["facebook"])),
+    minAcceptUsd: row.min_accept_usd == null ? null : Number(row.min_accept_usd),
+    pickupWindows: windowsFrom(row.pickup_windows).length ? windowsFrom(row.pickup_windows) : proposedPickupWindows(),
+    addressLock: asBool(row.address_lock, true),
+    addressShareApproved: asBool(row.address_share_approved, false),
+    exactAddress: asBool(row.address_share_approved, false) ? String(row.exact_address ?? "") || null : null,
+    recallStatus: recallFrom(row.recall_status, asBool(row.kid_gear, looksLikeKidGear(String(row.title)))),
+    kidGear: asBool(row.kid_gear, looksLikeKidGear(String(row.title))),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+  return { ...listing, copyText: listingCopy(listing) };
+}
+function radarFromRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    category: String(row.category ?? ""),
+    season: String(row.season ?? "year-round") || "year-round",
+    notes: String(row.notes ?? ""),
+    suggestedPriceUsd: row.suggested_price_usd == null ? null : Number(row.suggested_price_usd),
+    status: String(row.status ?? "watching"),
+    listingId: row.listing_id == null ? null : String(row.listing_id),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+async function audit(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "purchases",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+async function ensureBuySell(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS buy_searches (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      sources TEXT NOT NULL,
+      budget_usd REAL,
+      urgency TEXT NOT NULL,
+      timing TEXT,
+      outreach_status TEXT NOT NULL,
+      outreach_notes TEXT,
+      status TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS buy_finds (
+      id TEXT PRIMARY KEY,
+      search_id TEXT,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      price_usd REAL,
+      condition TEXT,
+      url TEXT,
+      source TEXT NOT NULL,
+      outreach_status TEXT NOT NULL,
+      outreach_notes TEXT,
+      status TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS sale_listings (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      description TEXT,
+      sale_price_usd REAL NOT NULL,
+      pickup_location TEXT NOT NULL,
+      status TEXT NOT NULL,
+      dispatch_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS resale_radar (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL,
+      season TEXT NOT NULL,
+      notes TEXT,
+      suggested_price_usd REAL,
+      status TEXT NOT NULL,
+      listing_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  await addBuySellColumns(db);
+  await seedRadar(db);
+  const count = await db.queryOne("SELECT COUNT(*) as n FROM buy_searches");
+  if (count && Number(count.n) > 0) {
+    await backfillBuySellV2(db);
+    return;
+  }
+  const at = nowIso();
+  const searchId = uuid();
+  await db.run(
+    `INSERT INTO buy_searches (id, title, sources, budget_usd, urgency, timing, outreach_status, outreach_notes, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [searchId, "Kids bike", jsonParam(db, ["facebook", "craigslist", "local"]), 80, "soon", "Need before spring rides", "called", "Left a voicemail with a Marketplace seller.", "hunting", at, at]
+  );
+  await db.run(
+    `INSERT INTO buy_finds (id, search_id, kind, title, price_usd, condition, url, source, outreach_status, outreach_notes, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [uuid(), searchId, "used", "Used 16-inch kids bike", 65, "good", "https://example.invalid/bike", "facebook", "called", "Seller can meet this weekend.", "new", at, at]
+  );
+  await db.run(
+    `INSERT INTO buy_finds (id, search_id, kind, title, price_usd, condition, url, source, outreach_status, outreach_notes, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [uuid(), searchId, "deal", "New bike local shop deal", 79, "new", "https://example.invalid/shop-bike", "local", "none", "Best local fallback if used hunt misses.", "new", at, at]
+  );
+  const listingId = uuid();
+  await db.run(
+    `INSERT INTO sale_listings (id, title, description, sale_price_usd, pickup_location, status, dispatch_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [listingId, "Wooden step stool", "Solid kids step stool, lightly used.", 18, "Front porch pickup", "drafted", null, at, at]
+  );
+  await submitListing(db, { kind: "bot", botId: "mark" }, listingId);
+  await backfillBuySellV2(db);
+}
+async function addColumn(db, table, column, decl) {
+  if (db.dialect === "postgres") {
+    await db.exec(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${column} ${decl}`);
+    return;
+  }
+  const cols = await db.query(`PRAGMA table_info(${table})`);
+  if (!cols.some((col) => col.name === column)) await db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${decl}`);
+}
+async function addBuySellColumns(db) {
+  await addColumn(db, "buy_searches", "price_drop_target_usd", "REAL");
+  await addColumn(db, "buy_searches", "max_offer_usd", "REAL");
+  await addColumn(db, "buy_searches", "pickup_windows", "TEXT");
+  await addColumn(db, "buy_searches", "address_lock", "INTEGER DEFAULT 1");
+  await addColumn(db, "buy_searches", "address_share_approved", "INTEGER DEFAULT 0");
+  await addColumn(db, "buy_finds", "scam_risk_score", "INTEGER DEFAULT 0");
+  await addColumn(db, "buy_finds", "red_flag_notes", "TEXT");
+  await addColumn(db, "buy_finds", "recall_status", "TEXT");
+  await addColumn(db, "buy_finds", "recall_notes", "TEXT");
+  await addColumn(db, "buy_finds", "kid_gear", "INTEGER DEFAULT 0");
+  await addColumn(db, "buy_finds", "fair_price_low_usd", "REAL");
+  await addColumn(db, "buy_finds", "fair_price_high_usd", "REAL");
+  await addColumn(db, "buy_finds", "max_offer_usd", "REAL");
+  await addColumn(db, "buy_finds", "pickup_windows", "TEXT");
+  await addColumn(db, "buy_finds", "address_lock", "INTEGER DEFAULT 1");
+  await addColumn(db, "buy_finds", "address_share_approved", "INTEGER DEFAULT 0");
+  await addColumn(db, "buy_finds", "exact_address", "TEXT");
+  await addColumn(db, "sale_listings", "platforms", "TEXT");
+  await addColumn(db, "sale_listings", "min_accept_usd", "REAL");
+  await addColumn(db, "sale_listings", "pickup_windows", "TEXT");
+  await addColumn(db, "sale_listings", "address_lock", "INTEGER DEFAULT 1");
+  await addColumn(db, "sale_listings", "address_share_approved", "INTEGER DEFAULT 0");
+  await addColumn(db, "sale_listings", "exact_address", "TEXT");
+  await addColumn(db, "sale_listings", "recall_status", "TEXT");
+  await addColumn(db, "sale_listings", "kid_gear", "INTEGER DEFAULT 0");
+}
+async function backfillBuySellV2(db) {
+  const windows = jsonParam(db, proposedPickupWindows());
+  await db.run(
+    `UPDATE buy_searches SET price_drop_target_usd = COALESCE(price_drop_target_usd, 70), max_offer_usd = COALESCE(max_offer_usd, budget_usd), pickup_windows = COALESCE(pickup_windows, ?), address_lock = COALESCE(address_lock, 1), address_share_approved = COALESCE(address_share_approved, 0)`,
+    [windows]
+  );
+  const finds = await db.query("SELECT * FROM buy_finds");
+  for (const row of finds) {
+    const kidGear = looksLikeKidGear(String(row.title));
+    if (row.recall_status != null && Number(row.scam_risk_score ?? 0) > 0) continue;
+    await db.run(
+      `UPDATE buy_finds SET scam_risk_score = ?, red_flag_notes = ?, recall_status = ?, recall_notes = ?, kid_gear = ?, fair_price_low_usd = ?, fair_price_high_usd = ?, max_offer_usd = COALESCE(max_offer_usd, ?), pickup_windows = COALESCE(pickup_windows, ?), address_lock = COALESCE(address_lock, 1), address_share_approved = COALESCE(address_share_approved, 0) WHERE id = ?`,
+      [
+        kidGear ? 18 : 12,
+        kidGear ? "Ask for serial number and a live video walkaround before paying." : "Confirm seller history before sending a deposit.",
+        kidGear ? "check" : "unknown",
+        kidGear ? "CPSC recall check needed for kid gear." : "",
+        kidGear ? 1 : 0,
+        Math.max(20, Number(row.price_usd ?? 40) - 15),
+        Number(row.price_usd ?? 40) + 20,
+        Number(row.price_usd ?? 40),
+        windows,
+        String(row.id)
+      ]
+    );
+  }
+  await db.run(
+    `UPDATE sale_listings SET platforms = COALESCE(platforms, ?), min_accept_usd = COALESCE(min_accept_usd, sale_price_usd), pickup_windows = COALESCE(pickup_windows, ?), address_lock = COALESCE(address_lock, 1), address_share_approved = COALESCE(address_share_approved, 0), recall_status = COALESCE(recall_status, 'unknown'), kid_gear = COALESCE(kid_gear, 0)`,
+    [jsonParam(db, ["facebook"]), windows]
+  );
+}
+async function seedRadar(db) {
+  const count = await db.queryOne("SELECT COUNT(*) as n FROM resale_radar");
+  if (count && Number(count.n) > 0) return;
+  const at = nowIso();
+  const items = [
+    { title: "Outgrown kids bike", category: "bike", price: 45, notes: "Ready once the next size arrives." },
+    { title: "Backup stroller", category: "stroller", price: 60, notes: "Keep the everyday stroller; list the spare." },
+    { title: "Crib conversion kit", category: "crib", price: 40, notes: "CPSC check before listing kid sleep gear." },
+    { title: "Kids rain jackets", category: "rain jacket", price: 18, notes: "Fall rain gear turns over quickly." },
+    { title: "Snow boots", category: "snow boots", price: 16, notes: "List before the first cold snap." },
+    { title: "Adjustable dumbbells", category: "fitness", price: 50, notes: "January fitness gear demand." }
+  ];
+  for (const item of items) {
+    await db.run(
+      `INSERT INTO resale_radar (id, title, category, season, notes, suggested_price_usd, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'watching', ?, ?)`,
+      [uuid(), item.title, item.category, seasonForCategory(item.category), item.notes, item.price, at, at]
+    );
+  }
+}
+async function listSearches(db) {
+  await ensureBuySell(db);
+  return (await db.query("SELECT * FROM buy_searches ORDER BY updated_at DESC")).map(searchFromRow);
+}
+async function listFinds(db) {
+  await ensureBuySell(db);
+  return (await db.query("SELECT * FROM buy_finds ORDER BY updated_at DESC")).map(findFromRow);
+}
+async function listListings(db) {
+  await ensureBuySell(db);
+  return (await db.query("SELECT * FROM sale_listings ORDER BY updated_at DESC")).map(listingFromRow);
+}
+async function readBuySell(db) {
+  await ensureBuySell(db);
+  const listings = await listListings(db);
+  const finds = await listFinds(db);
+  const pendingRows = await db.query("SELECT * FROM bot_dispatches WHERE status = 'awaiting_approval' AND target_bot = 'mark'");
+  const pendingApprovals = [];
+  for (const row of pendingRows) {
+    const dispatch = await getDispatch(db, String(row.id));
+    if (!dispatch) continue;
+    const kind = dispatch.instruction.kind === "purchase" ? "purchase" : dispatch.instruction.kind === "sale_listing" ? "sale" : null;
+    if (!kind) continue;
+    pendingApprovals.push({
+      dispatchId: dispatch.id,
+      kind,
+      title: String(dispatch.preparedResult?.draftTitle ?? dispatch.instruction.title ?? "MarkBot approval"),
+      salePriceUsd: Number(dispatch.preparedResult?.salePriceUsd ?? dispatch.instruction.salePriceUsd ?? 0) || void 0,
+      pickupLocation: String(dispatch.preparedResult?.pickupLocation ?? dispatch.instruction.pickupLocation ?? "") || void 0,
+      findId: typeof dispatch.instruction.findId === "string" ? dispatch.instruction.findId : void 0,
+      listingId: typeof dispatch.instruction.listingId === "string" ? dispatch.instruction.listingId : void 0
+    });
+  }
+  return { searches: await listSearches(db), finds, listings, radar: await listRadar(db), pendingApprovals };
+}
+async function listRadar(db) {
+  await ensureBuySell(db);
+  return (await db.query("SELECT * FROM resale_radar ORDER BY season ASC, title ASC")).map(radarFromRow);
+}
+async function createSearch(db, actor, input) {
+  await ensureBuySell(db);
+  const title = cleanText(input.title, 80);
+  if (!title) return { error: "title_required" };
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO buy_searches (id, title, sources, budget_usd, urgency, timing, outreach_status, outreach_notes, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      title,
+      jsonParam(db, sourcesFrom(input.sources)),
+      money(input.budgetUsd ?? input.budget),
+      cleanText(input.urgency, 40) || "normal",
+      cleanText(input.timing, 80),
+      cleanText(input.outreachStatus, 40) || "none",
+      cleanText(input.outreachNotes, 240),
+      "hunting",
+      at,
+      at
+    ]
+  );
+  await applySearchV2(db, id, input);
+  const search = searchFromRow(await db.queryOne("SELECT * FROM buy_searches WHERE id = ?", [id]));
+  await audit(db, actor, "create", "buy_search", id, `${actorLabel(actor)} started a MarkBot search for ${title}`, search);
+  return search;
+}
+async function applySearchV2(db, id, input) {
+  const current = searchFromRow(await db.queryOne("SELECT * FROM buy_searches WHERE id = ?", [id]));
+  await db.run(
+    "UPDATE buy_searches SET price_drop_target_usd = ?, max_offer_usd = ?, pickup_windows = ?, address_lock = ?, address_share_approved = ? WHERE id = ?",
+    [
+      input.priceDropTargetUsd === void 0 ? current.priceDropTargetUsd : money(input.priceDropTargetUsd),
+      input.maxOfferUsd === void 0 ? current.maxOfferUsd : money(input.maxOfferUsd),
+      jsonParam(db, input.pickupWindows ? windowsFrom(input.pickupWindows) : current.pickupWindows),
+      input.addressLock === void 0 ? current.addressLock ? 1 : 0 : input.addressLock ? 1 : 0,
+      input.addressShareApproved === void 0 ? current.addressShareApproved ? 1 : 0 : input.addressShareApproved ? 1 : 0,
+      id
+    ]
+  );
+}
+async function updateSearch(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM buy_searches WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const before = searchFromRow(current);
+  await db.run(
+    `UPDATE buy_searches SET title = ?, sources = ?, budget_usd = ?, urgency = ?, timing = ?, outreach_status = ?, outreach_notes = ?, status = ?, updated_at = ? WHERE id = ?`,
+    [
+      cleanText(input.title, 80) || before.title,
+      jsonParam(db, input.sources ? sourcesFrom(input.sources) : before.sources),
+      input.budgetUsd === void 0 && input.budget === void 0 ? before.budgetUsd : money(input.budgetUsd ?? input.budget),
+      cleanText(input.urgency, 40) || before.urgency,
+      input.timing === void 0 ? before.timing : cleanText(input.timing, 80),
+      cleanText(input.outreachStatus, 40) || before.outreachStatus,
+      input.outreachNotes === void 0 ? before.outreachNotes : cleanText(input.outreachNotes, 240),
+      cleanText(input.status, 40) || before.status,
+      nowIso(),
+      id
+    ]
+  );
+  await applySearchV2(db, id, input);
+  const search = searchFromRow(await db.queryOne("SELECT * FROM buy_searches WHERE id = ?", [id]));
+  await audit(db, actor, "update", "buy_search", id, `${actorLabel(actor)} updated search ${search.title}`, search);
+  return search;
+}
+async function createFind(db, actor, input) {
+  await ensureBuySell(db);
+  const title = cleanText(input.title, 80);
+  if (!title) return { error: "title_required" };
+  const id = uuid();
+  const at = nowIso();
+  const source = isSearchSource(String(input.source ?? "")) ? String(input.source) : "facebook";
+  await db.run(
+    `INSERT INTO buy_finds (id, search_id, kind, title, price_usd, condition, url, source, outreach_status, outreach_notes, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      cleanText(input.searchId, 40) || null,
+      input.kind === "deal" ? "deal" : "used",
+      title,
+      money(input.priceUsd ?? input.price),
+      cleanText(input.condition, 40),
+      cleanText(input.url, 400),
+      source,
+      cleanText(input.outreachStatus, 40) || "none",
+      cleanText(input.outreachNotes, 240),
+      "new",
+      at,
+      at
+    ]
+  );
+  if (typeof input.searchId === "string") {
+    await db.run("UPDATE buy_searches SET status = 'found', updated_at = ? WHERE id = ?", [at, input.searchId]);
+  }
+  await applyFindV2(db, id, input);
+  const find = findFromRow(await db.queryOne("SELECT * FROM buy_finds WHERE id = ?", [id]));
+  await audit(db, actor, "create", "buy_find", id, `${actorLabel(actor)} reported find ${title}`, find);
+  return find;
+}
+async function applyFindV2(db, id, input) {
+  const row = await db.queryOne("SELECT * FROM buy_finds WHERE id = ?", [id]);
+  const current = findFromRow(row);
+  const kidGear = input.kidGear === void 0 ? current.kidGear || looksLikeKidGear(current.title) : Boolean(input.kidGear);
+  await db.run(
+    `UPDATE buy_finds SET scam_risk_score = ?, red_flag_notes = ?, recall_status = ?, recall_notes = ?, kid_gear = ?, fair_price_low_usd = ?, fair_price_high_usd = ?, max_offer_usd = ?, pickup_windows = ?, address_lock = ?, exact_address = ? WHERE id = ?`,
+    [
+      input.scamRiskScore === void 0 ? current.scamRiskScore : Number(input.scamRiskScore) || 0,
+      input.redFlagNotes === void 0 ? current.redFlagNotes : cleanText(input.redFlagNotes, 240),
+      recallFrom(input.recallStatus ?? current.recallStatus, kidGear),
+      input.recallNotes === void 0 ? current.recallNotes : cleanText(input.recallNotes, 240),
+      kidGear ? 1 : 0,
+      input.fairPriceLowUsd === void 0 ? current.fairPriceLowUsd : money(input.fairPriceLowUsd),
+      input.fairPriceHighUsd === void 0 ? current.fairPriceHighUsd : money(input.fairPriceHighUsd),
+      input.maxOfferUsd === void 0 ? current.maxOfferUsd : money(input.maxOfferUsd),
+      jsonParam(db, input.pickupWindows ? windowsFrom(input.pickupWindows) : current.pickupWindows),
+      input.addressLock === void 0 ? current.addressLock ? 1 : 0 : input.addressLock ? 1 : 0,
+      input.exactAddress === void 0 ? row.exact_address == null ? null : String(row.exact_address) : cleanText(input.exactAddress, 160),
+      id
+    ]
+  );
+}
+async function updateFind(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM buy_finds WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const before = findFromRow(current);
+  await db.run(
+    `UPDATE buy_finds SET title = ?, price_usd = ?, condition = ?, url = ?, source = ?, outreach_status = ?, outreach_notes = ?, status = ?, updated_at = ? WHERE id = ?`,
+    [
+      cleanText(input.title, 80) || before.title,
+      input.priceUsd === void 0 && input.price === void 0 ? before.priceUsd : money(input.priceUsd ?? input.price),
+      input.condition === void 0 ? before.condition : cleanText(input.condition, 40),
+      input.url === void 0 ? before.url : cleanText(input.url, 400),
+      isSearchSource(String(input.source ?? "")) ? String(input.source) : before.source,
+      cleanText(input.outreachStatus, 40) || before.outreachStatus,
+      input.outreachNotes === void 0 ? before.outreachNotes : cleanText(input.outreachNotes, 240),
+      cleanText(input.status, 40) || before.status,
+      nowIso(),
+      id
+    ]
+  );
+  await applyFindV2(db, id, input);
+  const find = findFromRow(await db.queryOne("SELECT * FROM buy_finds WHERE id = ?", [id]));
+  await audit(db, actor, "update", "buy_find", id, `${actorLabel(actor)} updated find ${find.title}`, find);
+  return find;
+}
+async function insertDispatch(db, input) {
+  const eventId = uuid();
+  const dispatchId = uuid();
+  const correlationId = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO bus_events (id, type, direction, status, source_kind, source_bot, module_slot, payload, tags, actor_kind, actor_bot, autonomy_tier, correlation_id, occurred_at, received_at, schema_version)
+     VALUES (?, ?, 'inbound_to_hub', 'routed', 'bot', 'mark', 'purchases', ?, ?, 'bot', 'mark', 'always_ask', ?, ?, ?, 1)`,
+    [eventId, "listing.drafted", jsonParam(db, input.instruction), db.dialect === "sqlite" ? jsonParam(db, ["sell"]) : "{sell}", correlationId, at, at]
+  );
+  await db.run(
+    `INSERT INTO bot_dispatches (id, event_id, correlation_id, target_bot, autonomy_tier, approval_policy, status, instruction, prepared_result, attempts, created_at, updated_at)
+     VALUES (?, ?, ?, 'mark', 'always_ask', 'either_admin', 'awaiting_approval', ?, ?, 0, ?, ?)`,
+    [dispatchId, eventId, correlationId, jsonParam(db, input.instruction), jsonParam(db, input.preparedResult), at, at]
+  );
+  await db.run(
+    `INSERT INTO dispatch_status_history (dispatch_id, from_status, to_status, actor_kind, actor_bot, note, at)
+     VALUES (?, 'queued', 'awaiting_approval', 'bot', 'mark', ?, ?)`,
+    [dispatchId, input.summary, at]
+  );
+  return dispatchId;
+}
+async function createListing(db, actor, input) {
+  await ensureBuySell(db);
+  const title = cleanText(input.title, 80);
+  const salePriceUsd = money(input.salePriceUsd ?? input.price);
+  const pickupLocation = cleanText(input.pickupLocation, 120);
+  if (!title) return { error: "title_required" };
+  if (salePriceUsd == null) return { error: "price_required" };
+  if (!pickupLocation) return { error: "pickup_required" };
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO sale_listings (id, title, description, sale_price_usd, pickup_location, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, 'drafted', ?, ?)`,
+    [id, title, cleanText(input.description, 800), salePriceUsd, pickupLocation, at, at]
+  );
+  await applyListingV2(db, id, input);
+  const listing = listingFromRow(await db.queryOne("SELECT * FROM sale_listings WHERE id = ?", [id]));
+  await audit(db, actor, "create", "sale_listing", id, `${actorLabel(actor)} drafted listing ${title}`, listing);
+  if (input.submitForApproval === true) return submitListing(db, actor, id);
+  return listing;
+}
+async function applyListingV2(db, id, input) {
+  const row = await db.queryOne("SELECT * FROM sale_listings WHERE id = ?", [id]);
+  const current = listingFromRow(row);
+  const kidGear = input.kidGear === void 0 ? current.kidGear || looksLikeKidGear(current.title) : Boolean(input.kidGear);
+  await db.run(
+    `UPDATE sale_listings SET platforms = ?, min_accept_usd = ?, pickup_windows = ?, address_lock = ?, exact_address = ?, recall_status = ?, kid_gear = ? WHERE id = ?`,
+    [
+      jsonParam(db, input.platforms ? platformsFrom(input.platforms, current.platforms) : current.platforms),
+      input.minAcceptUsd === void 0 ? current.minAcceptUsd : money(input.minAcceptUsd),
+      jsonParam(db, input.pickupWindows ? windowsFrom(input.pickupWindows) : current.pickupWindows),
+      input.addressLock === void 0 ? current.addressLock ? 1 : 0 : input.addressLock ? 1 : 0,
+      input.exactAddress === void 0 ? row.exact_address == null ? null : String(row.exact_address) : cleanText(input.exactAddress, 160),
+      recallFrom(input.recallStatus ?? current.recallStatus, kidGear),
+      kidGear ? 1 : 0,
+      id
+    ]
+  );
+}
+async function updateListing(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM sale_listings WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const before = listingFromRow(current);
+  if (before.status === "posted" || before.status === "sold") return { error: "listing_locked", status: 409 };
+  await db.run(
+    "UPDATE sale_listings SET title = ?, description = ?, sale_price_usd = ?, pickup_location = ?, status = ?, updated_at = ? WHERE id = ?",
+    [
+      cleanText(input.title, 80) || before.title,
+      input.description === void 0 ? before.description : cleanText(input.description, 800),
+      input.salePriceUsd === void 0 && input.price === void 0 ? before.salePriceUsd : money(input.salePriceUsd ?? input.price) ?? before.salePriceUsd,
+      input.pickupLocation === void 0 ? before.pickupLocation : cleanText(input.pickupLocation, 120) || before.pickupLocation,
+      cleanText(input.status, 40) || before.status,
+      nowIso(),
+      id
+    ]
+  );
+  await applyListingV2(db, id, input);
+  const listing = listingFromRow(await db.queryOne("SELECT * FROM sale_listings WHERE id = ?", [id]));
+  await audit(db, actor, "update", "sale_listing", id, `${actorLabel(actor)} updated listing ${listing.title}`, listing);
+  return listing;
+}
+async function submitListing(db, actor, id) {
+  const current = await db.queryOne("SELECT * FROM sale_listings WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const listing = listingFromRow(current);
+  if (!listing.salePriceUsd || !listing.pickupLocation) return { error: "price_pickup_required", status: 400 };
+  const dispatchId = await insertDispatch(db, {
+    instruction: {
+      kind: "sale_listing",
+      listingId: listing.id,
+      title: listing.title,
+      salePriceUsd: listing.salePriceUsd,
+      pickupLocation: listing.pickupLocation,
+      platforms: listing.platforms
+    },
+    preparedResult: {
+      listingStatus: "drafted",
+      draftTitle: listing.title,
+      draftBody: listing.copyText,
+      salePriceUsd: listing.salePriceUsd,
+      pickupLocation: listing.pickupLocation,
+      platforms: listing.platforms,
+      requiresPricePickup: true
+    },
+    summary: `MarkBot drafted ${listing.title} and needs price and pickup approval`
+  });
+  await db.run("UPDATE sale_listings SET status = 'awaiting_approval', dispatch_id = ?, updated_at = ? WHERE id = ?", [dispatchId, nowIso(), id]);
+  await audit(db, actor, "update", "sale_listing", id, `${actorLabel(actor)} submitted ${listing.title} for price and pickup approval`);
+  return listingFromRow(await db.queryOne("SELECT * FROM sale_listings WHERE id = ?", [id]));
+}
+async function pursueFind(db, actor, id) {
+  const current = await db.queryOne("SELECT * FROM buy_finds WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const find = findFromRow(current);
+  const dispatchId = await insertDispatch(db, {
+    instruction: { kind: "purchase", findId: find.id, title: find.title, priceUsd: find.priceUsd },
+    preparedResult: { draftTitle: find.title, draftBody: `Pursue ${find.title} for $${find.priceUsd ?? "?"}.`, priceUsd: find.priceUsd },
+    summary: `MarkBot wants a yes to pursue ${find.title}`
+  });
+  void dispatchId;
+  await db.run("UPDATE buy_finds SET status = 'pursuing', updated_at = ? WHERE id = ?", [nowIso(), id]);
+  await audit(db, actor, "update", "buy_find", id, `${actorLabel(actor)} asked to pursue ${find.title}`);
+  return findFromRow(await db.queryOne("SELECT * FROM buy_finds WHERE id = ?", [id]));
+}
+function saleApprovalReady(chosen, prepared) {
+  const salePriceUsd = money(chosen?.salePriceUsd ?? chosen?.askingPriceUsd ?? prepared?.salePriceUsd);
+  const pickupLocation = cleanText(chosen?.pickupLocation ?? prepared?.pickupLocation, 120);
+  if (salePriceUsd == null || salePriceUsd <= 0 || !pickupLocation) return null;
+  return { salePriceUsd, pickupLocation };
+}
+async function applySaleDecision(db, dispatchId, decision, chosen) {
+  const listing = await db.queryOne("SELECT * FROM sale_listings WHERE dispatch_id = ?", [dispatchId]);
+  if (listing) {
+    if (decision === "approve") {
+      const ready = saleApprovalReady(chosen, parseJson(listing, {}));
+      const price = money(chosen?.salePriceUsd) ?? Number(listing.sale_price_usd);
+      const pickup = cleanText(chosen?.pickupLocation, 120) || String(listing.pickup_location);
+      await db.run("UPDATE sale_listings SET status = 'posted', sale_price_usd = ?, pickup_location = ?, updated_at = ? WHERE id = ?", [
+        price,
+        pickup,
+        nowIso(),
+        String(listing.id)
+      ]);
+      void ready;
+    } else {
+      await db.run("UPDATE sale_listings SET status = ?, updated_at = ? WHERE id = ?", [decision === "reject" ? "rejected" : "drafted", nowIso(), String(listing.id)]);
+    }
+  }
+  const dispatch = await getDispatch(db, dispatchId);
+  if (dispatch?.instruction.kind === "purchase" && typeof dispatch.instruction.findId === "string") {
+    await db.run("UPDATE buy_finds SET status = ?, updated_at = ? WHERE id = ?", [decision === "approve" ? "pursuing" : "passed", nowIso(), dispatch.instruction.findId]);
+  }
+}
+function pathOf(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleBuySell(req, res, db) {
+  await ensureBuySell(db);
+  const url = pathOf(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS);
+  if (!actor) return;
+  if ((url === "/api/buysell" || url === "/api/purchases") && method === "GET") {
+    json(res, 200, await readBuySell(db));
+    return;
+  }
+  if (url === "/api/buysell/searches" && method === "GET") {
+    json(res, 200, await listSearches(db));
+    return;
+  }
+  if (url === "/api/buysell/searches" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createSearch(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const searchMatch = url.match(/^\/api\/buysell\/searches\/([^/]+)$/);
+  if (searchMatch && method === "PATCH") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await updateSearch(db, actor, searchMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/buysell/finds" && method === "GET") {
+    json(res, 200, await listFinds(db));
+    return;
+  }
+  if (url === "/api/buysell/finds" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createFind(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const findMatch = url.match(/^\/api\/buysell\/finds\/([^/]+)$/);
+  if (findMatch && method === "PATCH") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await updateFind(db, actor, findMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const pursueMatch = url.match(/^\/api\/buysell\/finds\/([^/]+)\/pursue$/);
+  if (pursueMatch && method === "POST") {
+    const pursued = await pursueFind(db, actor, pursueMatch[1]);
+    if ("error" in pursued) return json(res, pursued.status, { error: pursued.error });
+    json(res, 200, pursued);
+    return;
+  }
+  if (url === "/api/buysell/listings" && method === "GET") {
+    json(res, 200, await listListings(db));
+    return;
+  }
+  if (url === "/api/buysell/listings" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createListing(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const listingMatch = url.match(/^\/api\/buysell\/listings\/([^/]+)$/);
+  if (listingMatch && method === "PATCH") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await updateListing(db, actor, listingMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const submitMatch = url.match(/^\/api\/buysell\/listings\/([^/]+)\/submit$/);
+  if (submitMatch && method === "POST") {
+    const submitted = await submitListing(db, actor, submitMatch[1]);
+    if ("error" in submitted) return json(res, submitted.status, { error: submitted.error });
+    json(res, 200, submitted);
+    return;
+  }
+  const shareFind = url.match(/^\/api\/buysell\/finds\/([^/]+)\/share-address$/);
+  if (shareFind && method === "POST") {
+    if (actor.kind !== "person") return json(res, 403, { error: "address_share_requires_admin" });
+    const current = await db.queryOne("SELECT id FROM buy_finds WHERE id = ?", [shareFind[1]]);
+    if (!current) return json(res, 404, { error: "not_found" });
+    await db.run("UPDATE buy_finds SET address_share_approved = 1, address_lock = 0, updated_at = ? WHERE id = ?", [nowIso(), shareFind[1]]);
+    await audit(db, actor, "approve", "buy_find", shareFind[1], `${actorLabel(actor)} approved sharing the exact pickup address`);
+    json(res, 200, findFromRow(await db.queryOne("SELECT * FROM buy_finds WHERE id = ?", [shareFind[1]])));
+    return;
+  }
+  const shareListing = url.match(/^\/api\/buysell\/listings\/([^/]+)\/share-address$/);
+  if (shareListing && method === "POST") {
+    if (actor.kind !== "person") return json(res, 403, { error: "address_share_requires_admin" });
+    const current = await db.queryOne("SELECT id FROM sale_listings WHERE id = ?", [shareListing[1]]);
+    if (!current) return json(res, 404, { error: "not_found" });
+    await db.run("UPDATE sale_listings SET address_share_approved = 1, address_lock = 0, updated_at = ? WHERE id = ?", [nowIso(), shareListing[1]]);
+    await audit(db, actor, "approve", "sale_listing", shareListing[1], `${actorLabel(actor)} approved sharing the exact pickup address`);
+    json(res, 200, listingFromRow(await db.queryOne("SELECT * FROM sale_listings WHERE id = ?", [shareListing[1]])));
+    return;
+  }
+  if (url === "/api/buysell/radar" && method === "GET") {
+    json(res, 200, await listRadar(db));
+    return;
+  }
+  if (url === "/api/buysell/radar" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createRadarItem(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const radarMatch = url.match(/^\/api\/buysell\/radar\/([^/]+)$/);
+  if (radarMatch && method === "PATCH") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await updateRadarItem(db, actor, radarMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const radarList = url.match(/^\/api\/buysell\/radar\/([^/]+)\/list$/);
+  if (radarList && method === "POST") {
+    const listed = await listRadarItem(db, actor, radarList[1]);
+    if ("error" in listed) return json(res, listed.status, { error: listed.error });
+    json(res, 200, listed);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+async function createRadarItem(db, actor, input) {
+  await ensureBuySell(db);
+  const title = cleanText(input.title, 80);
+  if (!title) return { error: "title_required" };
+  const category2 = cleanText(input.category, 40) || title;
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO resale_radar (id, title, category, season, notes, suggested_price_usd, status, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'watching', ?, ?)`,
+    [id, title, category2, cleanText(input.season, 20) || seasonForCategory(category2), cleanText(input.notes, 240), money(input.suggestedPriceUsd ?? input.price), at, at]
+  );
+  const item = radarFromRow(await db.queryOne("SELECT * FROM resale_radar WHERE id = ?", [id]));
+  await audit(db, actor, "create", "resale_radar", id, `${actorLabel(actor)} added ${title} to the resale radar`, item);
+  return item;
+}
+async function updateRadarItem(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM resale_radar WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const before = radarFromRow(current);
+  const category2 = cleanText(input.category, 40) || before.category;
+  await db.run(
+    "UPDATE resale_radar SET title = ?, category = ?, season = ?, notes = ?, suggested_price_usd = ?, status = ?, updated_at = ? WHERE id = ?",
+    [
+      cleanText(input.title, 80) || before.title,
+      category2,
+      cleanText(input.season, 20) || seasonForCategory(category2),
+      input.notes === void 0 ? before.notes : cleanText(input.notes, 240),
+      input.suggestedPriceUsd === void 0 ? before.suggestedPriceUsd : money(input.suggestedPriceUsd),
+      cleanText(input.status, 40) || before.status,
+      nowIso(),
+      id
+    ]
+  );
+  const item = radarFromRow(await db.queryOne("SELECT * FROM resale_radar WHERE id = ?", [id]));
+  await audit(db, actor, "update", "resale_radar", id, `${actorLabel(actor)} updated radar item ${item.title}`, item);
+  return item;
+}
+async function listRadarItem(db, actor, id) {
+  const current = await db.queryOne("SELECT * FROM resale_radar WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const item = radarFromRow(current);
+  const listing = await createListing(db, actor, {
+    title: item.title,
+    description: item.notes || `${item.title} from the household resale radar.`,
+    salePriceUsd: item.suggestedPriceUsd ?? 20,
+    pickupLocation: "Front porch pickup",
+    platforms: ["facebook", "offerup", "nextdoor"],
+    minAcceptUsd: item.suggestedPriceUsd ?? 20,
+    submitForApproval: true
+  });
+  if ("error" in listing) return { error: listing.error, status: 400 };
+  await db.run("UPDATE resale_radar SET status = 'listed', listing_id = ?, updated_at = ? WHERE id = ?", [listing.id, nowIso(), id]);
+  return listing;
+}
+var BOT_WRITERS;
+var init_buysell2 = __esm({
+  "backend/src/buysell.ts"() {
+    init_buysell();
+    init_audit();
+    init_auth();
+    init_db();
+    init_hub();
+    init_module_auth();
+    init_util();
+    BOT_WRITERS = /* @__PURE__ */ new Set(["mark", "chief-bot", "summer-boss-bot"]);
+  }
+});
+
+// server/hosted-api.ts
+import { Readable } from "node:stream";
+
+// backend/src/api.ts
+init_auth_roles();
+
+// shared/module-registry.ts
+var MODULE_SLOT_IDS = [
+  "goals",
+  "finance",
+  "homeschool",
+  "todos",
+  "groceries",
+  "meals",
+  "purchases",
+  "vacation",
+  "retirement"
+];
+var BOTH = ["bruce", "summer"];
+function perms(botWriters) {
+  return { view: BOTH, update: BOTH, configure: BOTH, botWriters };
+}
+var MODULE_REGISTRY = {
+  goals: {
+    id: "goals",
+    title: "Goals & Horizon",
+    description: "Family goals, countdowns, and registration/planning deadlines.",
+    status: "empty",
+    boardOrder: 1,
+    suggestedFillPhase: 5,
+    visual: { icon: "\u{1F3AF}", theme: "sunset", railLabel: "Goals", emptyStateCopy: "Big goals will live here. Slot reserved." },
+    permissions: perms(["chief-bot", "summer-boss-bot", "cal"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/goals",
+    migratesFromDecks: ["horizon"],
+    currentSourceOfTruth: ["Opsal Family Mission Control (Horizon Countdowns deck)"],
+    emitsEvents: ["goal.deadline_approaching"],
+    acceptsEvents: ["goal.updated"],
+    manifestVersion: 1
+  },
+  finance: {
+    id: "finance",
+    title: "Finance & Money Ladder",
+    description: "Conscious Spending Plan, Monarch check-ins, budget lines, sinking funds.",
+    status: "live",
+    boardOrder: 2,
+    suggestedFillPhase: 4,
+    visual: { icon: "\u{1FA9C}", theme: "emerald", railLabel: "Money", emptyStateCopy: "The money ladder climbs here. Slot reserved." },
+    permissions: perms(["ramit-bot", "cal", "chief-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/finance",
+    migratesFromDecks: ["money"],
+    currentSourceOfTruth: ["Monarch Money", "Opsal Family Mission Control (Money Ladder deck)"],
+    emitsEvents: ["finance.budget_line_changed"],
+    acceptsEvents: ["finance.checkin_ready"],
+    manifestVersion: 1
+  },
+  homeschool: {
+    id: "homeschool",
+    title: "Homeschool Studio",
+    description: "Kids' lessons, printable sheets, and weekly homeschool rhythm.",
+    status: "live",
+    boardOrder: 3,
+    suggestedFillPhase: 6,
+    visual: { icon: "\u{1F3A8}", theme: "sky", railLabel: "Studio", emptyStateCopy: "Learning adventures land here. Slot reserved." },
+    permissions: perms(["homeschool-bot", "summer-boss-bot", "chief-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/homeschool",
+    migratesFromDecks: ["school"],
+    currentSourceOfTruth: ["Summer's Homeschool 2026 Google Drive folder"],
+    emitsEvents: ["homeschool.week_planned"],
+    acceptsEvents: ["homeschool.sheets_ready"],
+    manifestVersion: 1
+  },
+  todos: {
+    id: "todos",
+    title: "Family To-Dos & Doable Wins",
+    description: "One shared Family To-Do List (to-do, errands, maintenance) with 1\u20132 daily wins.",
+    status: "live",
+    boardOrder: 4,
+    suggestedFillPhase: 1,
+    visual: { icon: "\u2705", theme: "coral", railLabel: "Wins", emptyStateCopy: "Today's doable wins show up here." },
+    permissions: perms(["chief-bot", "summer-boss-bot", "cal", "mark"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/todos",
+    migratesFromDecks: ["wins"],
+    currentSourceOfTruth: ["Shared Google Sheet (Family To-Do List)", "Opsal Family Mission Control (Doable Wins deck)"],
+    emitsEvents: ["todo.created", "todo.updated", "todo.completed", "todo.tagged"],
+    acceptsEvents: ["todo.status_updated", "todo.suggested"],
+    manifestVersion: 1
+  },
+  groceries: {
+    id: "groceries",
+    title: "Grocery List",
+    description: "Standalone grocery list grouped by store tag, with delivery or pickup per store.",
+    status: "live",
+    boardOrder: 5,
+    suggestedFillPhase: 2,
+    visual: { icon: "\u{1F6D2}", theme: "amber", railLabel: "Grocery", emptyStateCopy: "Add the next grocery run here." },
+    permissions: perms(["summer-boss-bot", "chief-bot", "meal-bot", "cal"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/groceries",
+    migratesFromDecks: [],
+    currentSourceOfTruth: ["Opsal Family App grocery list"],
+    emitsEvents: ["grocery.list_ready"],
+    acceptsEvents: ["grocery.order_status"],
+    manifestVersion: 1
+  },
+  meals: {
+    id: "meals",
+    title: "Meal Planning",
+    description: "Today's meals, MacroFactor targets, saved recipes, and a cooking view.",
+    status: "live",
+    boardOrder: 6,
+    suggestedFillPhase: 2,
+    visual: { icon: "\u{1F37D}\uFE0F", theme: "sunset", railLabel: "Meals", emptyStateCopy: "Today's meals land here." },
+    permissions: perms(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/meals",
+    migratesFromDecks: ["meals"],
+    currentSourceOfTruth: ["Opsal Family App meal plan", "MacroFactor"],
+    emitsEvents: ["meal.plan_day_due"],
+    acceptsEvents: ["meal.plan_updated"],
+    manifestVersion: 1
+  },
+  purchases: {
+    id: "purchases",
+    title: "Buy & Sell",
+    description: "MarkBot searches, found deals, sale listings, and price/pickup approvals.",
+    status: "live",
+    boardOrder: 7,
+    suggestedFillPhase: 3,
+    visual: { icon: "\u{1F3F7}\uFE0F", theme: "violet", railLabel: "Buy/Sell", emptyStateCopy: "Buy and sell quests appear here. Slot reserved." },
+    permissions: perms(["mark", "chief-bot", "summer-boss-bot"]),
+    notifications: { defaultChannel: "bot_updates", respectQuietHours: true },
+    deepLink: "opsalfamily://module/purchases",
+    migratesFromDecks: ["horizon"],
+    currentSourceOfTruth: ["Shared Google Sheet (Family To-Do List, Purchase Goals)"],
+    emitsEvents: ["purchase.sell_requested", "purchase.buy_requested", "purchase.research_requested"],
+    acceptsEvents: ["listing.drafted", "listing.posted", "listing.sold", "purchase.status_updated"],
+    manifestVersion: 1
+  },
+  vacation: {
+    id: "vacation",
+    title: "Trips & Experiences",
+    description: "Six-month lookahead, yearly ambitions, travel budget, and weekly trip suggestions.",
+    status: "live",
+    boardOrder: 8,
+    suggestedFillPhase: 7,
+    visual: { icon: "\u{1F690}", theme: "teal", railLabel: "Trips", emptyStateCopy: "Trip maps unfold here. Slot reserved." },
+    permissions: perms(["vacation-planner", "cal", "chief-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/vacation",
+    migratesFromDecks: ["horizon"],
+    currentSourceOfTruth: ["Shared Google Calendar"],
+    emitsEvents: ["trip.planning_started"],
+    acceptsEvents: ["trip.itinerary_ready"],
+    manifestVersion: 1
+  },
+  retirement: {
+    id: "retirement",
+    title: "Retirement & Freedom",
+    description: "Long-range retirement plan (target age 53, work-back option) and financial freedom milestones.",
+    status: "empty",
+    boardOrder: 9,
+    suggestedFillPhase: 8,
+    visual: { icon: "\u{1F305}", theme: "indigo", railLabel: "Freedom", emptyStateCopy: "The long road to freedom is charted here. Slot reserved." },
+    permissions: perms(["ramit-bot", "chief-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/retirement",
+    migratesFromDecks: ["money"],
+    currentSourceOfTruth: ["Monarch Money", "Retirement planning reports"],
+    emitsEvents: ["retirement.milestone_reached"],
+    acceptsEvents: ["retirement.projection_updated"],
+    manifestVersion: 1
+  }
+};
+var MODULE_STUBS = Object.fromEntries(
+  MODULE_SLOT_IDS.map((id) => [id, { manifest: MODULE_REGISTRY[id], stub: true }])
+);
+function isModuleSlotId(value) {
+  return MODULE_SLOT_IDS.includes(value);
+}
+
+// backend/src/api.ts
+init_auth();
+init_audit();
+
+// shared/bot-bridge.ts
+var BOT_SOURCES = [
+  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool."], defaultAutonomy: "prep_and_show" },
+  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals", "vacation"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal.", "trip."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
+  { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "meals", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
+  { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries", "meals"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
+  { id: "ramit-bot", displayName: "Ramit Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["finance", "retirement"], allowedEventTypes: ["brief.", "finance.", "retirement."], defaultAutonomy: "prep_and_show" },
+  { id: "homeschool-bot", displayName: "Homeschool Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["homeschool"], allowedEventTypes: ["brief.", "homeschool."], defaultAutonomy: "prep_and_show" },
+  { id: "mark", displayName: "Mark", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "purchases"], allowedEventTypes: ["brief.", "todo.", "purchase.", "listing."], defaultAutonomy: "prep_and_show", notes: "Buying and selling. Cannot read Summer's Boss Bot chats, so route its to-dos through the shared Family To-Do List." },
+  { id: "scratch-pad", displayName: "Scratch Pad", owner: "bruce", status: "private", transport: "manual_relay", writableSlots: [], allowedEventTypes: ["idea.promoted"], defaultAutonomy: "always_ask", notes: 'Private riff space. Only emits idea.promoted after Bruce explicitly says "promote this"; then Bruce and Chief Bot decide together.' },
+  { id: "vacation-planner", displayName: "Vacation Planner", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["vacation"], allowedEventTypes: ["brief.", "trip."], defaultAutonomy: "prep_and_show" },
+  { id: "maintenance", displayName: "Maintenance", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos"], allowedEventTypes: ["brief.", "maintenance.", "todo."], defaultAutonomy: "prep_and_show" },
+  { id: "healthcare", displayName: "Healthcare", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos", "goals"], allowedEventTypes: ["brief.", "health.", "appointment."], defaultAutonomy: "always_ask" },
+  { id: "call-bot", displayName: "Call Bot", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos"], allowedEventTypes: ["call.", "appointment."], defaultAutonomy: "always_ask", notes: "Places phone calls on the family's behalf; always human-approved before dialing." }
+];
+var DEFAULT_BRIEF_SCHEDULE = {
+  timezone: "America/Los_Angeles",
+  standupDeadline: "05:30",
+  assembleAt: "05:45",
+  publishBy: "06:00",
+  expectedSpecialists: ["cal", "meal-bot", "ramit-bot", "homeschool-bot", "mark", "summer-boss-bot", "chief-bot"]
+};
+
+// backend/src/brief.ts
+init_db();
+init_push();
+init_util();
+var SECTION_TITLES = {
+  today_top_wins: "Today's top wins",
+  decisions_waiting: "Decisions waiting",
+  approvals_pending: "Approvals pending",
+  horizon_deadlines: "Horizon deadlines",
+  meals_today: "Meals today",
+  groceries: "Groceries",
+  meals: "Meals",
+  homeschool: "Homeschool",
+  money: "Money",
+  bot_status: "Bot status",
+  calendar: "Calendar"
+};
+async function recordStandup(db, submission) {
+  const existing = await db.queryOne("SELECT id FROM morning_brief_standups WHERE brief_date = ? AND bot_id = ?", [
+    submission.briefDate,
+    submission.botId
+  ]);
+  if (existing) {
+    await db.run("UPDATE morning_brief_standups SET submission = ?, submitted_at = ? WHERE id = ?", [
+      jsonParam(db, submission),
+      submission.submittedAt || nowIso(),
+      String(existing.id)
+    ]);
+  } else {
+    await db.run("INSERT INTO morning_brief_standups (id, brief_date, bot_id, submission, submitted_at) VALUES (?, ?, ?, ?, ?)", [
+      uuid(),
+      submission.briefDate,
+      submission.botId,
+      jsonParam(db, submission),
+      submission.submittedAt || nowIso()
+    ]);
+  }
+  await assembleBrief(db, submission.briefDate);
+}
+async function assembleBrief(db, briefDate) {
+  const standups = await db.query("SELECT * FROM morning_brief_standups WHERE brief_date = ?", [briefDate]);
+  const received = standups.map((row) => String(row.bot_id));
+  const missing = DEFAULT_BRIEF_SCHEDULE.expectedSpecialists.filter((id2) => !received.includes(id2));
+  const buckets = /* @__PURE__ */ new Map();
+  const shorts = [];
+  for (const row of standups) {
+    const submission = parseJson(row.submission, {
+      botId: String(row.bot_id),
+      briefDate,
+      submittedAt: String(row.submitted_at),
+      sections: {}
+    });
+    if (submission.shortSummary?.length) shorts.push(...submission.shortSummary.slice(0, 2));
+    for (const [kind, items] of Object.entries(submission.sections ?? {})) {
+      const bucket = buckets.get(kind) ?? { items: [], bots: /* @__PURE__ */ new Set() };
+      bucket.items.push(...items ?? []);
+      bucket.bots.add(submission.botId);
+      buckets.set(kind, bucket);
+    }
+  }
+  const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval'");
+  if (pending.length) {
+    const bucket = buckets.get("approvals_pending") ?? { items: [], bots: /* @__PURE__ */ new Set() };
+    bucket.items.push({ title: `${pending.length} approval${pending.length === 1 ? "" : "s"} waiting`, deepLink: "opsalfamily://board" });
+    buckets.set("approvals_pending", bucket);
+  }
+  const sections = [...buckets.entries()].map(([kind, bucket]) => ({
+    kind,
+    title: SECTION_TITLES[kind] ?? kind,
+    items: bucket.items,
+    contributedBy: [...bucket.bots]
+  }));
+  const shortText = (shorts.length ? shorts : ["Morning brief is collecting standups."]).slice(0, 5).join("\n");
+  const voiceScript = `Good morning. ${shortText.replace(/\n/g, " ")} That's the 60-second family brief.`;
+  const existing = await db.queryOne("SELECT * FROM morning_briefs WHERE brief_date = ?", [briefDate]);
+  const id = existing ? String(existing.id) : uuid();
+  const status = existing?.status === "published" ? "published" : "assembled";
+  if (existing) {
+    await db.run(
+      `UPDATE morning_briefs SET status = ?, sections = ?, received_from = ?, missing_from = ?, short_text = ?, voice_script = ?, voice_status = ?, assembled_at = ? WHERE id = ?`,
+      [
+        status,
+        jsonParam(db, sections),
+        db.dialect === "sqlite" ? jsonParam(db, received) : `{${received.join(",")}}`,
+        db.dialect === "sqlite" ? jsonParam(db, missing) : `{${missing.join(",")}}`,
+        shortText,
+        voiceScript,
+        "ready",
+        nowIso(),
+        id
+      ]
+    );
+  } else {
+    await db.run(
+      `INSERT INTO morning_briefs (id, brief_date, status, sections, received_from, missing_from, short_text, voice_script, voice_status, assembled_at, acknowledged_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ready', ?, ?)`,
+      [
+        id,
+        briefDate,
+        status,
+        jsonParam(db, sections),
+        db.dialect === "sqlite" ? jsonParam(db, received) : `{${received.join(",")}}`,
+        db.dialect === "sqlite" ? jsonParam(db, missing) : `{${missing.join(",")}}`,
+        shortText,
+        voiceScript,
+        nowIso(),
+        db.dialect === "sqlite" ? "[]" : "{}"
+      ]
+    );
+  }
+  return await getBrief(db, briefDate);
+}
+async function getBrief(db, briefDate) {
+  const row = await db.queryOne("SELECT * FROM morning_briefs WHERE brief_date = ?", [briefDate]);
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    briefDate: String(row.brief_date),
+    status: String(row.status),
+    targetPublishLocalTime: "06:00",
+    timezone: "America/Los_Angeles",
+    sections: parseJson(row.sections, []),
+    receivedFrom: asArray(row.received_from),
+    missingFrom: asArray(row.missing_from),
+    shortText: String(row.short_text ?? ""),
+    voice: {
+      script: String(row.voice_script ?? ""),
+      audioUrl: row.voice_audio_url ? String(row.voice_audio_url) : void 0,
+      durationSeconds: 60,
+      status: row.voice_status ?? "pending"
+    },
+    assembledBy: { kind: "system", component: "scheduler" },
+    publishedAt: row.published_at ? String(row.published_at) : void 0,
+    acknowledgedBy: asArray(row.acknowledged_by)
+  };
+}
+async function latestBrief(db) {
+  const today = todayInPt();
+  const assembled = await assembleBrief(db, today);
+  if (assembled) return assembled;
+  const row = await db.queryOne("SELECT brief_date FROM morning_briefs ORDER BY brief_date DESC LIMIT 1");
+  return row ? getBrief(db, String(row.brief_date)) : null;
+}
+async function publishBrief(db, briefDate) {
+  const brief = await getBrief(db, briefDate) ?? await assembleBrief(db, briefDate);
+  await db.run("UPDATE morning_briefs SET status = 'published', published_at = ? WHERE brief_date = ?", [nowIso(), briefDate]);
+  await dispatchPush(db, ["bruce", "summer"], {
+    channel: "morning_brief",
+    priority: "normal",
+    title: "Morning Meeting Brief",
+    body: brief.shortText.split("\n")[0] || "Your family brief is ready.",
+    deepLink: `opsalfamily://brief/${briefDate}`
+  });
+  return await getBrief(db, briefDate);
+}
+
+// backend/src/api.ts
+init_db();
+init_buysell2();
 
 // backend/src/finance.ts
+init_audit();
+init_auth();
+init_db();
+init_hub();
 init_util();
-var BOT_WRITERS = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot"]);
+var BOT_WRITERS2 = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot"]);
 var DECEMBER_2026_SNAPSHOT = {
   month: "2026-12",
   monthLabel: "December 2026",
@@ -3107,7 +4160,7 @@ async function saveFinance(db, snapshot, updatedBy) {
   );
   return next;
 }
-function headerMap(req) {
+function headerMap2(req) {
   const out = {};
   for (const [key, value] of Object.entries(req.headers)) {
     out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
@@ -3127,7 +4180,7 @@ async function handleFinance(req, res, db) {
     return;
   }
   const raw = (await readRaw(req)).toString("utf8");
-  const headers = headerMap(req);
+  const headers = headerMap2(req);
   let updatedBy = "";
   let actor = null;
   if (headers["x-opsal-bot-id"]) {
@@ -3136,7 +4189,7 @@ async function handleFinance(req, res, db) {
       json(res, verified.status, { error: verified.error });
       return;
     }
-    if (!BOT_WRITERS.has(verified.botId)) {
+    if (!BOT_WRITERS2.has(verified.botId)) {
       json(res, 403, { error: "forbidden" });
       return;
     }
@@ -3174,15 +4227,1999 @@ async function handleFinance(req, res, db) {
   json(res, 200, saved);
 }
 
-// backend/src/api.ts
+// shared/grocery-stores.ts
+var GROCERY_STORES = [
+  { id: "costco", name: "Costco", badge: "bulk", description: "Bulk staples and household packs.", defaultFulfillment: "pickup", sortOrder: 1 },
+  { id: "fred-meyer", name: "Fred Meyer", badge: "delivery subscription", description: "Weekly grocery delivery subscription.", defaultFulfillment: "delivery", sortOrder: 2 },
+  { id: "grocery-outlet", name: "Grocery Outlet", badge: "produce / budget", description: "Produce and budget grocery runs.", defaultFulfillment: "pickup", sortOrder: 3 },
+  { id: "parsons-farm", name: "Parsons Farm", badge: "farm stand near Reed College", description: "Farm stand near Reed College.", defaultFulfillment: "pickup", sortOrder: 4 },
+  { id: "cash-and-carry", name: "Cash and Carry / US Chef Foods", badge: "select bulk", description: "Select bulk restaurant-supply items.", defaultFulfillment: "pickup", sortOrder: 5 },
+  { id: "emmert", name: "Emmert", badge: "Asian market, 82nd & Foster", description: "Asian market at 82nd & Foster.", defaultFulfillment: "pickup", sortOrder: 6 },
+  { id: "ottos", name: "Otto's", badge: "deli sausage", description: "Deli sausage pickup.", defaultFulfillment: "pickup", sortOrder: 7 },
+  { id: "half-cow", name: "Half-Cow Annual Purchase", badge: "annual beef order", description: "Annual half-cow beef order.", defaultFulfillment: "pickup", sortOrder: 8 },
+  { id: "natural-grocers", name: "Natural Grocers", badge: "vitamins / health foods", description: "Vitamins and health foods.", defaultFulfillment: "pickup", sortOrder: 9 },
+  { id: "azure-foods", name: "Azure Foods", badge: "orders", description: "Azure Standard grocery orders.", defaultFulfillment: "delivery", sortOrder: 10 }
+];
+var GROCERY_STORE_IDS = GROCERY_STORES.map((store) => store.id);
+function isGroceryStoreId(value) {
+  return GROCERY_STORE_IDS.includes(value);
+}
+function groceryStore(id) {
+  return GROCERY_STORES.find((store) => store.id === id);
+}
+function resolveStoreId(value) {
+  if (typeof value !== "string") return null;
+  const raw = value.trim().toLowerCase();
+  if (isGroceryStoreId(raw)) return raw;
+  const aliases = {
+    costco: "costco",
+    "fred meyer": "fred-meyer",
+    fredmeyer: "fred-meyer",
+    "grocery outlet": "grocery-outlet",
+    "parsons farm": "parsons-farm",
+    parsons: "parsons-farm",
+    "cash and carry": "cash-and-carry",
+    "cash and carry / us chef foods": "cash-and-carry",
+    "us chef foods": "cash-and-carry",
+    "us foods chef": "cash-and-carry",
+    emmert: "emmert",
+    "otto's": "ottos",
+    ottos: "ottos",
+    otto: "ottos",
+    "half-cow annual purchase": "half-cow",
+    "half cow": "half-cow",
+    "half-cow": "half-cow",
+    "natural grocers": "natural-grocers",
+    "azure foods": "azure-foods",
+    azure: "azure-foods"
+  };
+  return aliases[raw] ?? null;
+}
+
+// backend/src/groceries.ts
+init_audit();
+init_auth();
+init_module_auth();
 init_util();
-function pathOf(req) {
+var BOT_WRITERS3 = /* @__PURE__ */ new Set(["summer-boss-bot", "chief-bot", "meal-bot", "cal"]);
+function asBool2(value) {
+  return value === true || value === 1 || value === "1" || value === "t" || value === "true";
+}
+function itemFromRow2(row) {
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    quantity: row.quantity == null || row.quantity === "" ? null : String(row.quantity),
+    note: row.note == null || row.note === "" ? null : String(row.note),
+    storeId: String(row.store_id),
+    checked: asBool2(row.checked),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    createdBy: row.created_by == null ? null : String(row.created_by)
+  };
+}
+function cleanText2(value, max) {
+  if (value == null) return null;
+  if (typeof value !== "string") return null;
+  const trimmed2 = value.trim();
+  if (!trimmed2) return null;
+  return trimmed2.slice(0, max);
+}
+async function ensureGroceries(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS grocery_store_prefs (
+      store_id TEXT PRIMARY KEY,
+      fulfillment TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS grocery_items (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      quantity TEXT,
+      note TEXT,
+      store_id TEXT NOT NULL,
+      checked INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      created_by TEXT,
+      deleted_at TEXT
+    );
+  `);
+  const at = nowIso();
+  for (const store of GROCERY_STORES) {
+    const existing = await db.queryOne("SELECT store_id FROM grocery_store_prefs WHERE store_id = ?", [store.id]);
+    if (!existing) {
+      await db.run("INSERT INTO grocery_store_prefs (store_id, fulfillment, updated_at, updated_by) VALUES (?, ?, ?, ?)", [
+        store.id,
+        store.defaultFulfillment,
+        at,
+        "system"
+      ]);
+    }
+  }
+}
+async function readGroceryList(db) {
+  await ensureGroceries(db);
+  const prefRows = await db.query("SELECT * FROM grocery_store_prefs");
+  const prefs = new Map(prefRows.map((row) => [String(row.store_id), row]));
+  const itemRows = await db.query("SELECT * FROM grocery_items WHERE deleted_at IS NULL ORDER BY checked ASC, created_at ASC");
+  const items = itemRows.map(itemFromRow2).filter((item) => groceryStore(item.storeId));
+  const groups = GROCERY_STORES.map((store) => {
+    const pref = prefs.get(store.id);
+    const storeItems = items.filter((item) => item.storeId === store.id);
+    const fulfillment = pref && (pref.fulfillment === "delivery" || pref.fulfillment === "pickup") ? pref.fulfillment : store.defaultFulfillment;
+    return {
+      id: store.id,
+      name: store.name,
+      badge: store.badge,
+      description: store.description,
+      fulfillment,
+      defaultFulfillment: store.defaultFulfillment,
+      itemCount: storeItems.length,
+      openCount: storeItems.filter((item) => !item.checked).length,
+      updatedAt: pref?.updated_at == null ? null : String(pref.updated_at),
+      updatedBy: pref?.updated_by == null ? null : String(pref.updated_by),
+      items: storeItems
+    };
+  });
+  return {
+    stores: groups.map(({ items: _items, ...store }) => store),
+    groups,
+    items,
+    openCount: items.filter((item) => !item.checked).length,
+    checkedCount: items.filter((item) => item.checked).length
+  };
+}
+async function audit2(db, actor, action, entityId, summary, after, before) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType: "grocery_item",
+    entityId,
+    moduleSlot: "groceries",
+    via: actor.kind === "bot" ? "bot" : "web",
+    before,
+    after,
+    summary
+  });
+}
+async function addGroceryItem(db, actor, input) {
+  await ensureGroceries(db);
+  const name = cleanText2(input.name, 80);
+  const storeId = resolveStoreId(input.storeId ?? input.store);
+  if (!name) return { error: "name_required" };
+  if (!storeId) return { error: "store_required" };
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO grocery_items (id, name, quantity, note, store_id, checked, created_at, updated_at, created_by)
+     VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+    [id, name, cleanText2(input.quantity, 40), cleanText2(input.note, 160), storeId, at, at, actorLabel(actor)]
+  );
+  const item = itemFromRow2(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
+  await audit2(db, actor, "create", id, `${actorLabel(actor)} added ${item.name} to ${groceryStore(storeId)?.name}`, item);
+  return item;
+}
+async function updateGroceryItem(db, actor, id, input) {
+  await ensureGroceries(db);
+  const current = await db.queryOne("SELECT * FROM grocery_items WHERE id = ? AND deleted_at IS NULL", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const before = itemFromRow2(current);
+  const name = input.name == null ? before.name : cleanText2(input.name, 80);
+  if (!name) return { error: "name_required", status: 400 };
+  const storeId = input.storeId == null && input.store == null ? before.storeId : resolveStoreId(input.storeId ?? input.store);
+  if (!storeId) return { error: "store_required", status: 400 };
+  const quantity = input.quantity === void 0 ? before.quantity : cleanText2(input.quantity, 40);
+  const note = input.note === void 0 ? before.note : cleanText2(input.note, 160);
+  const checked = input.checked === void 0 ? before.checked : Boolean(input.checked);
+  const at = nowIso();
+  await db.run("UPDATE grocery_items SET name = ?, quantity = ?, note = ?, store_id = ?, checked = ?, updated_at = ? WHERE id = ?", [
+    name,
+    quantity,
+    note,
+    storeId,
+    checked ? 1 : 0,
+    at,
+    id
+  ]);
+  const item = itemFromRow2(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
+  const action = checked && !before.checked ? "complete" : "update";
+  await audit2(db, actor, action, id, `${actorLabel(actor)} updated ${item.name}`, item, before);
+  return item;
+}
+async function deleteGroceryItem(db, actor, id) {
+  await ensureGroceries(db);
+  const current = await db.queryOne("SELECT * FROM grocery_items WHERE id = ? AND deleted_at IS NULL", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run("UPDATE grocery_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [nowIso(), nowIso(), id]);
+  await audit2(db, actor, "delete", id, `${actorLabel(actor)} deleted ${String(current.name)}`, null, itemFromRow2(current));
+  return { ok: true };
+}
+async function clearCheckedGroceries(db, actor) {
+  await ensureGroceries(db);
+  const rows = await db.query("SELECT * FROM grocery_items WHERE deleted_at IS NULL AND checked = 1");
+  const at = nowIso();
+  for (const row of rows) {
+    await db.run("UPDATE grocery_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [at, at, String(row.id)]);
+  }
+  if (rows.length) {
+    await audit2(db, actor, "delete", "checked", `${actorLabel(actor)} cleared ${rows.length} checked grocery item${rows.length === 1 ? "" : "s"}`, {
+      cleared: rows.length
+    });
+  }
+  return { cleared: rows.length };
+}
+async function setStoreFulfillment(db, actor, storeValue, fulfillmentValue) {
+  await ensureGroceries(db);
+  const storeId = resolveStoreId(storeValue);
+  if (!storeId) return { error: "unknown_store", status: 404 };
+  if (fulfillmentValue !== "delivery" && fulfillmentValue !== "pickup") return { error: "invalid_fulfillment", status: 400 };
+  const before = await db.queryOne("SELECT * FROM grocery_store_prefs WHERE store_id = ?", [storeId]);
+  await db.run("UPDATE grocery_store_prefs SET fulfillment = ?, updated_at = ?, updated_by = ? WHERE store_id = ?", [
+    fulfillmentValue,
+    nowIso(),
+    actorLabel(actor),
+    storeId
+  ]);
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "configure",
+    entityType: "grocery_store",
+    entityId: storeId,
+    moduleSlot: "groceries",
+    via: actor.kind === "bot" ? "bot" : "web",
+    before,
+    after: { storeId, fulfillment: fulfillmentValue },
+    summary: `${actorLabel(actor)} set ${groceryStore(storeId)?.name} to ${fulfillmentValue}`
+  });
+  const list = await readGroceryList(db);
+  return list.stores.find((store) => store.id === storeId);
+}
+function pathOf2(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleGroceries(req, res, db) {
+  await ensureGroceries(db);
+  const url = pathOf2(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS3);
+  if (!actor) return;
+  if ((url === "/api/groceries" || url === "/api/groceries/items") && method === "GET") {
+    json(res, 200, await readGroceryList(db));
+    return;
+  }
+  if ((url === "/api/groceries" || url === "/api/groceries/items") && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const created = await addGroceryItem(db, actor, body);
+    if ("error" in created) {
+      json(res, 400, created);
+      return;
+    }
+    json(res, 201, created);
+    return;
+  }
+  if (url === "/api/groceries/clear-checked" && method === "POST") {
+    json(res, 200, await clearCheckedGroceries(db, actor));
+    return;
+  }
+  if (url === "/api/groceries/stores" && method === "GET") {
+    json(res, 200, (await readGroceryList(db)).stores);
+    return;
+  }
+  const storeMatch = url.match(/^\/api\/groceries\/stores\/([^/]+)$/);
+  if (storeMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const updated = await setStoreFulfillment(db, actor, decodeURIComponent(storeMatch[1]), body.fulfillment);
+    if ("error" in updated) {
+      json(res, updated.status, { error: updated.error });
+      return;
+    }
+    json(res, 200, updated);
+    return;
+  }
+  const itemMatch = url.match(/^\/api\/groceries\/items\/([^/]+)$/);
+  if (itemMatch && method === "PATCH") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const updated = await updateGroceryItem(db, actor, itemMatch[1], body);
+    if ("error" in updated) {
+      json(res, updated.status, { error: updated.error });
+      return;
+    }
+    json(res, 200, updated);
+    return;
+  }
+  if (itemMatch && method === "DELETE") {
+    const deleted = await deleteGroceryItem(db, actor, itemMatch[1]);
+    if ("error" in deleted) {
+      json(res, deleted.status, { error: deleted.error });
+      return;
+    }
+    json(res, 200, deleted);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
+// shared/homeschool.ts
+var HOMESCHOOL_KIDS = ["son", "cameron"];
+var HOMESCHOOL_KID_PROFILES = [
+  { id: "son", name: "Son", age: 8, blurb: "Structured 20-minute daily lesson with a checklist and workspace." },
+  { id: "cameron", name: "Cameron", age: 4, blurb: "Letter practice plus bonus exercises because she finishes quickly." }
+];
+var DEFAULT_INTEREST_THEME = "Goat Simulator 3";
+var DEFAULT_REWARD_PROJECTS = [
+  { id: "goat-barn", title: "Goat barn blueprint", starsNeeded: 3 },
+  { id: "goat-comic", title: "Silly goat comic strip", starsNeeded: 6 },
+  { id: "goat-course", title: "Goat Simulator 3 obstacle course", starsNeeded: 10 },
+  { id: "goat-parade", title: "Family goat parade poster", starsNeeded: 15 }
+];
+function isHomeschoolKidId(value) {
+  return HOMESCHOOL_KIDS.includes(value);
+}
+function kidProfile(id) {
+  return HOMESCHOOL_KID_PROFILES.find((kid) => kid.id === id);
+}
+var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function letterForDate(date) {
+  const day = Number(date.replaceAll("-", "")) || 0;
+  return LETTERS[day % LETTERS.length] ?? "A";
+}
+function defaultSheet(kidId, date) {
+  if (kidId === "son") {
+    return {
+      kidId,
+      date,
+      title: "Son's 20-minute morning lesson",
+      durationMinutes: 20,
+      checklist: [
+        { id: "read", label: "Read for 5 minutes", minutes: 5 },
+        { id: "math", label: "Math warm-up: 8 problems", minutes: 5 },
+        { id: "write", label: "Handwriting: copy today\u2019s sentence", minutes: 5 },
+        { id: "science", label: "Science question of the day", minutes: 3 },
+        { id: "tidy", label: "Tidy the workspace", minutes: 2 }
+      ],
+      workspacePrompt: "Use this space for math work, the copied sentence, and the science answer.",
+      bonusExercises: [],
+      sourceNote: "Starter sheet until Homeschool Bot syncs the Drive curriculum."
+    };
+  }
+  const letter = letterForDate(date);
+  return {
+    kidId,
+    date,
+    title: `Cameron's letter ${letter} morning sheet`,
+    durationMinutes: 15,
+    letterOfTheDay: letter,
+    checklist: [
+      { id: "trace", label: `Trace uppercase and lowercase ${letter}` },
+      { id: "sound", label: `Say the sound for ${letter}` },
+      { id: "find", label: `Find 3 things that start with ${letter}` }
+    ],
+    workspacePrompt: `Practice writing ${letter} on the lines.`,
+    bonusExercises: [
+      { id: "bonus-color", label: `Color a big ${letter}` },
+      { id: "bonus-hunt", label: `Letter hunt: find ${letter} around the room` },
+      { id: "bonus-air", label: `Write ${letter} in the air, then on paper again` }
+    ],
+    sourceNote: "Bonus exercises included because Cameron finishes quickly."
+  };
+}
+function projectsForStars(stars) {
+  return DEFAULT_REWARD_PROJECTS.map((project) => ({ ...project, unlocked: stars >= project.starsNeeded }));
+}
+
+// backend/src/homeschool.ts
+init_audit();
+init_auth();
+init_db();
+init_module_auth();
+
+// backend/src/pdf.ts
+function escapePdf(text) {
+  return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/[^\x20-\x7E]/g, "?");
+}
+function wrap(text, width) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word;
+    if (next.length > width) {
+      if (current) lines.push(current);
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.length ? lines : [""];
+}
+function pageStream(title, lines) {
+  const content = ["BT", "/F1 18 Tf", "50 750 Td", `(${escapePdf(title)}) Tj`, "/F1 12 Tf", "0 -28 Td"];
+  for (const line of lines) {
+    for (const wrapped of wrap(line, 86)) {
+      content.push(`(${escapePdf(wrapped)}) Tj`, "0 -16 Td");
+    }
+  }
+  content.push("ET");
+  return content.join("\n");
+}
+function buildCombinedPdf(pages) {
+  const objects = [];
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  const pageIds = [];
+  let nextId = 3;
+  const rendered = [];
+  for (const page of pages) {
+    const pageId = nextId++;
+    const contentId = nextId++;
+    const fontId = nextId++;
+    pageIds.push(pageId);
+    rendered.push({ pageId, contentId, fontId, stream: pageStream(page.title, page.lines) });
+  }
+  objects[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pages.length} >>`;
+  for (const page of rendered) {
+    objects[page.pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${page.contentId} 0 R /Resources << /Font << /F1 ${page.fontId} 0 R >> >> >>`;
+    objects[page.contentId] = `<< /Length ${Buffer.byteLength(page.stream)} >> stream
+${page.stream}
+endstream`;
+    objects[page.fontId] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  }
+  let body = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let id = 1; id < objects.length; id += 1) {
+    offsets[id] = Buffer.byteLength(body);
+    body += `${id} 0 obj ${objects[id]} endobj
+`;
+  }
+  const xrefStart = Buffer.byteLength(body);
+  let xref = `xref
+0 ${objects.length}
+0000000000 65535 f 
+`;
+  for (let id = 1; id < objects.length; id += 1) {
+    xref += `${String(offsets[id]).padStart(10, "0")} 00000 n 
+`;
+  }
+  body += xref;
+  body += `trailer << /Size ${objects.length} /Root 1 0 R >>
+startxref
+${xrefStart}
+%%EOF
+`;
+  return Buffer.from(body, "utf8");
+}
+
+// backend/src/homeschool.ts
+init_util();
+var BOT_WRITERS4 = /* @__PURE__ */ new Set(["homeschool-bot", "summer-boss-bot", "chief-bot"]);
+function cleanText3(value, max) {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, max);
+}
+function parseTasks(value, fallback) {
+  if (!Array.isArray(value)) return fallback;
+  const tasks = [];
+  for (const item of value.slice(0, 20)) {
+    if (typeof item === "string" && item.trim()) {
+      tasks.push({ id: uuid(), label: item.trim().slice(0, 120) });
+      continue;
+    }
+    if (!item || typeof item !== "object") continue;
+    const row = item;
+    const label = cleanText3(row.label ?? row.title, 120);
+    if (!label) continue;
+    const minutes = typeof row.minutes === "number" && Number.isFinite(row.minutes) ? row.minutes : void 0;
+    tasks.push({ id: cleanText3(row.id, 40) || uuid(), label, minutes });
+  }
+  return tasks.length ? tasks : fallback;
+}
+function sheetFromRow(row) {
+  const payload = parseJson(row.payload, defaultSheet(String(row.kid_id), String(row.sheet_date)));
+  return {
+    ...payload,
+    id: String(row.id),
+    kidId: String(row.kid_id),
+    date: String(row.sheet_date),
+    title: String(row.title),
+    source: String(row.source ?? "generated"),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function sheetPdfLines(sheet) {
+  const kid = kidProfile(sheet.kidId);
+  const lines = [
+    `${kid.name} \xB7 age ${kid.age} \xB7 ${sheet.date}`,
+    `${sheet.durationMinutes}-minute morning work`,
+    "",
+    "Checklist",
+    ...sheet.checklist.map((task, index) => `[ ] ${index + 1}. ${task.label}${task.minutes ? ` (${task.minutes} min)` : ""}`),
+    "",
+    "Workspace",
+    sheet.workspacePrompt,
+    "________________________________",
+    "________________________________",
+    "________________________________",
+    "________________________________"
+  ];
+  if (sheet.letterOfTheDay) lines.splice(3, 0, `Letter of the day: ${sheet.letterOfTheDay}`);
+  if (sheet.bonusExercises.length) {
+    lines.push("", "Bonus exercises", ...sheet.bonusExercises.map((task, index) => `[ ] Bonus ${index + 1}. ${task.label}`));
+  }
+  if (sheet.sourceNote) lines.push("", sheet.sourceNote);
+  return lines;
+}
+function sheetPrintHtml(sheets, autoPrint) {
+  const pages = sheets.map((sheet) => {
+    const kid = kidProfile(sheet.kidId);
+    const bonus = sheet.bonusExercises.length ? `<h2>Bonus exercises</h2><ul>${sheet.bonusExercises.map((task) => `<li>\u2610 ${escapeHtml(task.label)}</li>`).join("")}</ul>` : "";
+    return `<article class="sheet-page">
+        <p class="kicker">Opsal Homeschool \xB7 ${escapeHtml(sheet.date)}</p>
+        <h1>${escapeHtml(sheet.title)}</h1>
+        <p>${escapeHtml(kid.name)} \xB7 age ${kid.age} \xB7 ${sheet.durationMinutes} minutes</p>
+        ${sheet.letterOfTheDay ? `<p class="letter">Letter of the day: <strong>${escapeHtml(sheet.letterOfTheDay)}</strong></p>` : ""}
+        <h2>Checklist</h2>
+        <ul>${sheet.checklist.map((task) => `<li>\u2610 ${escapeHtml(task.label)}${task.minutes ? ` (${task.minutes} min)` : ""}</li>`).join("")}</ul>
+        <h2>Workspace</h2>
+        <p>${escapeHtml(sheet.workspacePrompt)}</p>
+        <div class="lines"><span></span><span></span><span></span><span></span><span></span></div>
+        ${bonus}
+      </article>`;
+  }).join("");
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Morning sheets</title>
+  <style>
+    body { font-family: Georgia, serif; color: #111; margin: 0; background: #fff; }
+    .sheet-page { page-break-after: always; padding: 36px 42px; }
+    .sheet-page:last-child { page-break-after: auto; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin: 22px 0 8px; }
+    .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+    .letter { font-size: 22px; }
+    li { font-size: 18px; margin: 8px 0; }
+    .lines span { display: block; border-bottom: 1px solid #333; height: 28px; }
+    @media print { body { margin: 0; } }
+  </style>
+</head>
+<body>
+  ${pages}
+  ${autoPrint ? '<script>window.addEventListener("load", () => window.print())</script>' : ""}
+</body>
+</html>`;
+}
+function escapeHtml(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+async function seedTodaySheets(db) {
+  const today = todayInPt();
+  const at = nowIso();
+  for (const kid of HOMESCHOOL_KID_PROFILES) {
+    const existing = await db.queryOne("SELECT id FROM homeschool_sheets WHERE sheet_date = ? AND kid_id = ?", [today, kid.id]);
+    if (existing) continue;
+    const sheet = defaultSheet(kid.id, today);
+    await db.run(
+      `INSERT INTO homeschool_sheets (id, sheet_date, kid_id, title, payload, source, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [uuid(), today, kid.id, sheet.title, jsonParam(db, sheet), "generated", at, at]
+    );
+  }
+}
+async function ensureHomeschool(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS homeschool_settings (
+      id TEXT PRIMARY KEY,
+      curriculum_folder_url TEXT,
+      rewards_sheet_url TEXT,
+      printer_name TEXT,
+      printer_notes TEXT,
+      print_bridge_url TEXT,
+      interest_theme TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS homeschool_sheets (
+      id TEXT PRIMARY KEY,
+      sheet_date TEXT NOT NULL,
+      kid_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      payload TEXT NOT NULL,
+      source TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (sheet_date, kid_id)
+    );
+    CREATE TABLE IF NOT EXISTS homeschool_rewards (
+      kid_id TEXT PRIMARY KEY,
+      stars INTEGER NOT NULL DEFAULT 0,
+      points INTEGER NOT NULL DEFAULT 0,
+      lessons_completed INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM homeschool_settings WHERE id = ?", ["current"]);
+  if (!settings) {
+    await db.run(
+      `INSERT INTO homeschool_settings (id, curriculum_folder_url, rewards_sheet_url, printer_name, printer_notes, print_bridge_url, interest_theme, updated_at, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ["current", "", "", "Home printer", "", "", DEFAULT_INTEREST_THEME, nowIso(), "system"]
+    );
+  }
+  const rewards = await db.queryOne("SELECT kid_id FROM homeschool_rewards WHERE kid_id = ?", ["son"]);
+  if (!rewards) {
+    await db.run("INSERT INTO homeschool_rewards (kid_id, stars, points, lessons_completed, updated_at) VALUES (?, ?, ?, ?, ?)", [
+      "son",
+      0,
+      0,
+      0,
+      nowIso()
+    ]);
+  }
+  await seedTodaySheets(db);
+}
+async function readSettings(db) {
+  await ensureHomeschool(db);
+  const row = await db.queryOne("SELECT * FROM homeschool_settings WHERE id = ?", ["current"]);
+  return {
+    curriculumFolderUrl: String(row?.curriculum_folder_url ?? ""),
+    rewardsSheetUrl: String(row?.rewards_sheet_url ?? ""),
+    printerName: String(row?.printer_name ?? "Home printer"),
+    printerNotes: String(row?.printer_notes ?? ""),
+    printBridgeUrl: String(row?.print_bridge_url ?? ""),
+    interestTheme: String(row?.interest_theme ?? DEFAULT_INTEREST_THEME)
+  };
+}
+async function readRewards(db) {
+  await ensureHomeschool(db);
+  const settings = await readSettings(db);
+  const row = await db.queryOne("SELECT * FROM homeschool_rewards WHERE kid_id = ?", ["son"]);
+  const stars = Number(row?.stars ?? 0);
+  return {
+    kidId: "son",
+    stars,
+    points: Number(row?.points ?? 0),
+    lessonsCompleted: Number(row?.lessons_completed ?? 0),
+    interestTheme: settings.interestTheme,
+    projects: projectsForStars(stars)
+  };
+}
+async function listSheets(db, date = todayInPt()) {
+  await ensureHomeschool(db);
+  if (date === todayInPt()) await seedTodaySheets(db);
+  const rows = await db.query("SELECT * FROM homeschool_sheets WHERE sheet_date = ? ORDER BY kid_id ASC", [date]);
+  return rows.map(sheetFromRow);
+}
+async function readStudio(db, date = todayInPt()) {
+  const settings = await readSettings(db);
+  return {
+    today: date,
+    kids: HOMESCHOOL_KID_PROFILES,
+    sheets: await listSheets(db, date),
+    rewards: await readRewards(db),
+    settings: {
+      curriculumFolderUrl: settings.curriculumFolderUrl,
+      rewardsSheetUrl: settings.rewardsSheetUrl,
+      printerName: settings.printerName,
+      printerNotes: settings.printerNotes,
+      printBridgeUrl: settings.printBridgeUrl
+    }
+  };
+}
+async function audit3(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "homeschool",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+async function upsertSheet(db, actor, input) {
+  await ensureHomeschool(db);
+  const kidRaw = String(input.kidId ?? input.kid ?? "");
+  if (!isHomeschoolKidId(kidRaw)) return { error: "invalid_kid", status: 400 };
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
+  const fallback = defaultSheet(kidRaw, date);
+  const content = {
+    kidId: kidRaw,
+    date,
+    title: cleanText3(input.title, 80) || fallback.title,
+    durationMinutes: typeof input.durationMinutes === "number" ? input.durationMinutes : fallback.durationMinutes,
+    letterOfTheDay: cleanText3(input.letterOfTheDay, 2) || fallback.letterOfTheDay,
+    checklist: parseTasks(input.checklist, fallback.checklist),
+    workspacePrompt: cleanText3(input.workspacePrompt, 240) || fallback.workspacePrompt,
+    bonusExercises: kidRaw === "cameron" ? parseTasks(input.bonusExercises, fallback.bonusExercises) : parseTasks(input.bonusExercises, []),
+    sourceNote: cleanText3(input.sourceNote ?? input.sourceUrl, 240) || fallback.sourceNote
+  };
+  if (kidRaw === "cameron" && content.bonusExercises.length === 0) content.bonusExercises = fallback.bonusExercises;
+  const existing = await db.queryOne("SELECT * FROM homeschool_sheets WHERE sheet_date = ? AND kid_id = ?", [date, kidRaw]);
+  const at = nowIso();
+  const source = actor.kind === "bot" ? actor.botId : "family";
+  if (existing) {
+    await db.run("UPDATE homeschool_sheets SET title = ?, payload = ?, source = ?, updated_at = ? WHERE id = ?", [
+      content.title,
+      jsonParam(db, content),
+      source,
+      at,
+      String(existing.id)
+    ]);
+    await audit3(db, actor, "update", "homeschool_sheet", String(existing.id), `${actorLabel(actor)} updated ${kidProfile(kidRaw).name}'s sheet for ${date}`);
+    return sheetFromRow(await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [String(existing.id)]));
+  }
+  const id = uuid();
+  await db.run(
+    `INSERT INTO homeschool_sheets (id, sheet_date, kid_id, title, payload, source, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, date, kidRaw, content.title, jsonParam(db, content), source, at, at]
+  );
+  await audit3(db, actor, "create", "homeschool_sheet", id, `${actorLabel(actor)} stored ${kidProfile(kidRaw).name}'s sheet for ${date}`);
+  return sheetFromRow(await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [id]));
+}
+async function saveSettings(db, actor, input) {
+  await ensureHomeschool(db);
+  const current = await readSettings(db);
+  const next = {
+    curriculumFolderUrl: input.curriculumFolderUrl === void 0 ? current.curriculumFolderUrl : cleanText3(input.curriculumFolderUrl, 400),
+    rewardsSheetUrl: input.rewardsSheetUrl === void 0 ? current.rewardsSheetUrl : cleanText3(input.rewardsSheetUrl, 400),
+    printerName: input.printerName === void 0 ? current.printerName : cleanText3(input.printerName, 80) || "Home printer",
+    printerNotes: input.printerNotes === void 0 ? current.printerNotes : cleanText3(input.printerNotes, 240),
+    printBridgeUrl: input.printBridgeUrl === void 0 ? current.printBridgeUrl : cleanText3(input.printBridgeUrl, 400),
+    interestTheme: input.interestTheme === void 0 ? current.interestTheme : cleanText3(input.interestTheme, 80) || DEFAULT_INTEREST_THEME
+  };
+  await db.run(
+    `UPDATE homeschool_settings SET curriculum_folder_url = ?, rewards_sheet_url = ?, printer_name = ?, printer_notes = ?, print_bridge_url = ?, interest_theme = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
+    [next.curriculumFolderUrl, next.rewardsSheetUrl, next.printerName, next.printerNotes, next.printBridgeUrl, next.interestTheme, nowIso(), actorLabel(actor), "current"]
+  );
+  await audit3(db, actor, "configure", "homeschool_settings", "current", `${actorLabel(actor)} updated Homeschool Studio settings`, next);
+  return next;
+}
+async function completeLesson(db, actor, input) {
+  await ensureHomeschool(db);
+  const kidRaw = String(input.kidId ?? "son");
+  if (kidRaw !== "son") return { error: "rewards_are_for_son", status: 400 };
+  const stars = typeof input.stars === "number" && input.stars > 0 ? Math.min(5, Math.round(input.stars)) : 1;
+  const current = await readRewards(db);
+  const nextStars = current.stars + stars;
+  const nextPoints = current.points + stars * 10;
+  const nextLessons = current.lessonsCompleted + 1;
+  await db.run("UPDATE homeschool_rewards SET stars = ?, points = ?, lessons_completed = ?, updated_at = ? WHERE kid_id = ?", [
+    nextStars,
+    nextPoints,
+    nextLessons,
+    nowIso(),
+    "son"
+  ]);
+  await audit3(db, actor, "complete", "homeschool_rewards", "son", `${actorLabel(actor)} marked a 20-minute lesson complete`, {
+    stars: nextStars,
+    points: nextPoints
+  });
+  return readRewards(db);
+}
+async function sheetsPdf(db, date, kid) {
+  const sheets = await listSheets(db, date);
+  const selected = kid && kid !== "both" ? sheets.filter((sheet) => sheet.kidId === kid) : sheets;
+  if (!selected.length) return { error: "not_found", status: 404 };
+  return {
+    filename: `morning-sheets-${date}${kid && kid !== "both" ? `-${kid}` : ""}.pdf`,
+    bytes: buildCombinedPdf(selected.map((sheet) => ({ title: sheet.title, lines: sheetPdfLines(sheet) })))
+  };
+}
+function sendBytes(res, status, contentType, body, filename) {
+  res.statusCode = status;
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Content-Type", contentType);
+  if (filename) res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
+  res.end(body);
+}
+function pathOf3(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf(req) {
   return new URL(req.url || "/", "http://local").searchParams;
 }
-function headerMap2(req) {
+async function handleHomeschool(req, res, db) {
+  await ensureHomeschool(db);
+  const url = pathOf3(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS4);
+  if (!actor) return;
+  const date = queryOf(req).get("date") || todayInPt();
+  const kid = queryOf(req).get("kid") || void 0;
+  if (url === "/api/homeschool" && method === "GET") {
+    json(res, 200, await readStudio(db, date));
+    return;
+  }
+  if (url === "/api/homeschool/sheets" && method === "GET") {
+    json(res, 200, await listSheets(db, date));
+    return;
+  }
+  if (url === "/api/homeschool/sheets" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertSheet(db, actor, body);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 201, saved);
+    return;
+  }
+  if ((url === "/api/homeschool/pdf" || url === "/api/homeschool/sheets/pdf") && method === "GET") {
+    const pdf = await sheetsPdf(db, date, kid);
+    if ("error" in pdf) {
+      json(res, pdf.status, { error: pdf.error });
+      return;
+    }
+    sendBytes(res, 200, "application/pdf", pdf.bytes, pdf.filename);
+    return;
+  }
+  if (url === "/api/homeschool/print" && method === "GET") {
+    const sheets = await listSheets(db, date);
+    const selected = kid && kid !== "both" ? sheets.filter((sheet) => sheet.kidId === kid) : sheets;
+    if (!selected.length) {
+      json(res, 404, { error: "not_found" });
+      return;
+    }
+    sendBytes(res, 200, "text/html; charset=utf-8", sheetPrintHtml(selected, queryOf(req).get("autoprint") !== "0"));
+    return;
+  }
+  const sheetMatch = url.match(/^\/api\/homeschool\/sheets\/([^/]+)(\/pdf)?$/);
+  if (sheetMatch && method === "GET") {
+    const row = await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [sheetMatch[1]]);
+    if (!row) {
+      json(res, 404, { error: "not_found" });
+      return;
+    }
+    const sheet = sheetFromRow(row);
+    if (sheetMatch[2]) {
+      sendBytes(res, 200, "application/pdf", buildCombinedPdf([{ title: sheet.title, lines: sheetPdfLines(sheet) }]), `${sheet.kidId}-${sheet.date}.pdf`);
+      return;
+    }
+    json(res, 200, sheet);
+    return;
+  }
+  if ((url === "/api/homeschool/rewards" || url === "/api/homeschool/rewards/complete") && method === "GET") {
+    json(res, 200, await readRewards(db));
+    return;
+  }
+  if (url === "/api/homeschool/rewards/complete" && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const saved = await completeLesson(db, actor, body);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  if (url === "/api/homeschool/rewards" && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    if (typeof body.stars === "number" || typeof body.points === "number" || typeof body.lessonsCompleted === "number") {
+      const current = await readRewards(db);
+      await db.run("UPDATE homeschool_rewards SET stars = ?, points = ?, lessons_completed = ?, updated_at = ? WHERE kid_id = ?", [
+        typeof body.stars === "number" ? body.stars : current.stars,
+        typeof body.points === "number" ? body.points : current.points,
+        typeof body.lessonsCompleted === "number" ? body.lessonsCompleted : current.lessonsCompleted,
+        nowIso(),
+        "son"
+      ]);
+    }
+    if (typeof body.interestTheme === "string") await saveSettings(db, actor, { interestTheme: body.interestTheme });
+    json(res, 200, await readRewards(db));
+    return;
+  }
+  if ((url === "/api/homeschool/settings" || url === "/api/homeschool/printer" || url === "/api/homeschool/drive") && method === "GET") {
+    json(res, 200, await readSettings(db));
+    return;
+  }
+  if ((url === "/api/homeschool/settings" || url === "/api/homeschool/printer" || url === "/api/homeschool/drive") && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    json(res, 200, await saveSettings(db, actor, body));
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
+// shared/meal-plan.ts
+var MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"];
+var DEFAULT_MACRO_TARGETS = {
+  kcal: 2583,
+  protein: 143,
+  fat: 86,
+  carbs: 308
+};
+function isMealSlot(value) {
+  return MEAL_SLOTS.includes(value);
+}
+function mealSlotLabel(slot) {
+  return slot.slice(0, 1).toUpperCase() + slot.slice(1);
+}
+function emptyMacros() {
+  return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+}
+function addMacros(left, right) {
+  return {
+    kcal: left.kcal + Number(right?.kcal ?? 0),
+    protein: left.protein + Number(right?.protein ?? 0),
+    fat: left.fat + Number(right?.fat ?? 0),
+    carbs: left.carbs + Number(right?.carbs ?? 0)
+  };
+}
+function formatMacroLine(macros) {
+  return `${Math.round(macros.kcal)} kcal \xB7 ${Math.round(macros.protein)}g P / ${Math.round(macros.fat)}g F / ${Math.round(macros.carbs)}g C`;
+}
+function formatMacroFactorCopy(input) {
+  const lines = [
+    `MacroFactor ${input.date}`,
+    `Targets: ${formatMacroLine(input.targets)}`,
+    "",
+    ...input.meals.map((meal) => `${mealSlotLabel(meal.slot)}: ${meal.title} \u2014 ${formatMacroLine(meal.macros)}`),
+    "",
+    `Day total: ${formatMacroLine(input.totals)}`
+  ];
+  return lines.join("\n");
+}
+
+// backend/src/meals.ts
+init_audit();
+init_auth();
+init_db();
+init_module_auth();
+init_util();
+var BOT_WRITERS5 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
+function finite2(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+}
+function cleanText4(value, max) {
+  if (typeof value !== "string") return null;
+  const trimmed2 = value.trim();
+  if (!trimmed2) return null;
+  return trimmed2.slice(0, max);
+}
+function macrosFrom(input, fallback) {
+  const source = input ?? {};
+  const nested = source.macros && typeof source.macros === "object" ? source.macros : source;
+  return {
+    kcal: finite2(nested.kcal) ?? fallback?.kcal ?? 0,
+    protein: finite2(nested.protein ?? nested.p) ?? fallback?.protein ?? 0,
+    fat: finite2(nested.fat ?? nested.f) ?? fallback?.fat ?? 0,
+    carbs: finite2(nested.carbs ?? nested.c) ?? fallback?.carbs ?? 0
+  };
+}
+function parseTargets(value) {
+  if (!value || typeof value !== "object") return null;
+  const row = value;
+  const kcal = finite2(row.kcal);
+  const protein = finite2(row.protein ?? row.p);
+  const fat = finite2(row.fat ?? row.f);
+  const carbs = finite2(row.carbs ?? row.c);
+  if (kcal == null || protein == null || fat == null || carbs == null) return null;
+  if (kcal < 800 || kcal > 6e3 || protein < 0 || fat < 0 || carbs < 0) return null;
+  return { kcal, protein, fat, carbs };
+}
+function recipeFromRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    prepMinutes: row.prep_minutes == null ? null : Number(row.prep_minutes),
+    cookMinutes: row.cook_minutes == null ? null : Number(row.cook_minutes),
+    servings: row.servings == null ? null : Number(row.servings),
+    ingredients: parseJson(row.ingredients, []),
+    steps: parseJson(row.steps, []),
+    sourceUrl: row.source_url == null || row.source_url === "" ? null : String(row.source_url),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function parseIngredients(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 40) return null;
+  const out = [];
+  for (const item of value) {
+    if (typeof item === "string") {
+      const name2 = cleanText4(item, 80);
+      if (!name2) return null;
+      out.push({ name: name2 });
+      continue;
+    }
+    if (!item || typeof item !== "object") return null;
+    const row = item;
+    const name = cleanText4(row.name, 80);
+    if (!name) return null;
+    out.push({ name, quantity: cleanText4(row.quantity, 40) });
+  }
+  return out;
+}
+function parseSteps(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 30) return null;
+  const steps = value.map((step) => cleanText4(step, 400));
+  if (steps.some((step) => !step)) return null;
+  return steps;
+}
+function addDays(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + days));
+  return next.toISOString().slice(0, 10);
+}
+var HONEY_GARLIC_RECIPE_ID = "recipe-honey-garlic-chicken";
+async function seedStarterPlan(db) {
+  const recipeCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_recipes WHERE deleted_at IS NULL");
+  const at = nowIso();
+  if (!recipeCount || Number(recipeCount.n) === 0) {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        HONEY_GARLIC_RECIPE_ID,
+        "Honey garlic chicken thighs",
+        10,
+        25,
+        4,
+        jsonParam(db, [
+          { name: "Chicken thighs", quantity: "1.5 lb" },
+          { name: "Honey", quantity: "3 tbsp" },
+          { name: "Soy sauce", quantity: "2 tbsp" },
+          { name: "Garlic", quantity: "4 cloves" },
+          { name: "Rice", quantity: "2 cups cooked" },
+          { name: "Broccoli", quantity: "1 head" }
+        ]),
+        jsonParam(db, [
+          "Pat the chicken dry and season with salt.",
+          "Whisk honey, soy sauce, and minced garlic.",
+          "Sear the thighs, then simmer in the sauce until cooked through.",
+          "Steam the broccoli and serve with rice."
+        ]),
+        null,
+        at,
+        at
+      ]
+    );
+  }
+  const mealCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_plan_entries WHERE deleted_at IS NULL");
+  if (mealCount && Number(mealCount.n) > 0) return;
+  const today = todayInPt();
+  const tomorrow = addDays(today, 1);
+  const starter = [
+    {
+      date: today,
+      slot: "breakfast",
+      title: "Greek yogurt bowl",
+      notes: "Yogurt, berries, and granola already in the fridge.",
+      macros: { kcal: 520, protein: 32, fat: 16, carbs: 58 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "lunch",
+      title: "Chicken, rice, and broccoli",
+      notes: "Use the cooked chicken and rice on hand.",
+      macros: { kcal: 680, protein: 48, fat: 18, carbs: 78 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "snack",
+      title: "Apple and cheddar",
+      notes: "Grab-and-go while the kids are busy.",
+      macros: { kcal: 280, protein: 18, fat: 12, carbs: 28 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "dinner",
+      title: "Honey garlic chicken thighs",
+      notes: "Uses chicken, rice, and broccoli already at home.",
+      macros: { kcal: 1103, protein: 45, fat: 40, carbs: 144 },
+      recipeId: HONEY_GARLIC_RECIPE_ID
+    },
+    {
+      date: tomorrow,
+      slot: "breakfast",
+      title: "Eggs and toast",
+      notes: "Simple breakfast from the fridge.",
+      macros: { kcal: 480, protein: 28, fat: 22, carbs: 40 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "lunch",
+      title: "Turkey rice bowl",
+      notes: "Leftover rice plus turkey.",
+      macros: { kcal: 640, protein: 46, fat: 16, carbs: 74 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "snack",
+      title: "Cottage cheese and berries",
+      notes: "",
+      macros: { kcal: 260, protein: 24, fat: 8, carbs: 22 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "dinner",
+      title: "Chicken, rice, and broccoli",
+      notes: "Keep dinner simple.",
+      macros: { kcal: 1203, protein: 45, fat: 40, carbs: 172 },
+      recipeId: null
+    }
+  ];
+  for (const meal of starter) {
+    await db.run(
+      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        uuid(),
+        meal.date,
+        meal.slot,
+        meal.title,
+        meal.notes || null,
+        meal.macros.kcal,
+        meal.macros.protein,
+        meal.macros.fat,
+        meal.macros.carbs,
+        meal.recipeId,
+        at,
+        at
+      ]
+    );
+  }
+}
+async function ensureMeals(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS meal_settings (
+      id TEXT PRIMARY KEY,
+      kcal REAL NOT NULL,
+      protein REAL NOT NULL,
+      fat REAL NOT NULL,
+      carbs REAL NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS meal_recipes (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      prep_minutes INTEGER,
+      cook_minutes INTEGER,
+      servings INTEGER,
+      ingredients TEXT NOT NULL,
+      steps TEXT NOT NULL,
+      source_url TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS meal_plan_entries (
+      id TEXT PRIMARY KEY,
+      plan_date TEXT NOT NULL,
+      slot TEXT NOT NULL,
+      title TEXT NOT NULL,
+      notes TEXT,
+      kcal REAL NOT NULL DEFAULT 0,
+      protein REAL NOT NULL DEFAULT 0,
+      fat REAL NOT NULL DEFAULT 0,
+      carbs REAL NOT NULL DEFAULT 0,
+      recipe_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM meal_settings WHERE id = ?", ["current"]);
+  if (!settings) {
+    await db.run("INSERT INTO meal_settings (id, kcal, protein, fat, carbs, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+      "current",
+      DEFAULT_MACRO_TARGETS.kcal,
+      DEFAULT_MACRO_TARGETS.protein,
+      DEFAULT_MACRO_TARGETS.fat,
+      DEFAULT_MACRO_TARGETS.carbs,
+      nowIso(),
+      "system"
+    ]);
+  }
+  await seedStarterPlan(db);
+}
+async function readTargets(db) {
+  await ensureMeals(db);
+  const row = await db.queryOne("SELECT * FROM meal_settings WHERE id = ?", ["current"]);
+  if (!row) return DEFAULT_MACRO_TARGETS;
+  return {
+    kcal: Number(row.kcal),
+    protein: Number(row.protein),
+    fat: Number(row.fat),
+    carbs: Number(row.carbs)
+  };
+}
+async function listRecipes(db) {
+  await ensureMeals(db);
+  const rows = await db.query("SELECT * FROM meal_recipes WHERE deleted_at IS NULL ORDER BY title ASC");
+  return rows.map(recipeFromRow);
+}
+async function recipeById(db, id) {
+  if (!id) return null;
+  const row = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [id]);
+  return row ? recipeFromRow(row) : null;
+}
+async function mealFromRow(db, row) {
+  const recipeId = row.recipe_id == null || row.recipe_id === "" ? null : String(row.recipe_id);
+  return {
+    id: String(row.id),
+    date: String(row.plan_date),
+    slot: String(row.slot),
+    title: String(row.title),
+    notes: row.notes == null || row.notes === "" ? null : String(row.notes),
+    macros: {
+      kcal: Number(row.kcal),
+      protein: Number(row.protein),
+      fat: Number(row.fat),
+      carbs: Number(row.carbs)
+    },
+    recipeId,
+    recipe: await recipeById(db, recipeId),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+async function readDayPlan(db, date) {
+  await ensureMeals(db);
+  const rows = await db.query("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND deleted_at IS NULL", [date]);
+  const meals = [];
+  for (const slot of MEAL_SLOTS) {
+    const row = rows.find((item) => String(item.slot) === slot);
+    if (row) meals.push(await mealFromRow(db, row));
+  }
+  const extras = rows.filter((row) => !isMealSlot(String(row.slot)));
+  for (const row of extras) meals.push(await mealFromRow(db, row));
+  const totals = meals.reduce((sum, meal) => addMacros(sum, meal.macros), emptyMacros());
+  const targets = await readTargets(db);
+  return {
+    date,
+    meals,
+    totals,
+    targets,
+    copyText: formatMacroFactorCopy({
+      date,
+      targets,
+      meals: meals.map((meal) => ({ slot: meal.slot, title: meal.title, macros: meal.macros })),
+      totals
+    })
+  };
+}
+async function readMealPlan(db, date = todayInPt(), upcomingDays = 2) {
+  await ensureMeals(db);
+  const days = [];
+  for (let i = 0; i <= upcomingDays; i += 1) days.push(await readDayPlan(db, addDays(date, i)));
+  return {
+    today: date,
+    targets: await readTargets(db),
+    days,
+    recipes: await listRecipes(db)
+  };
+}
+async function auditMeal(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "meals",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+async function saveTargets(db, actor, input) {
+  const targets = parseTargets(input);
+  if (!targets) return { error: "invalid_targets" };
+  await ensureMeals(db);
+  await db.run("UPDATE meal_settings SET kcal = ?, protein = ?, fat = ?, carbs = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+    targets.kcal,
+    targets.protein,
+    targets.fat,
+    targets.carbs,
+    nowIso(),
+    actorLabel(actor),
+    "current"
+  ]);
+  await auditMeal(db, actor, "configure", "meal_targets", "current", `${actorLabel(actor)} updated MacroFactor targets`, targets);
+  return targets;
+}
+async function upsertRecipe(db, actor, input, id) {
+  await ensureMeals(db);
+  const title = cleanText4(input.title, 80);
+  const ingredients = parseIngredients(input.ingredients);
+  const steps = parseSteps(input.steps);
+  if (!title) return { error: "title_required", status: 400 };
+  if (!ingredients) return { error: "invalid_ingredients", status: 400 };
+  if (!steps) return { error: "invalid_steps", status: 400 };
+  const recipeId = id ?? (typeof input.id === "string" && input.id.trim() ? input.id.trim() : uuid());
+  const existing = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [recipeId]);
+  const at = nowIso();
+  const prep = finite2(input.prepMinutes ?? input.prep_minutes);
+  const cook = finite2(input.cookMinutes ?? input.cook_minutes);
+  const servings = finite2(input.servings);
+  const sourceUrl = cleanText4(input.sourceUrl ?? input.source_url, 240);
+  if (existing) {
+    await db.run(
+      "UPDATE meal_recipes SET title = ?, prep_minutes = ?, cook_minutes = ?, servings = ?, ingredients = ?, steps = ?, source_url = ?, updated_at = ? WHERE id = ?",
+      [title, prep, cook, servings, jsonParam(db, ingredients), jsonParam(db, steps), sourceUrl, at, recipeId]
+    );
+    await auditMeal(db, actor, "update", "meal_recipe", recipeId, `${actorLabel(actor)} updated recipe ${title}`);
+  } else {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [recipeId, title, prep, cook, servings, jsonParam(db, ingredients), jsonParam(db, steps), sourceUrl, at, at]
+    );
+    await auditMeal(db, actor, "create", "meal_recipe", recipeId, `${actorLabel(actor)} saved recipe ${title}`);
+  }
+  return recipeFromRow(await db.queryOne("SELECT * FROM meal_recipes WHERE id = ?", [recipeId]));
+}
+async function upsertMeal(db, actor, input, id) {
+  await ensureMeals(db);
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
+  const slotValue = String(input.slot ?? "");
+  if (!isMealSlot(slotValue)) return { error: "invalid_slot", status: 400 };
+  const title = cleanText4(input.title, 80);
+  if (!title) return { error: "title_required", status: 400 };
+  let recipeId = typeof input.recipeId === "string" && input.recipeId.trim() ? input.recipeId.trim() : null;
+  if (input.recipe && typeof input.recipe === "object") {
+    const saved = await upsertRecipe(db, actor, input.recipe, recipeId ?? void 0);
+    if ("error" in saved) return saved;
+    recipeId = saved.id;
+  }
+  if (recipeId) {
+    const recipe = await recipeById(db, recipeId);
+    if (!recipe) return { error: "unknown_recipe", status: 400 };
+  }
+  const macros = macrosFrom(input);
+  const notes = cleanText4(input.notes, 200);
+  const at = nowIso();
+  const existingById = id ? await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ? AND deleted_at IS NULL", [id]) : void 0;
+  const existingBySlot = await db.queryOne("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [date, slotValue]);
+  const current = existingById ?? existingBySlot;
+  if (current) {
+    await db.run(
+      "UPDATE meal_plan_entries SET plan_date = ?, slot = ?, title = ?, notes = ?, kcal = ?, protein = ?, fat = ?, carbs = ?, recipe_id = ?, updated_at = ? WHERE id = ?",
+      [date, slotValue, title, notes, macros.kcal, macros.protein, macros.fat, macros.carbs, recipeId, at, String(current.id)]
+    );
+    await auditMeal(db, actor, "update", "meal_entry", String(current.id), `${actorLabel(actor)} updated ${slotValue} on ${date}`);
+    return mealFromRow(db, await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ?", [String(current.id)]));
+  }
+  const mealId = uuid();
+  await db.run(
+    `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [mealId, date, slotValue, title, notes, macros.kcal, macros.protein, macros.fat, macros.carbs, recipeId, at, at]
+  );
+  await auditMeal(db, actor, "create", "meal_entry", mealId, `${actorLabel(actor)} added ${slotValue} on ${date}`);
+  return mealFromRow(db, await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ?", [mealId]));
+}
+async function replaceDayMeals(db, actor, input) {
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
+  if (!Array.isArray(input.meals)) return { error: "meals_required", status: 400 };
+  for (const meal of input.meals) {
+    if (!meal || typeof meal !== "object") return { error: "invalid_meal", status: 400 };
+    const saved = await upsertMeal(db, actor, { ...meal, date });
+    if ("error" in saved) return saved;
+  }
+  return readDayPlan(db, date);
+}
+function pathOf4(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+function queryOf2(req) {
+  return new URL(req.url || "/", "http://local").searchParams;
+}
+async function handleMeals(req, res, db) {
+  await ensureMeals(db);
+  const url = pathOf4(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS5);
+  if (!actor) return;
+  if (url === "/api/meals" && method === "GET") {
+    const date = queryOf2(req).get("date") || todayInPt();
+    json(res, 200, await readMealPlan(db, date));
+    return;
+  }
+  if (url === "/api/meals" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    if (Array.isArray(body.meals)) {
+      const day = await replaceDayMeals(db, actor, body);
+      if ("error" in day) {
+        json(res, day.status, { error: day.error });
+        return;
+      }
+      json(res, 200, day);
+      return;
+    }
+    const meal = await upsertMeal(db, actor, body);
+    if ("error" in meal) {
+      json(res, meal.status, { error: meal.error });
+      return;
+    }
+    json(res, 201, meal);
+    return;
+  }
+  if (url === "/api/meals/targets" && method === "GET") {
+    json(res, 200, await readTargets(db));
+    return;
+  }
+  if (url === "/api/meals/targets" && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await saveTargets(db, actor, body.targets ?? body);
+    if ("error" in saved) {
+      json(res, 400, saved);
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  if (url === "/api/meals/recipes" && method === "GET") {
+    json(res, 200, await listRecipes(db));
+    return;
+  }
+  if (url === "/api/meals/recipes" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertRecipe(db, actor, body);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 201, saved);
+    return;
+  }
+  const recipeMatch = url.match(/^\/api\/meals\/recipes\/([^/]+)$/);
+  if (recipeMatch && method === "GET") {
+    const recipe = await recipeById(db, recipeMatch[1]);
+    if (!recipe) json(res, 404, { error: "not_found" });
+    else json(res, 200, recipe);
+    return;
+  }
+  if (recipeMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertRecipe(db, actor, body, recipeMatch[1]);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  const mealMatch = url.match(/^\/api\/meals\/([^/]+)$/);
+  if (mealMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertMeal(db, actor, body, mealMatch[1]);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
+// shared/trips.ts
+function addMonths(isoDate, months) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1 + months, day));
+  return next.toISOString().slice(0, 10);
+}
+function monthLabel(isoDate) {
+  const [year, month] = isoDate.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+function isShiftDay(isoDate) {
+  const start = Date.UTC(2026, 0, 1);
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const current = Date.UTC(year, month - 1, day);
+  const diff = Math.round((current - start) / 864e5);
+  return diff % 3 === 0;
+}
+function budgetMath(input) {
+  const remainingUsd = input.annualBudgetUsd - input.committedUsd - input.spentUsd;
+  return {
+    annualBudgetUsd: input.annualBudgetUsd,
+    committedUsd: input.committedUsd,
+    spentUsd: input.spentUsd,
+    remainingUsd
+  };
+}
+
+// backend/src/trips.ts
+init_audit();
+init_auth();
+init_hub();
+init_module_auth();
+init_util();
+var BOT_WRITERS6 = /* @__PURE__ */ new Set(["vacation-planner", "chief-bot", "summer-boss-bot", "cal"]);
+function cleanText5(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function money2(value) {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+}
+function addDays2(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function weekday(isoDate) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+function ambitionFromRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    kind: String(row.kind),
+    notes: String(row.notes ?? ""),
+    targetCostUsd: row.target_cost_usd == null ? null : Number(row.target_cost_usd)
+  };
+}
+function itemFromRow3(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    status: String(row.status),
+    startDate: row.start_date == null ? null : String(row.start_date),
+    endDate: row.end_date == null ? null : String(row.end_date),
+    costUsd: Number(row.cost_usd ?? 0),
+    ambitionId: row.ambition_id == null ? null : String(row.ambition_id),
+    calendarSyncStatus: String(row.calendar_sync_status ?? "not_started"),
+    notes: String(row.notes ?? ""),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function suggestionFromRow(row, ambitions) {
+  const ambitionId = row.ambition_id == null ? null : String(row.ambition_id);
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    estimatedCostUsd: Number(row.estimated_cost_usd ?? 0),
+    startDate: String(row.start_date),
+    endDate: String(row.end_date),
+    windowLabel: String(row.window_label ?? ""),
+    ambitionId,
+    ambitionTitle: ambitions.find((item) => item.id === ambitionId)?.title ?? null,
+    availability: String(row.availability ?? "open"),
+    status: String(row.status ?? "queued"),
+    notes: String(row.notes ?? "")
+  };
+}
+async function audit4(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "vacation",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+function overlaps(start, end, otherStart, otherEnd) {
+  if (!otherStart || !otherEnd) return false;
+  return start <= otherEnd && end >= otherStart;
+}
+function openWindows(today, horizonEnd, booked) {
+  const windows = [];
+  for (let cursor = today; cursor <= horizonEnd; cursor = addDays2(cursor, 1)) {
+    if (weekday(cursor) !== 6) continue;
+    const end = addDays2(cursor, 1);
+    if (end > horizonEnd) continue;
+    const conflict = booked.some((item) => (item.status === "booked" || item.status === "in_works") && overlaps(cursor, end, item.startDate, item.endDate));
+    if (conflict) continue;
+    const shiftAware = !isShiftDay(cursor) && !isShiftDay(end);
+    if (!shiftAware) continue;
+    windows.push({
+      startDate: cursor,
+      endDate: end,
+      label: `${cursor} to ${end} \xB7 open weekend`,
+      shiftAware: true
+    });
+  }
+  return windows;
+}
+async function financeTravel(db) {
+  const snapshot = await readFinance(db);
+  const travel = snapshot.groups.flatMap((group) => group.categories).find((category2) => category2.name === "Travel & Vacation");
+  return {
+    financeTravelPlanUsd: travel?.plan ?? 0,
+    financeTravelSpentUsd: travel?.actual ?? 0,
+    financeTravelRemainingUsd: travel?.remaining ?? 0,
+    financeMonth: snapshot.month
+  };
+}
+async function ensureTrips(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS trip_settings (
+      id TEXT PRIMARY KEY,
+      ambitions_year INTEGER NOT NULL,
+      annual_budget_usd REAL NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS trip_ambitions (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      notes TEXT,
+      target_cost_usd REAL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS trip_items (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      status TEXT NOT NULL,
+      start_date TEXT,
+      end_date TEXT,
+      cost_usd REAL NOT NULL,
+      ambition_id TEXT,
+      calendar_sync_status TEXT NOT NULL,
+      notes TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS trip_suggestions (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      estimated_cost_usd REAL NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT NOT NULL,
+      window_label TEXT,
+      ambition_id TEXT,
+      availability TEXT NOT NULL,
+      status TEXT NOT NULL,
+      notes TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM trip_settings WHERE id = ?", ["current"]);
+  const at = nowIso();
+  if (!settings) {
+    await db.run("INSERT INTO trip_settings (id, ambitions_year, annual_budget_usd, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)", [
+      "current",
+      2026,
+      8640,
+      at,
+      "system"
+    ]);
+  }
+  const ambitionCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_ambitions");
+  if (!ambitionCount || Number(ambitionCount.n) === 0) {
+    const ambitions = [
+      { title: "Spring family trip", kind: "family_trip", notes: "A few days away together.", cost: 1800 },
+      { title: "Monthly date night", kind: "date_night", notes: "Keep one easy night on the calendar.", cost: 120 },
+      { title: "Bucket-list day trip", kind: "bucket_list", notes: "One bigger experience this year.", cost: 400 }
+    ];
+    for (const ambition of ambitions) {
+      await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+        uuid(),
+        ambition.title,
+        ambition.kind,
+        ambition.notes,
+        ambition.cost,
+        at,
+        at
+      ]);
+    }
+  }
+  const itemCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_items");
+  if (!itemCount || Number(itemCount.n) === 0) {
+    const today = todayInPt();
+    await db.run(
+      `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+       VALUES (?, ?, 'booked', ?, ?, ?, NULL, 'synced', ?, ?, ?)`,
+      [uuid(), "Neighborhood lights walk", addDays2(today, 4), addDays2(today, 4), 0, "Already on the family calendar.", at, at]
+    );
+    await db.run(
+      `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+       VALUES (?, ?, 'in_works', ?, ?, ?, NULL, 'queued_for_calendar', ?, ?, ?)`,
+      [uuid(), "January date night", "2027-01-16", "2027-01-16", 90, "Holding the evening while Bruce is off shift.", at, at]
+    );
+  }
+  const suggestionCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_suggestions");
+  if (!suggestionCount || Number(suggestionCount.n) === 0) {
+    const ambitions = (await db.query("SELECT * FROM trip_ambitions")).map(ambitionFromRow);
+    const family = ambitions.find((item) => item.kind === "family_trip");
+    const dateNight = ambitions.find((item) => item.kind === "date_night");
+    await db.run(
+      `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', 'queued', ?, ?, ?)`,
+      [uuid(), "Coast weekend", 640, "2027-03-13", "2027-03-14", "Open March weekend", family?.id ?? null, "Fits the spring family trip ambition and remaining budget.", at, at]
+    );
+    await db.run(
+      `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', 'queued', ?, ?, ?)`,
+      [uuid(), "Sunday brunch date", 80, "2027-02-07", "2027-02-07", "Open Sunday after shift recovery", dateNight?.id ?? null, "Low-cost date night that stays inside the travel budget.", at, at]
+    );
+  }
+}
+async function readTrips(db) {
+  await ensureTrips(db);
+  const today = todayInPt();
+  const horizonEnd = addMonths(today, 6);
+  const settings = await db.queryOne("SELECT * FROM trip_settings WHERE id = ?", ["current"]);
+  const ambitions = (await db.query("SELECT * FROM trip_ambitions ORDER BY title ASC")).map(ambitionFromRow);
+  const items = (await db.query("SELECT * FROM trip_items ORDER BY start_date ASC")).map(itemFromRow3);
+  const suggestions = (await db.query("SELECT * FROM trip_suggestions WHERE status = 'queued' ORDER BY start_date ASC")).map((row) => suggestionFromRow(row, ambitions));
+  const active = items.filter((item) => item.status === "booked" || item.status === "in_works");
+  const windows = openWindows(today, horizonEnd, items);
+  const timeline = [];
+  for (let i = 0; i < 6; i += 1) {
+    const monthDate = addMonths(`${today.slice(0, 7)}-01`, i);
+    const month = monthDate.slice(0, 7);
+    timeline.push({
+      month,
+      label: monthLabel(monthDate),
+      items: active.filter((item) => (item.startDate ?? "").startsWith(month)),
+      openWindows: windows.filter((window) => window.startDate.startsWith(month)).slice(0, 3)
+    });
+  }
+  const finance = await financeTravel(db);
+  const committedUsd = active.reduce((sum, item) => sum + item.costUsd, 0);
+  const budget = {
+    ...budgetMath({
+      annualBudgetUsd: Number(settings?.annual_budget_usd ?? 8640),
+      committedUsd,
+      spentUsd: finance.financeTravelSpentUsd
+    }),
+    ...finance
+  };
+  const horizonStatus = items.some((item) => item.status === "booked") ? "booked" : items.some((item) => item.status === "in_works") ? "in_works" : "open";
+  return {
+    today,
+    horizonEnd,
+    horizonStatus,
+    timeline,
+    ambitions,
+    ambitionsYear: Number(settings?.ambitions_year ?? 2026),
+    budget,
+    booked: active,
+    suggestions
+  };
+}
+async function saveAmbitions(db, actor, input) {
+  await ensureTrips(db);
+  if (typeof input.annualBudgetUsd === "number" || typeof input.ambitionsYear === "number") {
+    const current = await db.queryOne("SELECT * FROM trip_settings WHERE id = ?", ["current"]);
+    await db.run("UPDATE trip_settings SET ambitions_year = ?, annual_budget_usd = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+      typeof input.ambitionsYear === "number" ? input.ambitionsYear : Number(current?.ambitions_year ?? 2026),
+      typeof input.annualBudgetUsd === "number" ? input.annualBudgetUsd : Number(current?.annual_budget_usd ?? 8640),
+      nowIso(),
+      actorLabel(actor),
+      "current"
+    ]);
+  }
+  if (Array.isArray(input.ambitions)) {
+    await db.run("DELETE FROM trip_ambitions");
+    const at = nowIso();
+    for (const raw of input.ambitions) {
+      if (!raw || typeof raw !== "object") continue;
+      const row = raw;
+      const title = cleanText5(row.title, 80);
+      if (!title) continue;
+      await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+        cleanText5(row.id, 40) || uuid(),
+        title,
+        cleanText5(row.kind, 40) || "experience",
+        cleanText5(row.notes, 240),
+        money2(row.targetCostUsd),
+        at,
+        at
+      ]);
+    }
+  }
+  await audit4(db, actor, "configure", "trip_settings", "current", `${actorLabel(actor)} updated yearly trip ambitions and budget`);
+  return readTrips(db);
+}
+async function createSuggestion(db, actor, input) {
+  await ensureTrips(db);
+  const title = cleanText5(input.title, 80);
+  const startDate = cleanText5(input.startDate, 10);
+  const endDate = cleanText5(input.endDate, 10) || startDate;
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: "title_and_date_required" };
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)`,
+    [
+      id,
+      title,
+      money2(input.estimatedCostUsd ?? input.costUsd) ?? 0,
+      startDate,
+      endDate,
+      cleanText5(input.windowLabel, 80) || `${startDate} window`,
+      cleanText5(input.ambitionId, 40) || null,
+      cleanText5(input.availability, 20) || "open",
+      cleanText5(input.notes, 240),
+      at,
+      at
+    ]
+  );
+  const state = await readTrips(db);
+  const suggestion = state.suggestions.find((item) => item.id === id) ?? suggestionFromRow(await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]), state.ambitions);
+  await audit4(db, actor, "create", "trip_suggestion", id, `${actorLabel(actor)} queued trip suggestion ${title}`, suggestion);
+  return suggestion;
+}
+async function bookSuggestion(db, actor, id) {
+  await ensureTrips(db);
+  const row = await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]);
+  if (!row) return { error: "not_found", status: 404 };
+  if (String(row.status) !== "queued") return { error: "not_queued", status: 409 };
+  const itemId = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+     VALUES (?, ?, 'booked', ?, ?, ?, ?, 'queued_for_calendar', ?, ?, ?)`,
+    [itemId, String(row.title), String(row.start_date), String(row.end_date), Number(row.estimated_cost_usd ?? 0), row.ambition_id == null ? null : String(row.ambition_id), String(row.notes ?? ""), at, at]
+  );
+  await db.run("UPDATE trip_suggestions SET status = 'approved', updated_at = ? WHERE id = ?", [at, id]);
+  await ingestEvent(db, {
+    type: "trip.booked",
+    payload: {
+      tripId: itemId,
+      title: String(row.title),
+      startDate: String(row.start_date),
+      endDate: String(row.end_date),
+      costUsd: Number(row.estimated_cost_usd ?? 0),
+      calendar: "shared_family"
+    },
+    moduleSlot: "vacation",
+    tags: ["trip"],
+    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor
+  });
+  const item = itemFromRow3(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [itemId]));
+  await audit4(db, actor, "approve", "trip_item", itemId, `${actorLabel(actor)} approved and booked ${item.title}`, item);
+  return item;
+}
+async function confirmCalendar(db, actor, id, status) {
+  const current = await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run("UPDATE trip_items SET calendar_sync_status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
+  const item = itemFromRow3(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]));
+  await audit4(db, actor, "update", "trip_item", id, `${actorLabel(actor)} updated calendar sync for ${item.title}`, item);
+  return item;
+}
+function pathOf5(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleTrips(req, res, db) {
+  await ensureTrips(db);
+  const url = pathOf5(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS6);
+  if (!actor) return;
+  if ((url === "/api/trips" || url === "/api/vacation") && method === "GET") {
+    json(res, 200, await readTrips(db));
+    return;
+  }
+  if ((url === "/api/trips/ambitions" || url === "/api/trips/budget") && method === "GET") {
+    const state = await readTrips(db);
+    json(res, 200, { ambitionsYear: state.ambitionsYear, ambitions: state.ambitions, budget: state.budget });
+    return;
+  }
+  if ((url === "/api/trips/ambitions" || url === "/api/trips/budget") && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    json(res, 200, await saveAmbitions(db, actor, body));
+    return;
+  }
+  if (url === "/api/trips/availability" && method === "GET") {
+    const state = await readTrips(db);
+    json(res, 200, { today: state.today, horizonEnd: state.horizonEnd, timeline: state.timeline, horizonStatus: state.horizonStatus });
+    return;
+  }
+  if (url === "/api/trips/suggestions" && method === "GET") {
+    json(res, 200, (await readTrips(db)).suggestions);
+    return;
+  }
+  if (url === "/api/trips/suggestions" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createSuggestion(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const bookMatch = url.match(/^\/api\/trips\/suggestions\/([^/]+)\/book$/);
+  if (bookMatch && method === "POST") {
+    const booked = await bookSuggestion(db, actor, bookMatch[1]);
+    if ("error" in booked) return json(res, booked.status, { error: booked.error });
+    json(res, 200, booked);
+    return;
+  }
+  const calendarMatch = url.match(/^\/api\/trips\/items\/([^/]+)\/calendar$/);
+  if (calendarMatch && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const status = body.status === "synced" || body.status === "failed" || body.status === "queued_for_calendar" ? body.status : "synced";
+    const updated = await confirmCalendar(db, actor, calendarMatch[1], status);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
+// backend/src/api.ts
+init_hub();
+init_push();
+init_rows();
+init_util();
+function pathOf6(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+function queryOf3(req) {
+  return new URL(req.url || "/", "http://local").searchParams;
+}
+function headerMap3(req) {
   const out = {};
   for (const [key, value] of Object.entries(req.headers)) {
     out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
@@ -3219,6 +6256,12 @@ async function boardState(db) {
   const openTodos = todos.filter((item) => item.status !== "done");
   const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval'");
   const brief = await latestBrief(db);
+  const grocery = await readGroceryList(db);
+  const meals = await readMealPlan(db);
+  const studio = await readStudio(db);
+  const buysell = await readBuySell(db);
+  const trips = await readTrips(db);
+  const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === "dinner");
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS];
   return {
     layout: {
@@ -3236,6 +6279,58 @@ async function boardState(db) {
           slotId: "finance",
           headline: "December money check-in",
           chips: [{ label: "Source", value: "Monarch", tone: "good" }],
+          updatedAt: nowIso()
+        };
+      }
+      if (slot.id === "groceries") {
+        return {
+          slotId: "groceries",
+          headline: `${grocery.openCount} item${grocery.openCount === 1 ? "" : "s"} to grab`,
+          chips: [
+            { label: "Open", value: grocery.openCount, tone: "warn" },
+            { label: "Stores", value: grocery.stores.filter((store) => store.openCount > 0).length, tone: "good" }
+          ],
+          updatedAt: nowIso()
+        };
+      }
+      if (slot.id === "meals") {
+        return {
+          slotId: "meals",
+          headline: todayDinner ? todayDinner.title : "Today's meals",
+          chips: [{ label: "MacroFactor", value: `${Math.round(meals.targets.kcal)} kcal`, tone: "good" }],
+          updatedAt: nowIso()
+        };
+      }
+      if (slot.id === "homeschool") {
+        return {
+          slotId: "homeschool",
+          headline: `${studio.sheets.length} morning sheet${studio.sheets.length === 1 ? "" : "s"} ready`,
+          chips: [
+            { label: "Stars", value: studio.rewards.stars, tone: "good" },
+            { label: "Theme", value: studio.rewards.interestTheme, tone: "neutral" }
+          ],
+          updatedAt: nowIso()
+        };
+      }
+      if (slot.id === "purchases") {
+        return {
+          slotId: "purchases",
+          headline: `${buysell.searches.filter((search) => search.status === "hunting").length} active searches`,
+          chips: [
+            { label: "Approvals", value: buysell.pendingApprovals.length, tone: buysell.pendingApprovals.length ? "warn" : "good" },
+            { label: "Listings", value: buysell.listings.length, tone: "neutral" }
+          ],
+          updatedAt: nowIso()
+        };
+      }
+      if (slot.id === "vacation") {
+        return {
+          slotId: "vacation",
+          headline: trips.horizonStatus === "booked" ? "Something is booked" : trips.horizonStatus === "in_works" ? "Something is in the works" : "Open windows ahead",
+          chips: [
+            { label: "Remaining", value: Math.round(trips.budget.remainingUsd), tone: "good" },
+            { label: "Ideas", value: trips.suggestions.length, tone: "neutral" }
+          ],
           updatedAt: nowIso()
         };
       }
@@ -3289,7 +6384,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf(req);
+  const url = pathOf6(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -3318,9 +6413,29 @@ async function handleApi(req, res, db) {
       await handleFinance(req, res, db);
       return true;
     }
+    if (url === "/api/groceries" || url.startsWith("/api/groceries/") || url === "/api/v1/groceries" || url.startsWith("/api/v1/groceries/")) {
+      await handleGroceries(req, res, db);
+      return true;
+    }
+    if (url === "/api/meals" || url.startsWith("/api/meals/") || url === "/api/v1/meals" || url.startsWith("/api/v1/meals/")) {
+      await handleMeals(req, res, db);
+      return true;
+    }
+    if (url === "/api/homeschool" || url.startsWith("/api/homeschool/") || url === "/api/v1/homeschool" || url.startsWith("/api/v1/homeschool/")) {
+      await handleHomeschool(req, res, db);
+      return true;
+    }
+    if (url === "/api/buysell" || url.startsWith("/api/buysell/") || url === "/api/purchases" || url === "/api/v1/buysell" || url.startsWith("/api/v1/buysell/") || url === "/api/v1/purchases") {
+      await handleBuySell(req, res, db);
+      return true;
+    }
+    if (url === "/api/trips" || url.startsWith("/api/trips/") || url === "/api/vacation" || url === "/api/v1/trips" || url.startsWith("/api/v1/trips/") || url === "/api/v1/vacation") {
+      await handleTrips(req, res, db);
+      return true;
+    }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
       const raw = (await readRaw(req)).toString("utf8");
-      const verified = await verifyBotRequest(db, headerMap2(req), raw);
+      const verified = await verifyBotRequest(db, headerMap3(req), raw);
       if ("error" in verified) {
         json(res, verified.status, { error: verified.error });
         return true;
@@ -3361,7 +6476,7 @@ async function handleApi(req, res, db) {
         tags: Array.isArray(body.tags) ? body.tags.map(String) : [],
         source: { kind: "bot", botId: verified.botId },
         actor: { kind: "bot", botId: verified.botId },
-        idempotencyKey: headerMap2(req)["x-opsal-idempotency-key"]
+        idempotencyKey: headerMap3(req)["x-opsal-idempotency-key"]
       });
       json(res, 202, { eventId: event.id, correlationId: event.correlationId, status: event.status });
       return true;
@@ -3721,7 +6836,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/hub/events" || url === "/api/v1/hub/events" || url === "/api/bus/events") && method === "GET") {
-      const params = queryOf(req);
+      const params = queryOf3(req);
       let sql = "SELECT * FROM bus_events WHERE 1=1";
       const values = [];
       if (params.get("correlationId")) {
@@ -3771,7 +6886,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/hub/dispatches" || url === "/api/v1/hub/dispatches" || url === "/api/approvals") && method === "GET") {
-      json(res, 200, await listDispatches(db, queryOf(req)));
+      json(res, 200, await listDispatches(db, queryOf3(req)));
       return true;
     }
     const dispatchMatch = url.match(/^\/api(?:\/v1)?\/hub\/dispatches\/([^/]+)$/);
@@ -3848,7 +6963,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/audit" || url === "/api/v1/audit") && method === "GET") {
-      const params = queryOf(req);
+      const params = queryOf3(req);
       let sql = "SELECT * FROM audit_log WHERE 1=1";
       const values = [];
       if (params.get("entityType")) {
@@ -3874,12 +6989,17 @@ async function handleApi(req, res, db) {
 
 // server/hosted-api.ts
 init_auth();
+init_db();
 
 // backend/src/seed.ts
 import { randomBytes } from "node:crypto";
 import fs2 from "node:fs";
 import path2 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
+init_event_bus();
+init_notifications();
+init_buysell2();
+init_db();
 init_util();
 var ROOT2 = path2.resolve(path2.dirname(fileURLToPath2(import.meta.url)), "../..");
 var DEFAULT_NOTIFICATION_RULES = [
@@ -3952,6 +7072,10 @@ async function seedDatabase(db) {
       );
     }
   }
+  const occupiedOrders = await db.query("SELECT id, board_order FROM module_slots");
+  if (occupiedOrders.length) {
+    await db.run("UPDATE module_slots SET board_order = board_order + 100");
+  }
   for (const id of MODULE_SLOT_IDS) {
     const manifest = MODULE_REGISTRY[id];
     const existing = await db.queryOne("SELECT id FROM module_slots WHERE id = ?", [id]);
@@ -3975,20 +7099,27 @@ async function seedDatabase(db) {
           at
         ]
       );
-    } else if (id === "todos" || id === "finance") {
-      await db.run("UPDATE module_slots SET status = ?, title = ?, description = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?", [
-        "live",
-        manifest.title,
-        manifest.description,
-        jsonParam(db, manifest.visual),
-        jsonParam(db, manifest.permissions),
-        jsonParam(db, manifest.notifications),
-        id
-      ]);
+    } else {
+      await db.run(
+        "UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?",
+        [
+          id === "todos" || id === "finance" || id === "groceries" || id === "meals" || id === "homeschool" || id === "purchases" || id === "vacation" ? "live" : manifest.status,
+          manifest.title,
+          manifest.description,
+          manifest.boardOrder,
+          jsonParam(db, manifest.visual),
+          jsonParam(db, manifest.permissions),
+          jsonParam(db, manifest.notifications),
+          id
+        ]
+      );
     }
   }
   await ensureFinance(db);
-  const layout = await db.queryOne("SELECT id FROM board_layout WHERE id = 1");
+  await ensureGroceries(db);
+  await ensureMeals(db);
+  await ensureHomeschool(db);
+  const layout = await db.queryOne("SELECT * FROM board_layout WHERE id = 1");
   if (!layout) {
     await db.run(
       "INSERT INTO board_layout (id, slot_order, hidden_slots, theme, version, updated_at) VALUES (1, ?, ?, ?, 1, ?)",
@@ -3999,9 +7130,28 @@ async function seedDatabase(db) {
         at
       ]
     );
+  } else {
+    const order = asArray(layout.slot_order);
+    if (!order.includes("meals")) {
+      const next = [...order];
+      const groceryAt = next.indexOf("groceries");
+      if (groceryAt >= 0) next.splice(groceryAt + 1, 0, "meals");
+      else next.push("meals");
+      await db.run("UPDATE board_layout SET slot_order = ? WHERE id = 1", [
+        db.dialect === "sqlite" ? jsonParam(db, next) : `{${next.join(",")}}`
+      ]);
+    }
   }
   for (const bot of BOT_SOURCES) {
     const existing = await db.queryOne("SELECT id FROM bot_sources WHERE id = ?", [bot.id]);
+    if (existing) {
+      await db.run("UPDATE bot_sources SET writable_slots = ?, allowed_event_types = ?, updated_at = ? WHERE id = ?", [
+        db.dialect === "sqlite" ? jsonParam(db, bot.writableSlots) : `{${bot.writableSlots.join(",")}}`,
+        db.dialect === "sqlite" ? jsonParam(db, bot.allowedEventTypes) : `{${bot.allowedEventTypes.join(",")}}`,
+        at,
+        bot.id
+      ]);
+    }
     if (!existing) {
       await db.run(
         `INSERT INTO bot_sources (id, display_name, owner, status, transport, writable_slots, allowed_event_types, default_autonomy, credential_ref, notes, created_at, updated_at)
@@ -4029,6 +7179,8 @@ async function seedDatabase(db) {
       await db.run("INSERT INTO bot_credentials (bot_id, secret) VALUES (?, ?)", [bot.id, secret]);
     }
   }
+  await ensureBuySell(db);
+  await ensureTrips(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {
@@ -4116,7 +7268,7 @@ async function nodeHandler(req, res) {
 function mockResponse() {
   let status = 200;
   const headers = new Headers();
-  let payload = "";
+  const chunks = [];
   let settle = () => void 0;
   const result = new Promise((resolve) => {
     settle = resolve;
@@ -4140,9 +7292,9 @@ function mockResponse() {
     },
     end(chunk) {
       status = res.statusCode || status;
-      if (chunk) payload += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+      if (chunk) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
       res.headersSent = true;
-      settle(new Response(payload, { status, headers }));
+      settle(new Response(Buffer.concat(chunks), { status, headers }));
     }
   };
   return { res, result };

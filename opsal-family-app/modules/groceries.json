@@ -1,57 +1,34 @@
 {
   "id": "groceries",
-  "title": "Groceries & Meals",
-  "description": "Grocery list by store plus the 14-day rolling meal plan.",
-  "status": "empty",
+  "title": "Grocery List",
+  "description": "Standalone grocery list grouped by store tag, with delivery or pickup per store.",
+  "status": "live",
   "boardOrder": 5,
   "suggestedFillPhase": 2,
   "visual": {
-    "icon": "🥕",
+    "icon": "🛒",
     "theme": "amber",
-    "railLabel": "Meals",
-    "emptyStateCopy": "Meals and grocery runs gather here. Slot reserved."
+    "railLabel": "Grocery",
+    "emptyStateCopy": "Add the next grocery run here."
   },
   "permissions": {
-    "view": [
-      "bruce",
-      "summer"
-    ],
-    "update": [
-      "bruce",
-      "summer"
-    ],
-    "configure": [
-      "bruce",
-      "summer"
-    ],
-    "botWriters": [
-      "meal-bot",
-      "cal"
-    ]
+    "view": ["bruce", "summer"],
+    "update": ["bruce", "summer"],
+    "configure": ["bruce", "summer"],
+    "botWriters": ["summer-boss-bot", "chief-bot", "meal-bot", "cal"]
   },
   "notifications": {
     "defaultChannel": "gentle_nudge",
     "respectQuietHours": true
   },
   "deepLink": "opsalfamily://module/groceries",
-  "migratesFromDecks": [
-    "meals"
-  ],
-  "currentSourceOfTruth": [
-    "Shared Google Sheet (Groceries)",
-    "Shared Google Calendar (meal plan)"
-  ],
-  "emitsEvents": [
-    "grocery.list_ready",
-    "meal.plan_day_due"
-  ],
-  "acceptsEvents": [
-    "meal.plan_updated",
-    "grocery.order_status"
-  ],
+  "migratesFromDecks": [],
+  "currentSourceOfTruth": ["Opsal Family App grocery list"],
+  "emitsEvents": ["grocery.list_ready"],
+  "acceptsEvents": ["grocery.order_status"],
   "manifestVersion": 1,
   "items": [],
   "config": {},
-  "pluginEntry": null,
-  "notes": "Empty placeholder stub. Fill this slot later, one module at a time."
+  "pluginEntry": "GroceryDeck",
+  "notes": "Standalone Grocery List V1. Separate from Meal Planning."
 }

@@ -29,7 +29,7 @@ async function nodeHandler(req: IncomingMessage, res: ServerResponse): Promise<v
 function mockResponse(): { res: ServerResponse; result: Promise<Response> } {
   let status = 200
   const headers = new Headers()
-  let payload = ''
+  const chunks: Buffer[] = []
   let settle: (response: Response) => void = () => undefined
   const result = new Promise<Response>((resolve) => {
     settle = resolve
@@ -53,9 +53,9 @@ function mockResponse(): { res: ServerResponse; result: Promise<Response> } {
     },
     end(chunk?: string | Buffer) {
       status = res.statusCode || status
-      if (chunk) payload += typeof chunk === 'string' ? chunk : chunk.toString('utf8')
+      if (chunk) chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk)
       res.headersSent = true
-      settle(new Response(payload, { status, headers }))
+      settle(new Response(Buffer.concat(chunks), { status, headers }))
     },
   }
   return { res: res as unknown as ServerResponse, result }
