@@ -16,6 +16,7 @@ import { ensureHealthcare } from './healthcare.ts'
 import { ensureHomeschool } from './homeschool.ts'
 import { ensureMeals } from './meals.ts'
 import { ensureTrips } from './trips.ts'
+import { ensureSummerTracker } from './summer-tracker.ts'
 import { jsonParam } from './db.ts'
 import { asArray, nowIso } from './util.ts'
 
@@ -214,6 +215,7 @@ export async function seedDatabase(db: Db): Promise<void> {
   await ensureFreedom(db)
   await ensureMaintenance(db)
   await ensureHealthcare(db)
+  await ensureSummerTracker(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])

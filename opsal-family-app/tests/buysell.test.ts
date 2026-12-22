@@ -54,11 +54,13 @@ describe('buy and sell', () => {
 
   it('seeds an active search, found items, and a sale listing waiting on price and pickup approval', async () => {
     const state = await readBuySell(db)
-    assert.equal(state.searches[0]?.title, 'Kids bike')
-    assert.ok(state.searches[0]?.sources.includes('facebook'))
+    const bikeSearch = state.searches.find((search) => search.title === 'Kids bike')
+    assert.equal(bikeSearch?.title, 'Kids bike')
+    assert.ok(bikeSearch?.sources.includes('facebook'))
     assert.ok(state.finds.some((find) => find.kind === 'used'))
     assert.ok(state.finds.some((find) => find.kind === 'deal'))
-    assert.equal(state.listings[0]?.status, 'awaiting_approval')
+    const stool = state.listings.find((listing) => listing.title === 'Wooden step stool')
+    assert.equal(stool?.status, 'awaiting_approval')
     assert.ok(state.pendingApprovals.some((item) => item.kind === 'sale' && item.pickupLocation === 'Front porch pickup'))
     assert.match(listingCopy({ title: 'Stool', description: 'Nice', salePriceUsd: 18, pickupLocation: 'Front porch pickup' }), /Pickup: Front porch pickup/)
     const bike = state.finds.find((find) => find.title.includes('bike') && find.kind === 'used')
@@ -67,10 +69,10 @@ describe('buy and sell', () => {
     assert.equal(bike?.recallStatus, 'check')
     assert.ok(bike?.fairPriceLowUsd != null && bike.fairPriceHighUsd != null)
     assert.equal(bike?.exactAddress, null)
-    assert.equal(state.searches[0]?.priceDropTargetUsd, 70)
+    assert.equal(bikeSearch?.priceDropTargetUsd, 70)
     assert.ok((state.radar ?? []).some((item) => item.category === 'bike' && item.season === 'spring'))
     assert.ok((state.radar ?? []).some((item) => item.category === 'fitness' && item.season === 'january'))
-    assert.ok(state.listings[0]?.platforms.includes('facebook'))
+    assert.ok(stool?.platforms.includes('facebook'))
   })
 
   it('refuses to post a listing until Bruce or Summer approve an edited price and pickup location', async () => {

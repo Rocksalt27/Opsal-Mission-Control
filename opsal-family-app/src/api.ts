@@ -175,6 +175,7 @@ export type HomeschoolStudioState = {
   today: string
   kids: Array<{ id: 'son' | 'cameron'; name: string; age: number; blurb: string }>
   sheets: HomeschoolSheet[]
+  topics: Array<{ id: string; title: string; notes: string; status: string }>
   rewards: {
     stars: number
     points: number
@@ -344,6 +345,9 @@ export type FamilyTodo = {
   maintenanceId: string | null
   maintenanceBadge: boolean
   notes: string
+  timeframe: string
+  module: string | null
+  moduleId: string | null
 }
 
 export type MaintenanceItem = {

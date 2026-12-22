@@ -208,6 +208,7 @@ export function HealthcareDeck({ slot }: { slot: SlotManifest }) {
                   <span>
                     <em>Kaiser</em> {row.kaiser}
                   </span>
+                  {row.notes && row.notes !== state.templateLabel ? <p className="note">{row.notes}</p> : null}
                 </div>
               ))}
             </div>
