@@ -440,7 +440,7 @@ export type SpotlightState = {
 
 export type FamilyCalendarState = {
   today: string
-  range: 'today' | 'tomorrow' | 'week'
+  range: 'today' | 'tomorrow' | 'week' | 'horizon'
   dates: string[]
   googleUrl: string
   syncLabel: string | null
@@ -485,7 +485,7 @@ export const api = {
   me: () => req<{ person: PersonId; displayName: string; fullAdmin: boolean }>('/api/me'),
   board: () => req<BoardState>('/api/board'),
   spotlight: () => req<SpotlightState>('/api/spotlight'),
-  calendar: (range: 'today' | 'tomorrow' | 'week') => req<FamilyCalendarState>(`/api/calendar?range=${range}`),
+  calendar: (range: 'today' | 'tomorrow' | 'week' | 'horizon') => req<FamilyCalendarState>(`/api/calendar?range=${range}`),
   completeSpotlight: (id: string) =>
     req<SpotlightState>(`/api/spotlight/${encodeURIComponent(id)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   dismissSpotlight: (id: string) =>

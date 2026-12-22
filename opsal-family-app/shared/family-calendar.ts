@@ -1,7 +1,7 @@
 /** Embedded family calendar contracts. */
 
-export type CalendarRange = 'today' | 'tomorrow' | 'week'
-export type CalendarCategory = 'calendar' | 'shift' | 'meal' | 'maintenance' | 'healthcare' | 'trip'
+export type CalendarRange = 'today' | 'tomorrow' | 'week' | 'horizon'
+export type CalendarCategory = 'calendar' | 'shift' | 'meal' | 'todo' | 'maintenance' | 'healthcare' | 'trip'
 
 export function addDays(isoDate: string, days: number): string {
   const [year, month, day] = isoDate.split('-').map(Number)
@@ -11,12 +11,18 @@ export function addDays(isoDate: string, days: number): string {
 export function rangeDates(today: string, range: CalendarRange): string[] {
   if (range === 'today') return [today]
   if (range === 'tomorrow') return [addDays(today, 1)]
+  if (range === 'horizon') return Array.from({ length: 56 }, (_, index) => addDays(today, index + 7))
   return Array.from({ length: 7 }, (_, index) => addDays(today, index))
 }
 
 export function googleCalendarDayUrl(isoDate: string): string {
   const [year, month, day] = isoDate.split('-')
   return `https://calendar.google.com/calendar/r/day/${year}/${month}/${day}`
+}
+
+export function googleCalendarWeekUrl(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-')
+  return `https://calendar.google.com/calendar/r/week/${year}/${month}/${day}`
 }
 
 export function overlapsRange(start: string | null, end: string | null, dates: string[]): boolean {

@@ -92,11 +92,45 @@ button { cursor: pointer; }
 
 .mode-toggle {
   display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px 0 4px;
   background: rgba(255,255,255,0.08);
   border-radius: 999px;
   padding: 4px;
   gap: 4px;
 }
+.week-mode {
+  grid-row: 2 / 5;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 12px 16px;
+}
+.week-mode-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px;
+}
+.week-mode-head .calendar-google { margin: 0; flex: 0 0 auto; }
+.week-mode-head h2 { margin: 0; font-family: Fredoka, Nunito, sans-serif; }
+.week-days { display: grid; gap: 12px; margin-top: 8px; }
+.week-day {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--line);
+}
+.week-day header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+}
+.week-day header strong { color: var(--ink); }
+.week-filters { flex-wrap: wrap; overflow: visible; }
 .mode-toggle button {
   border: 0;
   background: transparent;
@@ -135,6 +169,7 @@ button { cursor: pointer; }
 }
 .status-pill svg { width: 18px; height: 18px; }
 .jump-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.jump-strip[hidden], .stage[hidden], .dots[hidden] { display: none; }
 .jump-strip::-webkit-scrollbar { display: none; }
 .jump-pill { border: 0; min-height: 44px; }
 .jump-pill.on { box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(255,255,255,0.35); }
@@ -1241,6 +1276,10 @@ button { cursor: pointer; }
   .brand-copy p { display: none; }
   .pills { flex-wrap: wrap; }
   .header-actions { flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+  .mode-toggle { width: 100%; }
+  .mode-toggle button { flex: 1; min-height: 44px; }
+  .week-mode-head { align-items: center; }
+  .week-mode-head .calendar-google { padding: 8px 10px; font-size: 0.78rem; }
   .header-actions .ghost-btn, .header-actions .person-chip { min-height: 44px; padding: 8px 12px; }
   .command-bar { padding-bottom: 4px; }
   .jump-strip { padding-bottom: 6px; }
