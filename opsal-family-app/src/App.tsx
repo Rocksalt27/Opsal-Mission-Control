@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type BoardState, type Dispatch, type ModuleItem, type PersonId, type SlotManifest } from './api'
 import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
+import { FreedomDeck } from './FreedomDeck'
 import { BuySellDeck } from './BuySellDeck'
 import { TripsDeck } from './TripsDeck'
 import { GroceryDeck } from './GroceryDeck'
@@ -210,6 +211,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
               <BuySellDeck key={slot.id} slot={slot} onChanged={() => refresh()} />
             ) : slot.id === 'vacation' ? (
               <TripsDeck key={slot.id} slot={slot} onChanged={() => refresh()} />
+            ) : slot.id === 'retirement' ? (
+              <FreedomDeck key={slot.id} slot={slot} onOpenTrips={() => jumpTo('vacation')} />
             ) : slot.id === 'todos' ? (
               <TodosDeck
                 key={slot.id}

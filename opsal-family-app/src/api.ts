@@ -306,6 +306,32 @@ export type TripsState = {
   }>
 }
 
+export type FreedomPicture = {
+  source: 'example' | 'ramit_sync'
+  asOf: string
+  investmentsAndAssetsUsd: number
+  pensionCapitalEquivalentUsd: number
+  coastFiTargetUsd: number
+  fullFiTargetUsd: number
+  tenYearTargetUsd: number
+  retirementAge: number
+  yearsRemaining: number
+  spouseAlreadyRetired: boolean
+  currentYear: number
+  yearlyTargetUsd: number
+  drawdownShare: number
+  notes: string
+  freedomCapitalUsd: number
+  coastFiHit: boolean
+  fullFiHit: boolean
+  yearlyProgress: number
+  tenYearProgress: number
+  aheadOfYearlyTarget: boolean
+  surplusUsd: number
+  drawdownAvailableUsd: number
+  exampleLabel: string | null
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -422,6 +448,9 @@ export const api = {
   saveTripAmbitions: (input: Record<string, unknown>) =>
     req('/api/trips/ambitions', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   bookTripSuggestion: (id: string) => req(`/api/trips/suggestions/${id}/book`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  freedom: () => req<FreedomPicture>('/api/freedom'),
+  saveFreedom: (input: Record<string, unknown>) =>
+    req<FreedomPicture>('/api/freedom', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   decide: (id: string, decision: 'approve' | 'reject' | 'request_changes', chosenOption?: Record<string, unknown>) =>
     req<Dispatch>(`/api/hub/dispatches/${id}/decision`, {
       method: 'POST',
