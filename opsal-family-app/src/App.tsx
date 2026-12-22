@@ -3,6 +3,7 @@ import { api, type BoardState, type Dispatch, type ModuleItem, type PersonId, ty
 import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
 import { GroceryDeck } from './GroceryDeck'
+import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
 import { readDeepLink, registerNativePush } from './native'
 import { Confetti, ProgressRing, SectionTitle } from './ui'
@@ -201,6 +202,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
               <GroceryDeck key={slot.id} slot={slot} />
             ) : slot.id === 'meals' ? (
               <MealDeck key={slot.id} slot={slot} />
+            ) : slot.id === 'homeschool' ? (
+              <HomeschoolDeck key={slot.id} slot={slot} />
             ) : slot.id === 'todos' ? (
               <TodosDeck
                 key={slot.id}

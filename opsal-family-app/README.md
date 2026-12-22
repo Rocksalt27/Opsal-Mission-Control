@@ -11,9 +11,10 @@ npm run dev
 
 Published hosting uses Postgres via `DATABASE_URL`. Local preview falls back to SQLite.
 
-Grocery List and Meal Planning are separate live slots:
+Grocery List, Meal Planning, and Homeschool Studio are separate live slots:
 
 - Grocery List: `GET/POST /api/groceries`, item edits, store delivery/pickup toggles
 - Meal Planning: `GET/POST /api/meals`, recipes, and MacroFactor targets
+- Homeschool Studio: `GET/POST /api/homeschool`, printable PDFs, rewards, and printer settings
 
-Boss Bot, Chief Bot, and Meal Bot can write through the same endpoints with signed `x-opsal-*` headers.
+Boss Bot, Chief Bot, Meal Bot, and Homeschool Bot can write through the same endpoints with signed `x-opsal-*` headers.

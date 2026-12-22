@@ -942,11 +942,11 @@ var MODULE_REGISTRY = {
     id: "homeschool",
     title: "Homeschool Studio",
     description: "Kids' lessons, printable sheets, and weekly homeschool rhythm.",
-    status: "empty",
+    status: "live",
     boardOrder: 3,
     suggestedFillPhase: 6,
     visual: { icon: "\u{1F3A8}", theme: "sky", railLabel: "Studio", emptyStateCopy: "Learning adventures land here. Slot reserved." },
-    permissions: perms(["homeschool-bot", "summer-boss-bot"]),
+    permissions: perms(["homeschool-bot", "summer-boss-bot", "chief-bot"]),
     notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
     deepLink: "opsalfamily://module/homeschool",
     migratesFromDecks: ["school"],
@@ -1658,7 +1658,7 @@ function personActor(personId) {
 
 // shared/bot-bridge.ts
 var BOT_SOURCES = [
-  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal."], defaultAutonomy: "prep_and_show" },
+  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool."], defaultAutonomy: "prep_and_show" },
   { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
   { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "meals", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
   { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries", "meals"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
@@ -3566,6 +3566,601 @@ async function handleGroceries(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
+// shared/homeschool.ts
+var HOMESCHOOL_KIDS = ["son", "cameron"];
+var HOMESCHOOL_KID_PROFILES = [
+  { id: "son", name: "Son", age: 8, blurb: "Structured 20-minute daily lesson with a checklist and workspace." },
+  { id: "cameron", name: "Cameron", age: 4, blurb: "Letter practice plus bonus exercises because she finishes quickly." }
+];
+var DEFAULT_INTEREST_THEME = "Goat Simulator 3";
+var DEFAULT_REWARD_PROJECTS = [
+  { id: "goat-barn", title: "Goat barn blueprint", starsNeeded: 3 },
+  { id: "goat-comic", title: "Silly goat comic strip", starsNeeded: 6 },
+  { id: "goat-course", title: "Goat Simulator 3 obstacle course", starsNeeded: 10 },
+  { id: "goat-parade", title: "Family goat parade poster", starsNeeded: 15 }
+];
+function isHomeschoolKidId(value) {
+  return HOMESCHOOL_KIDS.includes(value);
+}
+function kidProfile(id) {
+  return HOMESCHOOL_KID_PROFILES.find((kid) => kid.id === id);
+}
+var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function letterForDate(date) {
+  const day = Number(date.replaceAll("-", "")) || 0;
+  return LETTERS[day % LETTERS.length] ?? "A";
+}
+function defaultSheet(kidId, date) {
+  if (kidId === "son") {
+    return {
+      kidId,
+      date,
+      title: "Son's 20-minute morning lesson",
+      durationMinutes: 20,
+      checklist: [
+        { id: "read", label: "Read for 5 minutes", minutes: 5 },
+        { id: "math", label: "Math warm-up: 8 problems", minutes: 5 },
+        { id: "write", label: "Handwriting: copy today\u2019s sentence", minutes: 5 },
+        { id: "science", label: "Science question of the day", minutes: 3 },
+        { id: "tidy", label: "Tidy the workspace", minutes: 2 }
+      ],
+      workspacePrompt: "Use this space for math work, the copied sentence, and the science answer.",
+      bonusExercises: [],
+      sourceNote: "Starter sheet until Homeschool Bot syncs the Drive curriculum."
+    };
+  }
+  const letter = letterForDate(date);
+  return {
+    kidId,
+    date,
+    title: `Cameron's letter ${letter} morning sheet`,
+    durationMinutes: 15,
+    letterOfTheDay: letter,
+    checklist: [
+      { id: "trace", label: `Trace uppercase and lowercase ${letter}` },
+      { id: "sound", label: `Say the sound for ${letter}` },
+      { id: "find", label: `Find 3 things that start with ${letter}` }
+    ],
+    workspacePrompt: `Practice writing ${letter} on the lines.`,
+    bonusExercises: [
+      { id: "bonus-color", label: `Color a big ${letter}` },
+      { id: "bonus-hunt", label: `Letter hunt: find ${letter} around the room` },
+      { id: "bonus-air", label: `Write ${letter} in the air, then on paper again` }
+    ],
+    sourceNote: "Bonus exercises included because Cameron finishes quickly."
+  };
+}
+function projectsForStars(stars) {
+  return DEFAULT_REWARD_PROJECTS.map((project) => ({ ...project, unlocked: stars >= project.starsNeeded }));
+}
+
+// backend/src/homeschool.ts
+init_auth();
+
+// backend/src/pdf.ts
+function escapePdf(text) {
+  return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)").replace(/[^\x20-\x7E]/g, "?");
+}
+function wrap(text, width) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    const next = current ? `${current} ${word}` : word;
+    if (next.length > width) {
+      if (current) lines.push(current);
+      current = word;
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.length ? lines : [""];
+}
+function pageStream(title, lines) {
+  const content = ["BT", "/F1 18 Tf", "50 750 Td", `(${escapePdf(title)}) Tj`, "/F1 12 Tf", "0 -28 Td"];
+  for (const line of lines) {
+    for (const wrapped of wrap(line, 86)) {
+      content.push(`(${escapePdf(wrapped)}) Tj`, "0 -16 Td");
+    }
+  }
+  content.push("ET");
+  return content.join("\n");
+}
+function buildCombinedPdf(pages) {
+  const objects = [];
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  const pageIds = [];
+  let nextId = 3;
+  const rendered = [];
+  for (const page of pages) {
+    const pageId = nextId++;
+    const contentId = nextId++;
+    const fontId = nextId++;
+    pageIds.push(pageId);
+    rendered.push({ pageId, contentId, fontId, stream: pageStream(page.title, page.lines) });
+  }
+  objects[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pages.length} >>`;
+  for (const page of rendered) {
+    objects[page.pageId] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${page.contentId} 0 R /Resources << /Font << /F1 ${page.fontId} 0 R >> >> >>`;
+    objects[page.contentId] = `<< /Length ${Buffer.byteLength(page.stream)} >> stream
+${page.stream}
+endstream`;
+    objects[page.fontId] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+  }
+  let body = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let id = 1; id < objects.length; id += 1) {
+    offsets[id] = Buffer.byteLength(body);
+    body += `${id} 0 obj ${objects[id]} endobj
+`;
+  }
+  const xrefStart = Buffer.byteLength(body);
+  let xref = `xref
+0 ${objects.length}
+0000000000 65535 f 
+`;
+  for (let id = 1; id < objects.length; id += 1) {
+    xref += `${String(offsets[id]).padStart(10, "0")} 00000 n 
+`;
+  }
+  body += xref;
+  body += `trailer << /Size ${objects.length} /Root 1 0 R >>
+startxref
+${xrefStart}
+%%EOF
+`;
+  return Buffer.from(body, "utf8");
+}
+
+// backend/src/homeschool.ts
+init_util();
+var BOT_WRITERS3 = /* @__PURE__ */ new Set(["homeschool-bot", "summer-boss-bot", "chief-bot"]);
+function cleanText2(value, max) {
+  if (typeof value !== "string") return "";
+  return value.trim().slice(0, max);
+}
+function parseTasks(value, fallback) {
+  if (!Array.isArray(value)) return fallback;
+  const tasks = [];
+  for (const item of value.slice(0, 20)) {
+    if (typeof item === "string" && item.trim()) {
+      tasks.push({ id: uuid(), label: item.trim().slice(0, 120) });
+      continue;
+    }
+    if (!item || typeof item !== "object") continue;
+    const row = item;
+    const label = cleanText2(row.label ?? row.title, 120);
+    if (!label) continue;
+    const minutes = typeof row.minutes === "number" && Number.isFinite(row.minutes) ? row.minutes : void 0;
+    tasks.push({ id: cleanText2(row.id, 40) || uuid(), label, minutes });
+  }
+  return tasks.length ? tasks : fallback;
+}
+function sheetFromRow(row) {
+  const payload = parseJson(row.payload, defaultSheet(String(row.kid_id), String(row.sheet_date)));
+  return {
+    ...payload,
+    id: String(row.id),
+    kidId: String(row.kid_id),
+    date: String(row.sheet_date),
+    title: String(row.title),
+    source: String(row.source ?? "generated"),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function sheetPdfLines(sheet) {
+  const kid = kidProfile(sheet.kidId);
+  const lines = [
+    `${kid.name} \xB7 age ${kid.age} \xB7 ${sheet.date}`,
+    `${sheet.durationMinutes}-minute morning work`,
+    "",
+    "Checklist",
+    ...sheet.checklist.map((task, index) => `[ ] ${index + 1}. ${task.label}${task.minutes ? ` (${task.minutes} min)` : ""}`),
+    "",
+    "Workspace",
+    sheet.workspacePrompt,
+    "________________________________",
+    "________________________________",
+    "________________________________",
+    "________________________________"
+  ];
+  if (sheet.letterOfTheDay) lines.splice(3, 0, `Letter of the day: ${sheet.letterOfTheDay}`);
+  if (sheet.bonusExercises.length) {
+    lines.push("", "Bonus exercises", ...sheet.bonusExercises.map((task, index) => `[ ] Bonus ${index + 1}. ${task.label}`));
+  }
+  if (sheet.sourceNote) lines.push("", sheet.sourceNote);
+  return lines;
+}
+function sheetPrintHtml(sheets, autoPrint) {
+  const pages = sheets.map((sheet) => {
+    const kid = kidProfile(sheet.kidId);
+    const bonus = sheet.bonusExercises.length ? `<h2>Bonus exercises</h2><ul>${sheet.bonusExercises.map((task) => `<li>\u2610 ${escapeHtml(task.label)}</li>`).join("")}</ul>` : "";
+    return `<article class="sheet-page">
+        <p class="kicker">Opsal Homeschool \xB7 ${escapeHtml(sheet.date)}</p>
+        <h1>${escapeHtml(sheet.title)}</h1>
+        <p>${escapeHtml(kid.name)} \xB7 age ${kid.age} \xB7 ${sheet.durationMinutes} minutes</p>
+        ${sheet.letterOfTheDay ? `<p class="letter">Letter of the day: <strong>${escapeHtml(sheet.letterOfTheDay)}</strong></p>` : ""}
+        <h2>Checklist</h2>
+        <ul>${sheet.checklist.map((task) => `<li>\u2610 ${escapeHtml(task.label)}${task.minutes ? ` (${task.minutes} min)` : ""}</li>`).join("")}</ul>
+        <h2>Workspace</h2>
+        <p>${escapeHtml(sheet.workspacePrompt)}</p>
+        <div class="lines"><span></span><span></span><span></span><span></span><span></span></div>
+        ${bonus}
+      </article>`;
+  }).join("");
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Morning sheets</title>
+  <style>
+    body { font-family: Georgia, serif; color: #111; margin: 0; background: #fff; }
+    .sheet-page { page-break-after: always; padding: 36px 42px; }
+    .sheet-page:last-child { page-break-after: auto; }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 18px; margin: 22px 0 8px; }
+    .kicker { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+    .letter { font-size: 22px; }
+    li { font-size: 18px; margin: 8px 0; }
+    .lines span { display: block; border-bottom: 1px solid #333; height: 28px; }
+    @media print { body { margin: 0; } }
+  </style>
+</head>
+<body>
+  ${pages}
+  ${autoPrint ? '<script>window.addEventListener("load", () => window.print())</script>' : ""}
+</body>
+</html>`;
+}
+function escapeHtml(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+async function seedTodaySheets(db) {
+  const today = todayInPt();
+  const at = nowIso();
+  for (const kid of HOMESCHOOL_KID_PROFILES) {
+    const existing = await db.queryOne("SELECT id FROM homeschool_sheets WHERE sheet_date = ? AND kid_id = ?", [today, kid.id]);
+    if (existing) continue;
+    const sheet = defaultSheet(kid.id, today);
+    await db.run(
+      `INSERT INTO homeschool_sheets (id, sheet_date, kid_id, title, payload, source, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [uuid(), today, kid.id, sheet.title, jsonParam(db, sheet), "generated", at, at]
+    );
+  }
+}
+async function ensureHomeschool(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS homeschool_settings (
+      id TEXT PRIMARY KEY,
+      curriculum_folder_url TEXT,
+      rewards_sheet_url TEXT,
+      printer_name TEXT,
+      printer_notes TEXT,
+      print_bridge_url TEXT,
+      interest_theme TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS homeschool_sheets (
+      id TEXT PRIMARY KEY,
+      sheet_date TEXT NOT NULL,
+      kid_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      payload TEXT NOT NULL,
+      source TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (sheet_date, kid_id)
+    );
+    CREATE TABLE IF NOT EXISTS homeschool_rewards (
+      kid_id TEXT PRIMARY KEY,
+      stars INTEGER NOT NULL DEFAULT 0,
+      points INTEGER NOT NULL DEFAULT 0,
+      lessons_completed INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM homeschool_settings WHERE id = ?", ["current"]);
+  if (!settings) {
+    await db.run(
+      `INSERT INTO homeschool_settings (id, curriculum_folder_url, rewards_sheet_url, printer_name, printer_notes, print_bridge_url, interest_theme, updated_at, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ["current", "", "", "Home printer", "", "", DEFAULT_INTEREST_THEME, nowIso(), "system"]
+    );
+  }
+  const rewards = await db.queryOne("SELECT kid_id FROM homeschool_rewards WHERE kid_id = ?", ["son"]);
+  if (!rewards) {
+    await db.run("INSERT INTO homeschool_rewards (kid_id, stars, points, lessons_completed, updated_at) VALUES (?, ?, ?, ?, ?)", [
+      "son",
+      0,
+      0,
+      0,
+      nowIso()
+    ]);
+  }
+  await seedTodaySheets(db);
+}
+async function readSettings(db) {
+  await ensureHomeschool(db);
+  const row = await db.queryOne("SELECT * FROM homeschool_settings WHERE id = ?", ["current"]);
+  return {
+    curriculumFolderUrl: String(row?.curriculum_folder_url ?? ""),
+    rewardsSheetUrl: String(row?.rewards_sheet_url ?? ""),
+    printerName: String(row?.printer_name ?? "Home printer"),
+    printerNotes: String(row?.printer_notes ?? ""),
+    printBridgeUrl: String(row?.print_bridge_url ?? ""),
+    interestTheme: String(row?.interest_theme ?? DEFAULT_INTEREST_THEME)
+  };
+}
+async function readRewards(db) {
+  await ensureHomeschool(db);
+  const settings = await readSettings(db);
+  const row = await db.queryOne("SELECT * FROM homeschool_rewards WHERE kid_id = ?", ["son"]);
+  const stars = Number(row?.stars ?? 0);
+  return {
+    kidId: "son",
+    stars,
+    points: Number(row?.points ?? 0),
+    lessonsCompleted: Number(row?.lessons_completed ?? 0),
+    interestTheme: settings.interestTheme,
+    projects: projectsForStars(stars)
+  };
+}
+async function listSheets(db, date = todayInPt()) {
+  await ensureHomeschool(db);
+  if (date === todayInPt()) await seedTodaySheets(db);
+  const rows = await db.query("SELECT * FROM homeschool_sheets WHERE sheet_date = ? ORDER BY kid_id ASC", [date]);
+  return rows.map(sheetFromRow);
+}
+async function readStudio(db, date = todayInPt()) {
+  const settings = await readSettings(db);
+  return {
+    today: date,
+    kids: HOMESCHOOL_KID_PROFILES,
+    sheets: await listSheets(db, date),
+    rewards: await readRewards(db),
+    settings: {
+      curriculumFolderUrl: settings.curriculumFolderUrl,
+      rewardsSheetUrl: settings.rewardsSheetUrl,
+      printerName: settings.printerName,
+      printerNotes: settings.printerNotes,
+      printBridgeUrl: settings.printBridgeUrl
+    }
+  };
+}
+async function audit2(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "homeschool",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+async function upsertSheet(db, actor, input) {
+  await ensureHomeschool(db);
+  const kidRaw = String(input.kidId ?? input.kid ?? "");
+  if (!isHomeschoolKidId(kidRaw)) return { error: "invalid_kid", status: 400 };
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
+  const fallback = defaultSheet(kidRaw, date);
+  const content = {
+    kidId: kidRaw,
+    date,
+    title: cleanText2(input.title, 80) || fallback.title,
+    durationMinutes: typeof input.durationMinutes === "number" ? input.durationMinutes : fallback.durationMinutes,
+    letterOfTheDay: cleanText2(input.letterOfTheDay, 2) || fallback.letterOfTheDay,
+    checklist: parseTasks(input.checklist, fallback.checklist),
+    workspacePrompt: cleanText2(input.workspacePrompt, 240) || fallback.workspacePrompt,
+    bonusExercises: kidRaw === "cameron" ? parseTasks(input.bonusExercises, fallback.bonusExercises) : parseTasks(input.bonusExercises, []),
+    sourceNote: cleanText2(input.sourceNote ?? input.sourceUrl, 240) || fallback.sourceNote
+  };
+  if (kidRaw === "cameron" && content.bonusExercises.length === 0) content.bonusExercises = fallback.bonusExercises;
+  const existing = await db.queryOne("SELECT * FROM homeschool_sheets WHERE sheet_date = ? AND kid_id = ?", [date, kidRaw]);
+  const at = nowIso();
+  const source = actor.kind === "bot" ? actor.botId : "family";
+  if (existing) {
+    await db.run("UPDATE homeschool_sheets SET title = ?, payload = ?, source = ?, updated_at = ? WHERE id = ?", [
+      content.title,
+      jsonParam(db, content),
+      source,
+      at,
+      String(existing.id)
+    ]);
+    await audit2(db, actor, "update", "homeschool_sheet", String(existing.id), `${actorLabel(actor)} updated ${kidProfile(kidRaw).name}'s sheet for ${date}`);
+    return sheetFromRow(await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [String(existing.id)]));
+  }
+  const id = uuid();
+  await db.run(
+    `INSERT INTO homeschool_sheets (id, sheet_date, kid_id, title, payload, source, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, date, kidRaw, content.title, jsonParam(db, content), source, at, at]
+  );
+  await audit2(db, actor, "create", "homeschool_sheet", id, `${actorLabel(actor)} stored ${kidProfile(kidRaw).name}'s sheet for ${date}`);
+  return sheetFromRow(await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [id]));
+}
+async function saveSettings(db, actor, input) {
+  await ensureHomeschool(db);
+  const current = await readSettings(db);
+  const next = {
+    curriculumFolderUrl: input.curriculumFolderUrl === void 0 ? current.curriculumFolderUrl : cleanText2(input.curriculumFolderUrl, 400),
+    rewardsSheetUrl: input.rewardsSheetUrl === void 0 ? current.rewardsSheetUrl : cleanText2(input.rewardsSheetUrl, 400),
+    printerName: input.printerName === void 0 ? current.printerName : cleanText2(input.printerName, 80) || "Home printer",
+    printerNotes: input.printerNotes === void 0 ? current.printerNotes : cleanText2(input.printerNotes, 240),
+    printBridgeUrl: input.printBridgeUrl === void 0 ? current.printBridgeUrl : cleanText2(input.printBridgeUrl, 400),
+    interestTheme: input.interestTheme === void 0 ? current.interestTheme : cleanText2(input.interestTheme, 80) || DEFAULT_INTEREST_THEME
+  };
+  await db.run(
+    `UPDATE homeschool_settings SET curriculum_folder_url = ?, rewards_sheet_url = ?, printer_name = ?, printer_notes = ?, print_bridge_url = ?, interest_theme = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
+    [next.curriculumFolderUrl, next.rewardsSheetUrl, next.printerName, next.printerNotes, next.printBridgeUrl, next.interestTheme, nowIso(), actorLabel(actor), "current"]
+  );
+  await audit2(db, actor, "configure", "homeschool_settings", "current", `${actorLabel(actor)} updated Homeschool Studio settings`, next);
+  return next;
+}
+async function completeLesson(db, actor, input) {
+  await ensureHomeschool(db);
+  const kidRaw = String(input.kidId ?? "son");
+  if (kidRaw !== "son") return { error: "rewards_are_for_son", status: 400 };
+  const stars = typeof input.stars === "number" && input.stars > 0 ? Math.min(5, Math.round(input.stars)) : 1;
+  const current = await readRewards(db);
+  const nextStars = current.stars + stars;
+  const nextPoints = current.points + stars * 10;
+  const nextLessons = current.lessonsCompleted + 1;
+  await db.run("UPDATE homeschool_rewards SET stars = ?, points = ?, lessons_completed = ?, updated_at = ? WHERE kid_id = ?", [
+    nextStars,
+    nextPoints,
+    nextLessons,
+    nowIso(),
+    "son"
+  ]);
+  await audit2(db, actor, "complete", "homeschool_rewards", "son", `${actorLabel(actor)} marked a 20-minute lesson complete`, {
+    stars: nextStars,
+    points: nextPoints
+  });
+  return readRewards(db);
+}
+async function sheetsPdf(db, date, kid) {
+  const sheets = await listSheets(db, date);
+  const selected = kid && kid !== "both" ? sheets.filter((sheet) => sheet.kidId === kid) : sheets;
+  if (!selected.length) return { error: "not_found", status: 404 };
+  return {
+    filename: `morning-sheets-${date}${kid && kid !== "both" ? `-${kid}` : ""}.pdf`,
+    bytes: buildCombinedPdf(selected.map((sheet) => ({ title: sheet.title, lines: sheetPdfLines(sheet) })))
+  };
+}
+function sendBytes(res, status, contentType, body, filename) {
+  res.statusCode = status;
+  res.setHeader("Cache-Control", "private, no-store");
+  res.setHeader("Content-Type", contentType);
+  if (filename) res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
+  res.end(body);
+}
+function pathOf2(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+function queryOf(req) {
+  return new URL(req.url || "/", "http://local").searchParams;
+}
+async function handleHomeschool(req, res, db) {
+  await ensureHomeschool(db);
+  const url = pathOf2(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS3);
+  if (!actor) return;
+  const date = queryOf(req).get("date") || todayInPt();
+  const kid = queryOf(req).get("kid") || void 0;
+  if (url === "/api/homeschool" && method === "GET") {
+    json(res, 200, await readStudio(db, date));
+    return;
+  }
+  if (url === "/api/homeschool/sheets" && method === "GET") {
+    json(res, 200, await listSheets(db, date));
+    return;
+  }
+  if (url === "/api/homeschool/sheets" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertSheet(db, actor, body);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 201, saved);
+    return;
+  }
+  if ((url === "/api/homeschool/pdf" || url === "/api/homeschool/sheets/pdf") && method === "GET") {
+    const pdf = await sheetsPdf(db, date, kid);
+    if ("error" in pdf) {
+      json(res, pdf.status, { error: pdf.error });
+      return;
+    }
+    sendBytes(res, 200, "application/pdf", pdf.bytes, pdf.filename);
+    return;
+  }
+  if (url === "/api/homeschool/print" && method === "GET") {
+    const sheets = await listSheets(db, date);
+    const selected = kid && kid !== "both" ? sheets.filter((sheet) => sheet.kidId === kid) : sheets;
+    if (!selected.length) {
+      json(res, 404, { error: "not_found" });
+      return;
+    }
+    sendBytes(res, 200, "text/html; charset=utf-8", sheetPrintHtml(selected, queryOf(req).get("autoprint") !== "0"));
+    return;
+  }
+  const sheetMatch = url.match(/^\/api\/homeschool\/sheets\/([^/]+)(\/pdf)?$/);
+  if (sheetMatch && method === "GET") {
+    const row = await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [sheetMatch[1]]);
+    if (!row) {
+      json(res, 404, { error: "not_found" });
+      return;
+    }
+    const sheet = sheetFromRow(row);
+    if (sheetMatch[2]) {
+      sendBytes(res, 200, "application/pdf", buildCombinedPdf([{ title: sheet.title, lines: sheetPdfLines(sheet) }]), `${sheet.kidId}-${sheet.date}.pdf`);
+      return;
+    }
+    json(res, 200, sheet);
+    return;
+  }
+  if ((url === "/api/homeschool/rewards" || url === "/api/homeschool/rewards/complete") && method === "GET") {
+    json(res, 200, await readRewards(db));
+    return;
+  }
+  if (url === "/api/homeschool/rewards/complete" && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const saved = await completeLesson(db, actor, body);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  if (url === "/api/homeschool/rewards" && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    if (typeof body.stars === "number" || typeof body.points === "number" || typeof body.lessonsCompleted === "number") {
+      const current = await readRewards(db);
+      await db.run("UPDATE homeschool_rewards SET stars = ?, points = ?, lessons_completed = ?, updated_at = ? WHERE kid_id = ?", [
+        typeof body.stars === "number" ? body.stars : current.stars,
+        typeof body.points === "number" ? body.points : current.points,
+        typeof body.lessonsCompleted === "number" ? body.lessonsCompleted : current.lessonsCompleted,
+        nowIso(),
+        "son"
+      ]);
+    }
+    if (typeof body.interestTheme === "string") await saveSettings(db, actor, { interestTheme: body.interestTheme });
+    json(res, 200, await readRewards(db));
+    return;
+  }
+  if ((url === "/api/homeschool/settings" || url === "/api/homeschool/printer" || url === "/api/homeschool/drive") && method === "GET") {
+    json(res, 200, await readSettings(db));
+    return;
+  }
+  if ((url === "/api/homeschool/settings" || url === "/api/homeschool/printer" || url === "/api/homeschool/drive") && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    json(res, 200, await saveSettings(db, actor, body));
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
 // shared/meal-plan.ts
 var MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"];
 var DEFAULT_MACRO_TARGETS = {
@@ -3609,13 +4204,13 @@ function formatMacroFactorCopy(input) {
 // backend/src/meals.ts
 init_auth();
 init_util();
-var BOT_WRITERS3 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
+var BOT_WRITERS4 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
 function finite2(value) {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
   return null;
 }
-function cleanText2(value, max) {
+function cleanText3(value, max) {
   if (typeof value !== "string") return null;
   const trimmed2 = value.trim();
   if (!trimmed2) return null;
@@ -3662,23 +4257,23 @@ function parseIngredients(value) {
   const out = [];
   for (const item of value) {
     if (typeof item === "string") {
-      const name2 = cleanText2(item, 80);
+      const name2 = cleanText3(item, 80);
       if (!name2) return null;
       out.push({ name: name2 });
       continue;
     }
     if (!item || typeof item !== "object") return null;
     const row = item;
-    const name = cleanText2(row.name, 80);
+    const name = cleanText3(row.name, 80);
     if (!name) return null;
-    out.push({ name, quantity: cleanText2(row.quantity, 40) });
+    out.push({ name, quantity: cleanText3(row.quantity, 40) });
   }
   return out;
 }
 function parseSteps(value) {
   if (value == null) return [];
   if (!Array.isArray(value) || value.length > 30) return null;
-  const steps = value.map((step) => cleanText2(step, 400));
+  const steps = value.map((step) => cleanText3(step, 400));
   if (steps.some((step) => !step)) return null;
   return steps;
 }
@@ -3973,7 +4568,7 @@ async function saveTargets(db, actor, input) {
 }
 async function upsertRecipe(db, actor, input, id) {
   await ensureMeals(db);
-  const title = cleanText2(input.title, 80);
+  const title = cleanText3(input.title, 80);
   const ingredients = parseIngredients(input.ingredients);
   const steps = parseSteps(input.steps);
   if (!title) return { error: "title_required", status: 400 };
@@ -3985,7 +4580,7 @@ async function upsertRecipe(db, actor, input, id) {
   const prep = finite2(input.prepMinutes ?? input.prep_minutes);
   const cook = finite2(input.cookMinutes ?? input.cook_minutes);
   const servings = finite2(input.servings);
-  const sourceUrl = cleanText2(input.sourceUrl ?? input.source_url, 240);
+  const sourceUrl = cleanText3(input.sourceUrl ?? input.source_url, 240);
   if (existing) {
     await db.run(
       "UPDATE meal_recipes SET title = ?, prep_minutes = ?, cook_minutes = ?, servings = ?, ingredients = ?, steps = ?, source_url = ?, updated_at = ? WHERE id = ?",
@@ -4007,7 +4602,7 @@ async function upsertMeal(db, actor, input, id) {
   const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
   const slotValue = String(input.slot ?? "");
   if (!isMealSlot(slotValue)) return { error: "invalid_slot", status: 400 };
-  const title = cleanText2(input.title, 80);
+  const title = cleanText3(input.title, 80);
   if (!title) return { error: "title_required", status: 400 };
   let recipeId = typeof input.recipeId === "string" && input.recipeId.trim() ? input.recipeId.trim() : null;
   if (input.recipe && typeof input.recipe === "object") {
@@ -4020,7 +4615,7 @@ async function upsertMeal(db, actor, input, id) {
     if (!recipe) return { error: "unknown_recipe", status: 400 };
   }
   const macros = macrosFrom(input);
-  const notes = cleanText2(input.notes, 200);
+  const notes = cleanText3(input.notes, 200);
   const at = nowIso();
   const existingById = id ? await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ? AND deleted_at IS NULL", [id]) : void 0;
   const existingBySlot = await db.queryOne("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [date, slotValue]);
@@ -4052,21 +4647,21 @@ async function replaceDayMeals(db, actor, input) {
   }
   return readDayPlan(db, date);
 }
-function pathOf2(req) {
+function pathOf3(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
-function queryOf(req) {
+function queryOf2(req) {
   return new URL(req.url || "/", "http://local").searchParams;
 }
 async function handleMeals(req, res, db) {
   await ensureMeals(db);
-  const url = pathOf2(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf3(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS3);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS4);
   if (!actor) return;
   if (url === "/api/meals" && method === "GET") {
-    const date = queryOf(req).get("date") || todayInPt();
+    const date = queryOf2(req).get("date") || todayInPt();
     json(res, 200, await readMealPlan(db, date));
     return;
   }
@@ -4170,10 +4765,10 @@ async function handleMeals(req, res, db) {
 
 // backend/src/api.ts
 init_util();
-function pathOf3(req) {
+function pathOf4(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
-function queryOf2(req) {
+function queryOf3(req) {
   return new URL(req.url || "/", "http://local").searchParams;
 }
 function headerMap3(req) {
@@ -4215,6 +4810,7 @@ async function boardState(db) {
   const brief = await latestBrief(db);
   const grocery = await readGroceryList(db);
   const meals = await readMealPlan(db);
+  const studio = await readStudio(db);
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === "dinner");
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS];
   return {
@@ -4252,6 +4848,17 @@ async function boardState(db) {
           slotId: "meals",
           headline: todayDinner ? todayDinner.title : "Today's meals",
           chips: [{ label: "MacroFactor", value: `${Math.round(meals.targets.kcal)} kcal`, tone: "good" }],
+          updatedAt: nowIso()
+        };
+      }
+      if (slot.id === "homeschool") {
+        return {
+          slotId: "homeschool",
+          headline: `${studio.sheets.length} morning sheet${studio.sheets.length === 1 ? "" : "s"} ready`,
+          chips: [
+            { label: "Stars", value: studio.rewards.stars, tone: "good" },
+            { label: "Theme", value: studio.rewards.interestTheme, tone: "neutral" }
+          ],
           updatedAt: nowIso()
         };
       }
@@ -4305,7 +4912,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf3(req);
+  const url = pathOf4(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -4340,6 +4947,10 @@ async function handleApi(req, res, db) {
     }
     if (url === "/api/meals" || url.startsWith("/api/meals/") || url === "/api/v1/meals" || url.startsWith("/api/v1/meals/")) {
       await handleMeals(req, res, db);
+      return true;
+    }
+    if (url === "/api/homeschool" || url.startsWith("/api/homeschool/") || url === "/api/v1/homeschool" || url.startsWith("/api/v1/homeschool/")) {
+      await handleHomeschool(req, res, db);
       return true;
     }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
@@ -4745,7 +5356,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/hub/events" || url === "/api/v1/hub/events" || url === "/api/bus/events") && method === "GET") {
-      const params = queryOf2(req);
+      const params = queryOf3(req);
       let sql = "SELECT * FROM bus_events WHERE 1=1";
       const values = [];
       if (params.get("correlationId")) {
@@ -4795,7 +5406,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/hub/dispatches" || url === "/api/v1/hub/dispatches" || url === "/api/approvals") && method === "GET") {
-      json(res, 200, await listDispatches(db, queryOf2(req)));
+      json(res, 200, await listDispatches(db, queryOf3(req)));
       return true;
     }
     const dispatchMatch = url.match(/^\/api(?:\/v1)?\/hub\/dispatches\/([^/]+)$/);
@@ -4872,7 +5483,7 @@ async function handleApi(req, res, db) {
       return true;
     }
     if ((url === "/api/audit" || url === "/api/v1/audit") && method === "GET") {
-      const params = queryOf2(req);
+      const params = queryOf3(req);
       let sql = "SELECT * FROM audit_log WHERE 1=1";
       const values = [];
       if (params.get("entityType")) {
@@ -5007,7 +5618,7 @@ async function seedDatabase(db) {
       await db.run(
         "UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?",
         [
-          id === "todos" || id === "finance" || id === "groceries" || id === "meals" ? "live" : manifest.status,
+          id === "todos" || id === "finance" || id === "groceries" || id === "meals" || id === "homeschool" ? "live" : manifest.status,
           manifest.title,
           manifest.description,
           manifest.boardOrder,
@@ -5022,6 +5633,7 @@ async function seedDatabase(db) {
   await ensureFinance(db);
   await ensureGroceries(db);
   await ensureMeals(db);
+  await ensureHomeschool(db);
   const layout = await db.queryOne("SELECT * FROM board_layout WHERE id = 1");
   if (!layout) {
     await db.run(
@@ -5169,7 +5781,7 @@ async function nodeHandler(req, res) {
 function mockResponse() {
   let status = 200;
   const headers = new Headers();
-  let payload = "";
+  const chunks = [];
   let settle = () => void 0;
   const result = new Promise((resolve) => {
     settle = resolve;
@@ -5193,9 +5805,9 @@ function mockResponse() {
     },
     end(chunk) {
       status = res.statusCode || status;
-      if (chunk) payload += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+      if (chunk) chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
       res.headersSent = true;
-      settle(new Response(payload, { status, headers }));
+      settle(new Response(Buffer.concat(chunks), { status, headers }));
     }
   };
   return { res, result };

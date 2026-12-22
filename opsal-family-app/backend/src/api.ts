@@ -20,6 +20,7 @@ import type { Db } from './db.ts'
 import { jsonParam } from './db.ts'
 import { handleFinance } from './finance.ts'
 import { handleGroceries, readGroceryList } from './groceries.ts'
+import { handleHomeschool, readStudio } from './homeschool.ts'
 import { handleMeals, readMealPlan } from './meals.ts'
 import { decideDispatch, getDispatch, ingestEvent, reportBotResult, verifyBotRequest } from './hub.ts'
 import { dispatchPush, policyFromRow } from './push.ts'
@@ -75,6 +76,7 @@ async function boardState(db: Db) {
   const brief = await latestBrief(db)
   const grocery = await readGroceryList(db)
   const meals = await readMealPlan(db)
+  const studio = await readStudio(db)
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === 'dinner')
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS]
   return {
@@ -112,6 +114,17 @@ async function boardState(db: Db) {
           slotId: 'meals',
           headline: todayDinner ? todayDinner.title : "Today's meals",
           chips: [{ label: 'MacroFactor', value: `${Math.round(meals.targets.kcal)} kcal`, tone: 'good' }],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'homeschool') {
+        return {
+          slotId: 'homeschool',
+          headline: `${studio.sheets.length} morning sheet${studio.sheets.length === 1 ? '' : 's'} ready`,
+          chips: [
+            { label: 'Stars', value: studio.rewards.stars, tone: 'good' },
+            { label: 'Theme', value: studio.rewards.interestTheme, tone: 'neutral' },
+          ],
           updatedAt: nowIso(),
         }
       }
@@ -206,6 +219,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
 
     if (url === '/api/meals' || url.startsWith('/api/meals/') || url === '/api/v1/meals' || url.startsWith('/api/v1/meals/')) {
       await handleMeals(req, res, db)
+      return true
+    }
+
+    if (url === '/api/homeschool' || url.startsWith('/api/homeschool/') || url === '/api/v1/homeschool' || url.startsWith('/api/v1/homeschool/')) {
+      await handleHomeschool(req, res, db)
       return true
     }
 

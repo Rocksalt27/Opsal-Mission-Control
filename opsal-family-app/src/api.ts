@@ -159,6 +159,38 @@ export type MealPlanState = {
   recipes: MealRecipe[]
 }
 
+export type HomeschoolSheet = {
+  id: string
+  kidId: 'son' | 'cameron'
+  date: string
+  title: string
+  durationMinutes: number
+  letterOfTheDay?: string
+  checklist: Array<{ id: string; label: string; minutes?: number }>
+  workspacePrompt: string
+  bonusExercises: Array<{ id: string; label: string; minutes?: number }>
+}
+
+export type HomeschoolStudioState = {
+  today: string
+  kids: Array<{ id: 'son' | 'cameron'; name: string; age: number; blurb: string }>
+  sheets: HomeschoolSheet[]
+  rewards: {
+    stars: number
+    points: number
+    lessonsCompleted: number
+    interestTheme: string
+    projects: Array<{ id: string; title: string; starsNeeded: number; unlocked: boolean }>
+  }
+  settings: {
+    curriculumFolderUrl: string
+    rewardsSheetUrl: string
+    printerName: string
+    printerNotes: string
+    printBridgeUrl: string
+  }
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -222,6 +254,25 @@ export const api = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(targets),
+    }),
+  homeschool: () => req<HomeschoolStudioState>('/api/homeschool'),
+  saveHomeschoolSettings: (input: Record<string, unknown>) =>
+    req('/api/homeschool/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  saveHomeschoolRewards: (input: Record<string, unknown>) =>
+    req('/api/homeschool/rewards', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    }),
+  completeHomeschoolLesson: () =>
+    req('/api/homeschool/rewards/complete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kidId: 'son', stars: 1 }),
     }),
   createTodo: (input: { title: string; tags: string[]; ownerId: PersonId }) =>
     req<ModuleItem>('/api/modules/todos/items', {

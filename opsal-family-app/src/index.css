@@ -1021,6 +1021,41 @@ button { cursor: pointer; }
 .cook-steps { padding-left: 22px; font-size: 1.2rem; line-height: 1.5; }
 .cook-steps li { margin: 0 0 14px; }
 .sheet label { display: grid; gap: 6px; margin: 8px 0; font-weight: 800; }
+.print-hero, .theme-form { display: grid; gap: 8px; margin: 10px 0 14px; }
+.print-both { min-height: 52px; font-size: 1.05rem; }
+.printer-form { display: grid; gap: 8px; margin-bottom: 14px; }
+.printer-form label, .theme-form label { display: grid; gap: 6px; font-weight: 800; }
+.printer-form input, .theme-form input {
+  border: 1px solid var(--line);
+  background: rgba(0,0,0,0.25);
+  color: white;
+  border-radius: 14px;
+  padding: 12px;
+}
+.kid-sheet-grid { display: grid; gap: 12px; }
+.kid-sheet, .rewards-card {
+  background: rgba(255,255,255,0.07);
+  border-radius: 20px;
+  padding: 14px;
+}
+.kid-sheet h3, .rewards-card h3 { margin: 4px 0 8px; font-family: Fredoka, sans-serif; }
+.kid-sheet ul, .project-list { margin: 8px 0; padding-left: 18px; }
+.letter-day { font-size: 1.2rem; font-weight: 800; }
+.pdf-link { display: inline-flex; align-items: center; text-decoration: none; }
+.star-row { display: flex; flex-wrap: wrap; gap: 4px; font-size: 1.4rem; color: rgba(255,255,255,0.25); margin: 8px 0; }
+.star-row .on { color: #fbbf24; }
+.project-list { list-style: none; padding: 0; }
+.project-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 6px 0;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.06);
+}
+.project-list li.unlocked { background: rgba(52, 211, 153, 0.18); }
+.rewards-card { margin-top: 14px; }
 
 @media (min-width: 820px) {
   .money-stack { grid-template-columns: 1fr 1fr; align-items: start; }
