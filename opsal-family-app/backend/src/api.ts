@@ -22,6 +22,7 @@ import { handleBuySell, readBuySell } from './buysell.ts'
 import { handleFinance } from './finance.ts'
 import { handleFreedom, readFreedom } from './freedom.ts'
 import { handleGroceries, readGroceryList } from './groceries.ts'
+import { handleHealthcare, readHealthcare } from './healthcare.ts'
 import { handleHomeschool, readStudio } from './homeschool.ts'
 import { handleMeals, readMealPlan } from './meals.ts'
 import { handleTrips, readTrips } from './trips.ts'
@@ -86,6 +87,7 @@ async function boardState(db: Db) {
   const buysell = await readBuySell(db)
   const trips = await readTrips(db)
   const freedom = await readFreedom(db)
+  const healthcare = await readHealthcare(db)
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === 'dinner')
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS]
   return {
@@ -168,6 +170,18 @@ async function boardState(db: Db) {
             { label: 'Year', value: freedom.aheadOfYearlyTarget ? 'Ahead' : 'On path', tone: freedom.aheadOfYearlyTarget ? 'good' : 'neutral' },
           ],
           progress: Math.min(1, freedom.tenYearProgress),
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'healthcare') {
+        const overdue = healthcare.visits.filter((visit) => visit.status === 'overdue').length
+        return {
+          slotId: 'healthcare',
+          headline: overdue ? `${overdue} preventative visit${overdue === 1 ? '' : 's'} overdue` : 'Family health check-in',
+          chips: [
+            { label: 'Profiles', value: healthcare.profiles.length, tone: 'good' },
+            { label: 'Due', value: healthcare.visits.filter((visit) => visit.status !== 'up_to_date').length, tone: overdue ? 'warn' : 'neutral' },
+          ],
           updatedAt: nowIso(),
         }
       }
@@ -319,6 +333,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       url.startsWith('/api/v1/maintenance/')
     ) {
       await handleTodosMaintenance(req, res, db)
+      return true
+    }
+
+    if (url === '/api/healthcare' || url.startsWith('/api/healthcare/') || url === '/api/v1/healthcare' || url.startsWith('/api/v1/healthcare/')) {
+      await handleHealthcare(req, res, db)
       return true
     }
 

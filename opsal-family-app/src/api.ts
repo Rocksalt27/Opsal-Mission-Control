@@ -371,6 +371,54 @@ export type TodosMaintenanceState = {
   calendar: Array<{ id: string; title: string; date: string; calendarSyncStatus: string }>
 }
 
+export type HealthcareState = {
+  today: string
+  driveFolderUrl: string
+  driveFolderLabel: string
+  templateLabel: string
+  profiles: Array<{
+    id: string
+    displayName: string
+    role: 'parent' | 'child'
+    ageLabel: string
+    pcp: string
+    clinic: string
+    contact: string
+    insuranceId: string
+    insuranceNotes: string
+    allergies: string
+    notes: string
+    driveDocUrl: string
+    template: boolean
+  }>
+  visits: Array<{
+    id: string
+    personId: string
+    personName: string
+    title: string
+    lastVisit: string | null
+    nextDueDate: string | null
+    status: string
+    template: boolean
+  }>
+  vaccines: Array<{
+    id: string
+    personId: string
+    personName: string
+    vaccine: string
+    dose: string
+    completedDate: string | null
+    plannedTargetDate: string | null
+    spacingWindow: string
+    clinic: string
+    notes: string
+    status: string
+    template: boolean
+  }>
+  insurance: Array<{ id: string; category: string; regence: string; kaiser: string; notes: string; template: boolean }>
+  checklist: Array<{ id: string; title: string; done: boolean; template: boolean }>
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -504,6 +552,17 @@ export const api = {
     req(`/api/maintenance/templates/${id}/activate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   syncMaintenanceCalendar: (id: string, status: string) =>
     req(`/api/maintenance/items/${id}/calendar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }),
+  healthcare: () => req<HealthcareState>('/api/healthcare'),
+  patchHealthProfile: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/healthcare/profiles/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  logHealthVisit: (id: string) => req(`/api/healthcare/visits/${id}/log`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  createHealthVaccine: (input: Record<string, unknown>) =>
+    req('/api/healthcare/vaccines', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  patchHealthVaccine: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/healthcare/vaccines/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  toggleHealthChecklist: (id: string) => req(`/api/healthcare/checklist/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  saveHealthDrive: (input: Record<string, unknown>) =>
+    req('/api/healthcare/drive', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   maintenanceIcs: async () => {
     const response = await fetch('/api/maintenance/calendar.ics', { credentials: 'include', cache: 'no-store' })
     if (!response.ok) throw new Error(`http_${response.status}`)

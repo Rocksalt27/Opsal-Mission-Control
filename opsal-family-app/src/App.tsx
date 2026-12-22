@@ -6,6 +6,7 @@ import { FreedomDeck } from './FreedomDeck'
 import { BuySellDeck } from './BuySellDeck'
 import { TripsDeck } from './TripsDeck'
 import { GroceryDeck } from './GroceryDeck'
+import { HealthcareDeck } from './HealthcareDeck'
 import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
 import { TodosDeck } from './TodosDeck'
@@ -178,6 +179,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
               <TripsDeck key={slot.id} slot={slot} onChanged={() => refresh()} />
             ) : slot.id === 'retirement' ? (
               <FreedomDeck key={slot.id} slot={slot} onOpenTrips={() => jumpTo('vacation')} />
+            ) : slot.id === 'healthcare' ? (
+              <HealthcareDeck key={slot.id} slot={slot} />
             ) : slot.id === 'todos' ? (
               <TodosDeck
                 key={slot.id}

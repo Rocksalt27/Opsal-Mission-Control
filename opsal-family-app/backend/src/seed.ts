@@ -12,6 +12,7 @@ import { ensureFinance } from './finance.ts'
 import { ensureFreedom } from './freedom.ts'
 import { ensureMaintenance } from './maintenance.ts'
 import { ensureGroceries } from './groceries.ts'
+import { ensureHealthcare } from './healthcare.ts'
 import { ensureHomeschool } from './homeschool.ts'
 import { ensureMeals } from './meals.ts'
 import { ensureTrips } from './trips.ts'
@@ -125,7 +126,7 @@ export async function seedDatabase(db: Db): Promise<void> {
       await db.run(
         'UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?',
         [
-          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' || id === 'purchases' || id === 'vacation' || id === 'retirement' ? 'live' : manifest.status,
+          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' || id === 'purchases' || id === 'vacation' || id === 'retirement' || id === 'healthcare' ? 'live' : manifest.status,
           manifest.title,
           manifest.description,
           manifest.boardOrder,
@@ -156,11 +157,14 @@ export async function seedDatabase(db: Db): Promise<void> {
     )
   } else {
     const order = asArray(layout.slot_order)
-    if (!order.includes('meals')) {
+    if (!order.includes('meals') || !order.includes('healthcare')) {
       const next = [...order]
-      const groceryAt = next.indexOf('groceries')
-      if (groceryAt >= 0) next.splice(groceryAt + 1, 0, 'meals')
-      else next.push('meals')
+      if (!next.includes('meals')) {
+        const groceryAt = next.indexOf('groceries')
+        if (groceryAt >= 0) next.splice(groceryAt + 1, 0, 'meals')
+        else next.push('meals')
+      }
+      if (!next.includes('healthcare')) next.push('healthcare')
       await db.run('UPDATE board_layout SET slot_order = ? WHERE id = 1', [
         db.dialect === 'sqlite' ? jsonParam(db, next) : `{${next.join(',')}}`,
       ])
@@ -209,6 +213,7 @@ export async function seedDatabase(db: Db): Promise<void> {
   await ensureTrips(db)
   await ensureFreedom(db)
   await ensureMaintenance(db)
+  await ensureHealthcare(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])
