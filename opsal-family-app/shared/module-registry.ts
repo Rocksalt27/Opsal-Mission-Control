@@ -46,6 +46,7 @@ export const MODULE_SLOT_IDS = [
   "purchases",
   "vacation",
   "retirement",
+  "healthcare",
 ] as const;
 
 export type ModuleSlotId = (typeof MODULE_SLOT_IDS)[number];
@@ -54,7 +55,7 @@ export type ModuleSlotId = (typeof MODULE_SLOT_IDS)[number];
 export type ModuleSlotStatus = "empty" | "in_design" | "in_build" | "live" | "paused";
 
 /** Suggested build order (fill one at a time). Not a dependency constraint. */
-export type FillPhase = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type FillPhase = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 /** Who may do what inside a slot. Both humans are admins with equal rights. */
 export interface ModulePermissions {
@@ -340,6 +341,23 @@ export const MODULE_REGISTRY: Record<ModuleSlotId, ModuleSlotManifest> = {
     currentSourceOfTruth: ["Monarch Money", "Retirement planning reports"],
     emitsEvents: ["retirement.milestone_reached"],
     acceptsEvents: ["retirement.projection_updated"],
+    manifestVersion: 1,
+  },
+  healthcare: {
+    id: "healthcare",
+    title: "Family Healthcare Hub",
+    description: "Health profiles, preventative care, custom vaccine plans, and insurance transition notes.",
+    status: "live",
+    boardOrder: 10,
+    suggestedFillPhase: 9,
+    visual: { icon: "🩺", theme: "violet", railLabel: "Health", emptyStateCopy: "Family health notes land here." },
+    permissions: perms(["healthcare", "chief-bot", "summer-boss-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/healthcare",
+    migratesFromDecks: [],
+    currentSourceOfTruth: ["Shared Google Drive Family Healthcare folder"],
+    emitsEvents: ["health.visit_logged", "health.vaccine_updated"],
+    acceptsEvents: ["health.appointment_needed"],
     manifestVersion: 1,
   },
 };

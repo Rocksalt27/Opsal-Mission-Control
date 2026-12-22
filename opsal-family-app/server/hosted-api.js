@@ -3616,7 +3616,8 @@ var MODULE_SLOT_IDS = [
   "meals",
   "purchases",
   "vacation",
-  "retirement"
+  "retirement",
+  "healthcare"
 ];
 var BOTH = ["bruce", "summer"];
 function perms(botWriters) {
@@ -3775,6 +3776,23 @@ var MODULE_REGISTRY = {
     emitsEvents: ["retirement.milestone_reached"],
     acceptsEvents: ["retirement.projection_updated"],
     manifestVersion: 1
+  },
+  healthcare: {
+    id: "healthcare",
+    title: "Family Healthcare Hub",
+    description: "Health profiles, preventative care, custom vaccine plans, and insurance transition notes.",
+    status: "live",
+    boardOrder: 10,
+    suggestedFillPhase: 9,
+    visual: { icon: "\u{1FA7A}", theme: "violet", railLabel: "Health", emptyStateCopy: "Family health notes land here." },
+    permissions: perms(["healthcare", "chief-bot", "summer-boss-bot"]),
+    notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
+    deepLink: "opsalfamily://module/healthcare",
+    migratesFromDecks: [],
+    currentSourceOfTruth: ["Shared Google Drive Family Healthcare folder"],
+    emitsEvents: ["health.visit_logged", "health.vaccine_updated"],
+    acceptsEvents: ["health.appointment_needed"],
+    manifestVersion: 1
   }
 };
 var MODULE_STUBS = Object.fromEntries(
@@ -3790,8 +3808,8 @@ init_audit();
 
 // shared/bot-bridge.ts
 var BOT_SOURCES = [
-  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool.", "retirement."], defaultAutonomy: "prep_and_show" },
-  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals", "vacation", "retirement"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal.", "trip.", "retirement."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
+  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool", "healthcare"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool.", "retirement.", "health."], defaultAutonomy: "prep_and_show" },
+  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals", "vacation", "retirement", "healthcare"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal.", "trip.", "retirement.", "health."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
   { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "meals", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
   { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries", "meals"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
   { id: "ramit-bot", displayName: "Ramit Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["finance", "retirement"], allowedEventTypes: ["brief.", "finance.", "retirement."], defaultAutonomy: "prep_and_show" },
@@ -3800,7 +3818,7 @@ var BOT_SOURCES = [
   { id: "scratch-pad", displayName: "Scratch Pad", owner: "bruce", status: "private", transport: "manual_relay", writableSlots: [], allowedEventTypes: ["idea.promoted"], defaultAutonomy: "always_ask", notes: 'Private riff space. Only emits idea.promoted after Bruce explicitly says "promote this"; then Bruce and Chief Bot decide together.' },
   { id: "vacation-planner", displayName: "Vacation Planner", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["vacation"], allowedEventTypes: ["brief.", "trip."], defaultAutonomy: "prep_and_show" },
   { id: "maintenance", displayName: "Maintenance", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos"], allowedEventTypes: ["brief.", "maintenance.", "todo.", "calendar."], defaultAutonomy: "prep_and_show" },
-  { id: "healthcare", displayName: "Healthcare", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos", "goals"], allowedEventTypes: ["brief.", "health.", "appointment."], defaultAutonomy: "always_ask" },
+  { id: "healthcare", displayName: "Healthcare", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos", "goals", "healthcare"], allowedEventTypes: ["brief.", "health.", "appointment."], defaultAutonomy: "always_ask" },
   { id: "call-bot", displayName: "Call Bot", owner: "family", status: "planned", transport: "webhook_push", writableSlots: ["todos"], allowedEventTypes: ["call.", "appointment."], defaultAutonomy: "always_ask", notes: "Places phone calls on the family's behalf; always human-approved before dialing." }
 ];
 var DEFAULT_BRIEF_SCHEDULE = {
@@ -4734,6 +4752,516 @@ async function handleGroceries(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
+// shared/healthcare.ts
+function addDays(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function careStatus(nextDueDate2, today, leadDays = 30) {
+  if (!nextDueDate2) return "due_soon";
+  if (nextDueDate2 < today) return "overdue";
+  if (nextDueDate2 <= addDays(today, leadDays)) return "due_soon";
+  return "up_to_date";
+}
+
+// backend/src/healthcare.ts
+init_audit();
+init_auth();
+init_module_auth();
+init_util();
+var BOT_WRITERS5 = /* @__PURE__ */ new Set(["healthcare", "chief-bot", "summer-boss-bot"]);
+var TEMPLATE_LABEL = "Template / Awaiting records";
+function cleanText3(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function dateOf(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+function roleOf(value) {
+  return value === "parent" ? "parent" : "child";
+}
+function visitKindOf(value) {
+  return value === "well_child" || value === "physical" || value === "dental" || value === "vision" || value === "follow_up" ? value : "follow_up";
+}
+function vaccineStatusOf(value) {
+  return value === "completed" || value === "deferred" || value === "planned" ? value : "planned";
+}
+async function audit3(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "healthcare",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+function profileFromRow(row) {
+  return {
+    id: String(row.id),
+    displayName: String(row.display_name),
+    role: roleOf(row.role),
+    ageLabel: String(row.age_label ?? ""),
+    pcp: String(row.pcp ?? ""),
+    clinic: String(row.clinic ?? ""),
+    contact: String(row.contact ?? ""),
+    insuranceId: String(row.insurance_id ?? ""),
+    insuranceNotes: String(row.insurance_notes ?? ""),
+    allergies: String(row.allergies ?? ""),
+    notes: String(row.notes ?? ""),
+    driveDocUrl: String(row.drive_doc_url ?? ""),
+    template: Number(row.template) === 1 || row.template === true
+  };
+}
+async function ensureHealthcare(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS health_settings (
+      id TEXT PRIMARY KEY,
+      drive_folder_url TEXT,
+      drive_folder_label TEXT,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_profiles (
+      id TEXT PRIMARY KEY,
+      display_name TEXT NOT NULL,
+      role TEXT NOT NULL,
+      age_label TEXT,
+      pcp TEXT,
+      clinic TEXT,
+      contact TEXT,
+      insurance_id TEXT,
+      insurance_notes TEXT,
+      allergies TEXT,
+      notes TEXT,
+      drive_doc_url TEXT,
+      template INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_visits (
+      id TEXT PRIMARY KEY,
+      person_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      last_visit TEXT,
+      next_due_date TEXT,
+      notes TEXT,
+      template INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_vaccines (
+      id TEXT PRIMARY KEY,
+      person_id TEXT NOT NULL,
+      vaccine TEXT NOT NULL,
+      dose TEXT,
+      completed_date TEXT,
+      planned_target_date TEXT,
+      spacing_window TEXT,
+      clinic TEXT,
+      notes TEXT,
+      status TEXT NOT NULL,
+      template INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_insurance_rows (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL,
+      regence TEXT,
+      kaiser TEXT,
+      notes TEXT,
+      template INTEGER NOT NULL,
+      sort_order INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_checklist (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      done INTEGER NOT NULL,
+      template INTEGER NOT NULL,
+      sort_order INTEGER NOT NULL
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM health_settings WHERE id = ?", ["current"]);
+  const at = nowIso();
+  if (!settings) {
+    await db.run("INSERT INTO health_settings (id, drive_folder_url, drive_folder_label, updated_at) VALUES (?, ?, ?, ?)", [
+      "current",
+      "",
+      "Family Healthcare folder \xB7 awaiting link",
+      at
+    ]);
+  }
+  const profileCount = await db.queryOne("SELECT COUNT(*) as n FROM health_profiles");
+  if (!profileCount || Number(profileCount.n) === 0) {
+    const profiles = [
+      { id: "summer", name: "Summer", role: "parent", age: "Parent" },
+      { id: "bruce", name: "Bruce", role: "parent", age: "Parent" },
+      { id: "son", name: "Son", role: "child", age: "8" },
+      { id: "child-cameron", name: "Cameron", role: "child", age: "4" },
+      { id: "child-luke", name: "Luke", role: "child", age: "2.5" },
+      { id: "child-abigail", name: "Abigail", role: "child", age: "6 mo" }
+    ];
+    for (const profile of profiles) {
+      await db.run(
+        `INSERT INTO health_profiles (id, display_name, role, age_label, pcp, clinic, contact, insurance_id, insurance_notes, allergies, notes, drive_doc_url, template, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+        [
+          profile.id,
+          profile.name,
+          profile.role,
+          profile.age,
+          "Template PCP",
+          "Template clinic",
+          "Awaiting contact",
+          "Awaiting insurance ID",
+          TEMPLATE_LABEL,
+          "Awaiting allergy notes",
+          TEMPLATE_LABEL,
+          "",
+          at
+        ]
+      );
+    }
+  }
+  const visitCount = await db.queryOne("SELECT COUNT(*) as n FROM health_visits");
+  if (!visitCount || Number(visitCount.n) === 0) {
+    const today = todayInPt();
+    const people = (await db.query("SELECT id, role FROM health_profiles")).map((row) => ({ id: String(row.id), role: String(row.role) }));
+    for (const person of people) {
+      const kinds = person.role === "child" ? [
+        { kind: "well_child", title: "Well-child visit", next: addDays(today, 20) },
+        { kind: "dental", title: "Dental visit", next: addDays(today, 80) },
+        { kind: "vision", title: "Vision visit", next: addDays(today, -10) }
+      ] : [
+        { kind: "physical", title: "Annual physical", next: addDays(today, 45) },
+        { kind: "dental", title: "Dental visit", next: addDays(today, 12) },
+        { kind: "vision", title: "Vision visit", next: addDays(today, 120) },
+        { kind: "follow_up", title: "Preventative PCP follow-up", next: addDays(today, 60) }
+      ];
+      for (const visit of kinds) {
+        await db.run(
+          `INSERT INTO health_visits (id, person_id, kind, title, last_visit, next_due_date, notes, template, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+          [uuid(), person.id, visit.kind, visit.title, addDays(today, -300), visit.next, TEMPLATE_LABEL, at]
+        );
+      }
+    }
+  }
+  const vaccineCount = await db.queryOne("SELECT COUNT(*) as n FROM health_vaccines");
+  if (!vaccineCount || Number(vaccineCount.n) === 0) {
+    const kids = (await db.query("SELECT id FROM health_profiles WHERE role = 'child'")).map((row) => String(row.id));
+    const today = todayInPt();
+    for (const kid of kids) {
+      await db.run(
+        `INSERT INTO health_vaccines (id, person_id, vaccine, dose, completed_date, planned_target_date, spacing_window, clinic, notes, status, template, updated_at)
+         VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 'planned', 1, ?)`,
+        [uuid(), kid, "Custom planned dose", "Next spaced dose", addDays(today, 40), "Keep the family spacing window", "Template clinic", TEMPLATE_LABEL, at]
+      );
+    }
+  }
+  const insuranceCount = await db.queryOne("SELECT COUNT(*) as n FROM health_insurance_rows");
+  if (!insuranceCount || Number(insuranceCount.n) === 0) {
+    const rows = [
+      ["Monthly premiums", "Awaiting Regence premium", "Awaiting Kaiser premium"],
+      ["Deductibles / OOP max", "Awaiting Regence deductible and OOP max", "Awaiting Kaiser deductible and OOP max"],
+      ["PCP / pediatrician continuity", "Current clinicians stay listed here", "Check whether current clinicians stay in network"],
+      ["Urgent care / ER access", "Awaiting Regence access notes", "Awaiting Kaiser access notes"],
+      ["Pros", "Awaiting Regence pros", "Awaiting Kaiser pros"],
+      ["Cons", "Awaiting Regence cons", "Awaiting Kaiser cons"],
+      ["Open questions", "Questions for the Healthcare Bot", "Questions for the Healthcare Bot"]
+    ];
+    for (const [index, row] of rows.entries()) {
+      await db.run("INSERT INTO health_insurance_rows (id, category, regence, kaiser, notes, template, sort_order) VALUES (?, ?, ?, ?, ?, 1, ?)", [
+        uuid(),
+        row[0],
+        row[1],
+        row[2],
+        TEMPLATE_LABEL,
+        index
+      ]);
+    }
+  }
+  const checklistCount = await db.queryOne("SELECT COUNT(*) as n FROM health_checklist");
+  if (!checklistCount || Number(checklistCount.n) === 0) {
+    const items = [
+      "Confirm current PCP and pediatrician continuity",
+      "Compare monthly premiums and OOP max",
+      "Map urgent care and ER access",
+      "List open questions for the Healthcare Bot",
+      "Decide a transition window over the next year"
+    ];
+    for (const [index, title] of items.entries()) {
+      await db.run("INSERT INTO health_checklist (id, title, done, template, sort_order) VALUES (?, ?, 0, 1, ?)", [uuid(), title, index]);
+    }
+  }
+}
+async function readHealthcare(db) {
+  await ensureHealthcare(db);
+  const today = todayInPt();
+  const settings = await db.queryOne("SELECT * FROM health_settings WHERE id = ?", ["current"]);
+  const profiles = (await db.query("SELECT * FROM health_profiles")).map(profileFromRow).sort((a, b) => {
+    const order = ["summer", "bruce", "son", "child-cameron", "child-luke", "child-abigail"];
+    return order.indexOf(a.id) - order.indexOf(b.id);
+  });
+  const names = new Map(profiles.map((profile) => [profile.id, profile.displayName]));
+  const visits = (await db.query("SELECT * FROM health_visits ORDER BY next_due_date ASC")).map((row) => ({
+    id: String(row.id),
+    personId: String(row.person_id),
+    personName: names.get(String(row.person_id)) ?? String(row.person_id),
+    kind: visitKindOf(row.kind),
+    title: String(row.title),
+    lastVisit: row.last_visit == null ? null : String(row.last_visit),
+    nextDueDate: row.next_due_date == null ? null : String(row.next_due_date),
+    status: careStatus(row.next_due_date == null ? null : String(row.next_due_date), today),
+    notes: String(row.notes ?? ""),
+    template: Number(row.template) === 1 || row.template === true
+  }));
+  const vaccines = (await db.query("SELECT * FROM health_vaccines ORDER BY person_id ASC, planned_target_date ASC")).map((row) => ({
+    id: String(row.id),
+    personId: String(row.person_id),
+    personName: names.get(String(row.person_id)) ?? String(row.person_id),
+    vaccine: String(row.vaccine),
+    dose: String(row.dose ?? ""),
+    completedDate: row.completed_date == null ? null : String(row.completed_date),
+    plannedTargetDate: row.planned_target_date == null ? null : String(row.planned_target_date),
+    spacingWindow: String(row.spacing_window ?? ""),
+    clinic: String(row.clinic ?? ""),
+    notes: String(row.notes ?? ""),
+    status: vaccineStatusOf(row.status),
+    template: Number(row.template) === 1 || row.template === true
+  }));
+  const insurance = (await db.query("SELECT * FROM health_insurance_rows ORDER BY sort_order ASC")).map((row) => ({
+    id: String(row.id),
+    category: String(row.category),
+    regence: String(row.regence ?? ""),
+    kaiser: String(row.kaiser ?? ""),
+    notes: String(row.notes ?? ""),
+    template: Number(row.template) === 1 || row.template === true
+  }));
+  const checklist = (await db.query("SELECT * FROM health_checklist ORDER BY sort_order ASC")).map((row) => ({
+    id: String(row.id),
+    title: String(row.title),
+    done: Number(row.done) === 1 || row.done === true,
+    template: Number(row.template) === 1 || row.template === true
+  }));
+  return {
+    today,
+    driveFolderUrl: String(settings?.drive_folder_url ?? ""),
+    driveFolderLabel: String(settings?.drive_folder_label ?? "Family Healthcare folder"),
+    profiles,
+    visits,
+    vaccines,
+    insurance,
+    checklist,
+    templateLabel: TEMPLATE_LABEL
+  };
+}
+async function saveDrive(db, actor, input) {
+  await ensureHealthcare(db);
+  await db.run("UPDATE health_settings SET drive_folder_url = ?, drive_folder_label = ?, updated_at = ? WHERE id = ?", [
+    cleanText3(input.driveFolderUrl, 300),
+    cleanText3(input.driveFolderLabel, 80) || "Family Healthcare folder",
+    nowIso(),
+    "current"
+  ]);
+  await audit3(db, actor, "configure", "health_settings", "current", `${actorLabel(actor)} updated the Family Healthcare Drive folder`);
+  return readHealthcare(db);
+}
+async function patchProfile(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM health_profiles WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const profile = profileFromRow(current);
+  await db.run(
+    `UPDATE health_profiles SET display_name = ?, age_label = ?, pcp = ?, clinic = ?, contact = ?, insurance_id = ?, insurance_notes = ?, allergies = ?, notes = ?, drive_doc_url = ?, template = ?, updated_at = ? WHERE id = ?`,
+    [
+      cleanText3(input.displayName, 40) || profile.displayName,
+      cleanText3(input.ageLabel, 20) || profile.ageLabel,
+      input.pcp != null ? cleanText3(input.pcp, 80) : profile.pcp,
+      input.clinic != null ? cleanText3(input.clinic, 80) : profile.clinic,
+      input.contact != null ? cleanText3(input.contact, 80) : profile.contact,
+      input.insuranceId != null ? cleanText3(input.insuranceId, 40) : profile.insuranceId,
+      input.insuranceNotes != null ? cleanText3(input.insuranceNotes, 160) : profile.insuranceNotes,
+      input.allergies != null ? cleanText3(input.allergies, 160) : profile.allergies,
+      input.notes != null ? cleanText3(input.notes, 240) : profile.notes,
+      input.driveDocUrl != null ? cleanText3(input.driveDocUrl, 300) : profile.driveDocUrl,
+      input.template === false ? 0 : profile.template ? 1 : 0,
+      nowIso(),
+      id
+    ]
+  );
+  const updated = profileFromRow(await db.queryOne("SELECT * FROM health_profiles WHERE id = ?", [id]));
+  await audit3(db, actor, "update", "health_profile", id, `${actorLabel(actor)} updated a health profile`, { id });
+  return updated;
+}
+async function logVisit(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM health_visits WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const today = todayInPt();
+  const lastVisit = dateOf(input.lastVisit) ?? today;
+  const nextDue = dateOf(input.nextDueDate) ?? addDays(lastVisit, 365);
+  await db.run("UPDATE health_visits SET last_visit = ?, next_due_date = ?, notes = ?, template = 0, updated_at = ? WHERE id = ?", [
+    lastVisit,
+    nextDue,
+    cleanText3(input.notes, 240) || String(current.notes ?? ""),
+    nowIso(),
+    id
+  ]);
+  await audit3(db, actor, "complete", "health_visit", id, `${actorLabel(actor)} logged a preventative visit`);
+  const state = await readHealthcare(db);
+  return state.visits.find((visit) => visit.id === id);
+}
+async function createVaccine(db, actor, input) {
+  const personId = cleanText3(input.personId, 40);
+  const vaccine = cleanText3(input.vaccine, 80);
+  if (!personId || !vaccine) return { error: "person_and_vaccine_required" };
+  const id = uuid();
+  await db.run(
+    `INSERT INTO health_vaccines (id, person_id, vaccine, dose, completed_date, planned_target_date, spacing_window, clinic, notes, status, template, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+    [
+      id,
+      personId,
+      vaccine,
+      cleanText3(input.dose, 40),
+      dateOf(input.completedDate),
+      dateOf(input.plannedTargetDate),
+      cleanText3(input.spacingWindow, 80),
+      cleanText3(input.clinic, 80),
+      cleanText3(input.notes, 240),
+      vaccineStatusOf(input.status),
+      nowIso()
+    ]
+  );
+  await audit3(db, actor, "create", "health_vaccine", id, `${actorLabel(actor)} added a custom vaccine plan item`);
+  return (await readHealthcare(db)).vaccines.find((item) => item.id === id);
+}
+async function patchVaccine(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM health_vaccines WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run(
+    `UPDATE health_vaccines SET vaccine = ?, dose = ?, completed_date = ?, planned_target_date = ?, spacing_window = ?, clinic = ?, notes = ?, status = ?, template = 0, updated_at = ? WHERE id = ?`,
+    [
+      cleanText3(input.vaccine, 80) || String(current.vaccine),
+      input.dose != null ? cleanText3(input.dose, 40) : String(current.dose ?? ""),
+      input.completedDate !== void 0 ? dateOf(input.completedDate) : current.completed_date == null ? null : String(current.completed_date),
+      input.plannedTargetDate !== void 0 ? dateOf(input.plannedTargetDate) : current.planned_target_date == null ? null : String(current.planned_target_date),
+      input.spacingWindow != null ? cleanText3(input.spacingWindow, 80) : String(current.spacing_window ?? ""),
+      input.clinic != null ? cleanText3(input.clinic, 80) : String(current.clinic ?? ""),
+      input.notes != null ? cleanText3(input.notes, 240) : String(current.notes ?? ""),
+      input.status != null ? vaccineStatusOf(input.status) : vaccineStatusOf(current.status),
+      nowIso(),
+      id
+    ]
+  );
+  await audit3(db, actor, "update", "health_vaccine", id, `${actorLabel(actor)} updated a custom vaccine plan item`);
+  return (await readHealthcare(db)).vaccines.find((item) => item.id === id);
+}
+async function patchInsurance(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM health_insurance_rows WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run("UPDATE health_insurance_rows SET regence = ?, kaiser = ?, notes = ?, template = 0 WHERE id = ?", [
+    input.regence != null ? cleanText3(input.regence, 200) : String(current.regence ?? ""),
+    input.kaiser != null ? cleanText3(input.kaiser, 200) : String(current.kaiser ?? ""),
+    input.notes != null ? cleanText3(input.notes, 200) : String(current.notes ?? ""),
+    id
+  ]);
+  await audit3(db, actor, "update", "health_insurance", id, `${actorLabel(actor)} updated an insurance comparison row`);
+  return (await readHealthcare(db)).insurance.find((item) => item.id === id);
+}
+async function toggleChecklist(db, actor, id) {
+  const current = await db.queryOne("SELECT * FROM health_checklist WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const done = !(Number(current.done) === 1 || current.done === true);
+  await db.run("UPDATE health_checklist SET done = ?, template = 0 WHERE id = ?", [done ? 1 : 0, id]);
+  await audit3(db, actor, "update", "health_checklist", id, `${actorLabel(actor)} updated the insurance transition checklist`);
+  return { id, done };
+}
+function pathOf4(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleHealthcare(req, res, db) {
+  await ensureHealthcare(db);
+  const url = pathOf4(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS5);
+  if (!actor) return;
+  if (url === "/api/healthcare" && method === "GET") {
+    json(res, 200, await readHealthcare(db));
+    return;
+  }
+  if ((url === "/api/healthcare/drive" || url === "/api/healthcare/folder") && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    json(res, 200, await saveDrive(db, actor, body));
+    return;
+  }
+  const profileMatch = url.match(/^\/api\/healthcare\/profiles\/([^/]+)$/);
+  if (profileMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await patchProfile(db, actor, profileMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/healthcare/visits" && method === "GET") {
+    json(res, 200, (await readHealthcare(db)).visits);
+    return;
+  }
+  const visitMatch = url.match(/^\/api\/healthcare\/visits\/([^/]+)\/log$/);
+  if (visitMatch && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const updated = await logVisit(db, actor, visitMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/healthcare/vaccines" && method === "GET") {
+    json(res, 200, (await readHealthcare(db)).vaccines);
+    return;
+  }
+  if (url === "/api/healthcare/vaccines" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createVaccine(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const vaccineMatch = url.match(/^\/api\/healthcare\/vaccines\/([^/]+)$/);
+  if (vaccineMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await patchVaccine(db, actor, vaccineMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/healthcare/insurance" && method === "GET") {
+    const state = await readHealthcare(db);
+    json(res, 200, { insurance: state.insurance, checklist: state.checklist });
+    return;
+  }
+  const insuranceMatch = url.match(/^\/api\/healthcare\/insurance\/([^/]+)$/);
+  if (insuranceMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await patchInsurance(db, actor, insuranceMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const checkMatch = url.match(/^\/api\/healthcare\/checklist\/([^/]+)$/);
+  if (checkMatch && method === "POST") {
+    const updated = await toggleChecklist(db, actor, checkMatch[1]);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
 // shared/homeschool.ts
 var HOMESCHOOL_KIDS = ["son", "cameron"];
 var HOMESCHOOL_KID_PROFILES = [
@@ -4886,8 +5414,8 @@ ${xrefStart}
 
 // backend/src/homeschool.ts
 init_util();
-var BOT_WRITERS5 = /* @__PURE__ */ new Set(["homeschool-bot", "summer-boss-bot", "chief-bot"]);
-function cleanText3(value, max) {
+var BOT_WRITERS6 = /* @__PURE__ */ new Set(["homeschool-bot", "summer-boss-bot", "chief-bot"]);
+function cleanText4(value, max) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, max);
 }
@@ -4901,10 +5429,10 @@ function parseTasks(value, fallback) {
     }
     if (!item || typeof item !== "object") continue;
     const row = item;
-    const label = cleanText3(row.label ?? row.title, 120);
+    const label = cleanText4(row.label ?? row.title, 120);
     if (!label) continue;
     const minutes = typeof row.minutes === "number" && Number.isFinite(row.minutes) ? row.minutes : void 0;
-    tasks.push({ id: cleanText3(row.id, 40) || uuid(), label, minutes });
+    tasks.push({ id: cleanText4(row.id, 40) || uuid(), label, minutes });
   }
   return tasks.length ? tasks : fallback;
 }
@@ -5102,7 +5630,7 @@ async function readStudio(db, date = todayInPt()) {
     }
   };
 }
-async function audit3(db, actor, action, entityType, entityId, summary, after) {
+async function audit4(db, actor, action, entityType, entityId, summary, after) {
   await writeAudit(db, {
     actor: actor.kind === "person" ? personActor(actor.personId) : actor,
     action,
@@ -5123,13 +5651,13 @@ async function upsertSheet(db, actor, input) {
   const content = {
     kidId: kidRaw,
     date,
-    title: cleanText3(input.title, 80) || fallback.title,
+    title: cleanText4(input.title, 80) || fallback.title,
     durationMinutes: typeof input.durationMinutes === "number" ? input.durationMinutes : fallback.durationMinutes,
-    letterOfTheDay: cleanText3(input.letterOfTheDay, 2) || fallback.letterOfTheDay,
+    letterOfTheDay: cleanText4(input.letterOfTheDay, 2) || fallback.letterOfTheDay,
     checklist: parseTasks(input.checklist, fallback.checklist),
-    workspacePrompt: cleanText3(input.workspacePrompt, 240) || fallback.workspacePrompt,
+    workspacePrompt: cleanText4(input.workspacePrompt, 240) || fallback.workspacePrompt,
     bonusExercises: kidRaw === "cameron" ? parseTasks(input.bonusExercises, fallback.bonusExercises) : parseTasks(input.bonusExercises, []),
-    sourceNote: cleanText3(input.sourceNote ?? input.sourceUrl, 240) || fallback.sourceNote
+    sourceNote: cleanText4(input.sourceNote ?? input.sourceUrl, 240) || fallback.sourceNote
   };
   if (kidRaw === "cameron" && content.bonusExercises.length === 0) content.bonusExercises = fallback.bonusExercises;
   const existing = await db.queryOne("SELECT * FROM homeschool_sheets WHERE sheet_date = ? AND kid_id = ?", [date, kidRaw]);
@@ -5143,7 +5671,7 @@ async function upsertSheet(db, actor, input) {
       at,
       String(existing.id)
     ]);
-    await audit3(db, actor, "update", "homeschool_sheet", String(existing.id), `${actorLabel(actor)} updated ${kidProfile(kidRaw).name}'s sheet for ${date}`);
+    await audit4(db, actor, "update", "homeschool_sheet", String(existing.id), `${actorLabel(actor)} updated ${kidProfile(kidRaw).name}'s sheet for ${date}`);
     return sheetFromRow(await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [String(existing.id)]));
   }
   const id = uuid();
@@ -5152,25 +5680,25 @@ async function upsertSheet(db, actor, input) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [id, date, kidRaw, content.title, jsonParam(db, content), source, at, at]
   );
-  await audit3(db, actor, "create", "homeschool_sheet", id, `${actorLabel(actor)} stored ${kidProfile(kidRaw).name}'s sheet for ${date}`);
+  await audit4(db, actor, "create", "homeschool_sheet", id, `${actorLabel(actor)} stored ${kidProfile(kidRaw).name}'s sheet for ${date}`);
   return sheetFromRow(await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [id]));
 }
 async function saveSettings(db, actor, input) {
   await ensureHomeschool(db);
   const current = await readSettings(db);
   const next = {
-    curriculumFolderUrl: input.curriculumFolderUrl === void 0 ? current.curriculumFolderUrl : cleanText3(input.curriculumFolderUrl, 400),
-    rewardsSheetUrl: input.rewardsSheetUrl === void 0 ? current.rewardsSheetUrl : cleanText3(input.rewardsSheetUrl, 400),
-    printerName: input.printerName === void 0 ? current.printerName : cleanText3(input.printerName, 80) || "Home printer",
-    printerNotes: input.printerNotes === void 0 ? current.printerNotes : cleanText3(input.printerNotes, 240),
-    printBridgeUrl: input.printBridgeUrl === void 0 ? current.printBridgeUrl : cleanText3(input.printBridgeUrl, 400),
-    interestTheme: input.interestTheme === void 0 ? current.interestTheme : cleanText3(input.interestTheme, 80) || DEFAULT_INTEREST_THEME
+    curriculumFolderUrl: input.curriculumFolderUrl === void 0 ? current.curriculumFolderUrl : cleanText4(input.curriculumFolderUrl, 400),
+    rewardsSheetUrl: input.rewardsSheetUrl === void 0 ? current.rewardsSheetUrl : cleanText4(input.rewardsSheetUrl, 400),
+    printerName: input.printerName === void 0 ? current.printerName : cleanText4(input.printerName, 80) || "Home printer",
+    printerNotes: input.printerNotes === void 0 ? current.printerNotes : cleanText4(input.printerNotes, 240),
+    printBridgeUrl: input.printBridgeUrl === void 0 ? current.printBridgeUrl : cleanText4(input.printBridgeUrl, 400),
+    interestTheme: input.interestTheme === void 0 ? current.interestTheme : cleanText4(input.interestTheme, 80) || DEFAULT_INTEREST_THEME
   };
   await db.run(
     `UPDATE homeschool_settings SET curriculum_folder_url = ?, rewards_sheet_url = ?, printer_name = ?, printer_notes = ?, print_bridge_url = ?, interest_theme = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
     [next.curriculumFolderUrl, next.rewardsSheetUrl, next.printerName, next.printerNotes, next.printBridgeUrl, next.interestTheme, nowIso(), actorLabel(actor), "current"]
   );
-  await audit3(db, actor, "configure", "homeschool_settings", "current", `${actorLabel(actor)} updated Homeschool Studio settings`, next);
+  await audit4(db, actor, "configure", "homeschool_settings", "current", `${actorLabel(actor)} updated Homeschool Studio settings`, next);
   return next;
 }
 async function completeLesson(db, actor, input) {
@@ -5189,7 +5717,7 @@ async function completeLesson(db, actor, input) {
     nowIso(),
     "son"
   ]);
-  await audit3(db, actor, "complete", "homeschool_rewards", "son", `${actorLabel(actor)} marked a 20-minute lesson complete`, {
+  await audit4(db, actor, "complete", "homeschool_rewards", "son", `${actorLabel(actor)} marked a 20-minute lesson complete`, {
     stars: nextStars,
     points: nextPoints
   });
@@ -5211,7 +5739,7 @@ function sendBytes(res, status, contentType, body, filename) {
   if (filename) res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
   res.end(body);
 }
-function pathOf4(req) {
+function pathOf5(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf(req) {
@@ -5219,10 +5747,10 @@ function queryOf(req) {
 }
 async function handleHomeschool(req, res, db) {
   await ensureHomeschool(db);
-  const url = pathOf4(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf5(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS5);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS6);
   if (!actor) return;
   const date = queryOf(req).get("date") || todayInPt();
   const kid = queryOf(req).get("kid") || void 0;
@@ -5378,13 +5906,13 @@ init_auth();
 init_db();
 init_module_auth();
 init_util();
-var BOT_WRITERS6 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
+var BOT_WRITERS7 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
 function finite3(value) {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
   return null;
 }
-function cleanText4(value, max) {
+function cleanText5(value, max) {
   if (typeof value !== "string") return null;
   const trimmed2 = value.trim();
   if (!trimmed2) return null;
@@ -5431,27 +5959,27 @@ function parseIngredients(value) {
   const out = [];
   for (const item of value) {
     if (typeof item === "string") {
-      const name2 = cleanText4(item, 80);
+      const name2 = cleanText5(item, 80);
       if (!name2) return null;
       out.push({ name: name2 });
       continue;
     }
     if (!item || typeof item !== "object") return null;
     const row = item;
-    const name = cleanText4(row.name, 80);
+    const name = cleanText5(row.name, 80);
     if (!name) return null;
-    out.push({ name, quantity: cleanText4(row.quantity, 40) });
+    out.push({ name, quantity: cleanText5(row.quantity, 40) });
   }
   return out;
 }
 function parseSteps(value) {
   if (value == null) return [];
   if (!Array.isArray(value) || value.length > 30) return null;
-  const steps = value.map((step) => cleanText4(step, 400));
+  const steps = value.map((step) => cleanText5(step, 400));
   if (steps.some((step) => !step)) return null;
   return steps;
 }
-function addDays(isoDate, days) {
+function addDays2(isoDate, days) {
   const [year, month, day] = isoDate.split("-").map(Number);
   const next = new Date(Date.UTC(year, month - 1, day + days));
   return next.toISOString().slice(0, 10);
@@ -5493,7 +6021,7 @@ async function seedStarterPlan(db) {
   const mealCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_plan_entries WHERE deleted_at IS NULL");
   if (mealCount && Number(mealCount.n) > 0) return;
   const today = todayInPt();
-  const tomorrow = addDays(today, 1);
+  const tomorrow = addDays2(today, 1);
   const starter = [
     {
       date: today,
@@ -5704,7 +6232,7 @@ async function readDayPlan(db, date) {
 async function readMealPlan(db, date = todayInPt(), upcomingDays = 2) {
   await ensureMeals(db);
   const days = [];
-  for (let i = 0; i <= upcomingDays; i += 1) days.push(await readDayPlan(db, addDays(date, i)));
+  for (let i = 0; i <= upcomingDays; i += 1) days.push(await readDayPlan(db, addDays2(date, i)));
   return {
     today: date,
     targets: await readTargets(db),
@@ -5742,7 +6270,7 @@ async function saveTargets(db, actor, input) {
 }
 async function upsertRecipe(db, actor, input, id) {
   await ensureMeals(db);
-  const title = cleanText4(input.title, 80);
+  const title = cleanText5(input.title, 80);
   const ingredients = parseIngredients(input.ingredients);
   const steps = parseSteps(input.steps);
   if (!title) return { error: "title_required", status: 400 };
@@ -5754,7 +6282,7 @@ async function upsertRecipe(db, actor, input, id) {
   const prep = finite3(input.prepMinutes ?? input.prep_minutes);
   const cook = finite3(input.cookMinutes ?? input.cook_minutes);
   const servings = finite3(input.servings);
-  const sourceUrl = cleanText4(input.sourceUrl ?? input.source_url, 240);
+  const sourceUrl = cleanText5(input.sourceUrl ?? input.source_url, 240);
   if (existing) {
     await db.run(
       "UPDATE meal_recipes SET title = ?, prep_minutes = ?, cook_minutes = ?, servings = ?, ingredients = ?, steps = ?, source_url = ?, updated_at = ? WHERE id = ?",
@@ -5776,7 +6304,7 @@ async function upsertMeal(db, actor, input, id) {
   const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
   const slotValue = String(input.slot ?? "");
   if (!isMealSlot(slotValue)) return { error: "invalid_slot", status: 400 };
-  const title = cleanText4(input.title, 80);
+  const title = cleanText5(input.title, 80);
   if (!title) return { error: "title_required", status: 400 };
   let recipeId = typeof input.recipeId === "string" && input.recipeId.trim() ? input.recipeId.trim() : null;
   if (input.recipe && typeof input.recipe === "object") {
@@ -5789,7 +6317,7 @@ async function upsertMeal(db, actor, input, id) {
     if (!recipe) return { error: "unknown_recipe", status: 400 };
   }
   const macros = macrosFrom(input);
-  const notes = cleanText4(input.notes, 200);
+  const notes = cleanText5(input.notes, 200);
   const at = nowIso();
   const existingById = id ? await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ? AND deleted_at IS NULL", [id]) : void 0;
   const existingBySlot = await db.queryOne("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [date, slotValue]);
@@ -5821,7 +6349,7 @@ async function replaceDayMeals(db, actor, input) {
   }
   return readDayPlan(db, date);
 }
-function pathOf5(req) {
+function pathOf6(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf2(req) {
@@ -5829,10 +6357,10 @@ function queryOf2(req) {
 }
 async function handleMeals(req, res, db) {
   await ensureMeals(db);
-  const url = pathOf5(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf6(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS6);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS7);
   if (!actor) return;
   if (url === "/api/meals" && method === "GET") {
     const date = queryOf2(req).get("date") || todayInPt();
@@ -5970,8 +6498,8 @@ init_auth();
 init_hub();
 init_module_auth();
 init_util();
-var BOT_WRITERS7 = /* @__PURE__ */ new Set(["vacation-planner", "chief-bot", "summer-boss-bot", "cal"]);
-function cleanText5(value, max) {
+var BOT_WRITERS8 = /* @__PURE__ */ new Set(["vacation-planner", "chief-bot", "summer-boss-bot", "cal"]);
+function cleanText6(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 function money3(value) {
@@ -5979,7 +6507,7 @@ function money3(value) {
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
   return null;
 }
-function addDays2(isoDate, days) {
+function addDays3(isoDate, days) {
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
@@ -6027,7 +6555,7 @@ function suggestionFromRow(row, ambitions) {
     notes: String(row.notes ?? "")
   };
 }
-async function audit4(db, actor, action, entityType, entityId, summary, after) {
+async function audit5(db, actor, action, entityType, entityId, summary, after) {
   await writeAudit(db, {
     actor: actor.kind === "person" ? personActor(actor.personId) : actor,
     action,
@@ -6045,9 +6573,9 @@ function overlaps(start, end, otherStart, otherEnd) {
 }
 function openWindows(today, horizonEnd, booked) {
   const windows = [];
-  for (let cursor = today; cursor <= horizonEnd; cursor = addDays2(cursor, 1)) {
+  for (let cursor = today; cursor <= horizonEnd; cursor = addDays3(cursor, 1)) {
     if (weekday(cursor) !== 6) continue;
-    const end = addDays2(cursor, 1);
+    const end = addDays3(cursor, 1);
     if (end > horizonEnd) continue;
     const conflict = booked.some((item) => (item.status === "booked" || item.status === "in_works") && overlaps(cursor, end, item.startDate, item.endDate));
     if (conflict) continue;
@@ -6154,7 +6682,7 @@ async function ensureTrips(db) {
     await db.run(
       `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
        VALUES (?, ?, 'booked', ?, ?, ?, NULL, 'synced', ?, ?, ?)`,
-      [uuid(), "Neighborhood lights walk", addDays2(today, 4), addDays2(today, 4), 0, "Already on the family calendar.", at, at]
+      [uuid(), "Neighborhood lights walk", addDays3(today, 4), addDays3(today, 4), 0, "Already on the family calendar.", at, at]
     );
     await db.run(
       `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
@@ -6241,27 +6769,27 @@ async function saveAmbitions(db, actor, input) {
     for (const raw of input.ambitions) {
       if (!raw || typeof raw !== "object") continue;
       const row = raw;
-      const title = cleanText5(row.title, 80);
+      const title = cleanText6(row.title, 80);
       if (!title) continue;
       await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
-        cleanText5(row.id, 40) || uuid(),
+        cleanText6(row.id, 40) || uuid(),
         title,
-        cleanText5(row.kind, 40) || "experience",
-        cleanText5(row.notes, 240),
+        cleanText6(row.kind, 40) || "experience",
+        cleanText6(row.notes, 240),
         money3(row.targetCostUsd),
         at,
         at
       ]);
     }
   }
-  await audit4(db, actor, "configure", "trip_settings", "current", `${actorLabel(actor)} updated yearly trip ambitions and budget`);
+  await audit5(db, actor, "configure", "trip_settings", "current", `${actorLabel(actor)} updated yearly trip ambitions and budget`);
   return readTrips(db);
 }
 async function createSuggestion(db, actor, input) {
   await ensureTrips(db);
-  const title = cleanText5(input.title, 80);
-  const startDate = cleanText5(input.startDate, 10);
-  const endDate = cleanText5(input.endDate, 10) || startDate;
+  const title = cleanText6(input.title, 80);
+  const startDate = cleanText6(input.startDate, 10);
+  const endDate = cleanText6(input.endDate, 10) || startDate;
   if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: "title_and_date_required" };
   const id = uuid();
   const at = nowIso();
@@ -6274,17 +6802,17 @@ async function createSuggestion(db, actor, input) {
       money3(input.estimatedCostUsd ?? input.costUsd) ?? 0,
       startDate,
       endDate,
-      cleanText5(input.windowLabel, 80) || `${startDate} window`,
-      cleanText5(input.ambitionId, 40) || null,
-      cleanText5(input.availability, 20) || "open",
-      cleanText5(input.notes, 240),
+      cleanText6(input.windowLabel, 80) || `${startDate} window`,
+      cleanText6(input.ambitionId, 40) || null,
+      cleanText6(input.availability, 20) || "open",
+      cleanText6(input.notes, 240),
       at,
       at
     ]
   );
   const state = await readTrips(db);
   const suggestion = state.suggestions.find((item) => item.id === id) ?? suggestionFromRow(await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]), state.ambitions);
-  await audit4(db, actor, "create", "trip_suggestion", id, `${actorLabel(actor)} queued trip suggestion ${title}`, suggestion);
+  await audit5(db, actor, "create", "trip_suggestion", id, `${actorLabel(actor)} queued trip suggestion ${title}`, suggestion);
   return suggestion;
 }
 async function bookSuggestion(db, actor, id) {
@@ -6316,7 +6844,7 @@ async function bookSuggestion(db, actor, id) {
     actor: actor.kind === "person" ? personActor(actor.personId) : actor
   });
   const item = itemFromRow3(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [itemId]));
-  await audit4(db, actor, "approve", "trip_item", itemId, `${actorLabel(actor)} approved and booked ${item.title}`, item);
+  await audit5(db, actor, "approve", "trip_item", itemId, `${actorLabel(actor)} approved and booked ${item.title}`, item);
   return item;
 }
 async function confirmCalendar(db, actor, id, status) {
@@ -6324,18 +6852,18 @@ async function confirmCalendar(db, actor, id, status) {
   if (!current) return { error: "not_found", status: 404 };
   await db.run("UPDATE trip_items SET calendar_sync_status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
   const item = itemFromRow3(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]));
-  await audit4(db, actor, "update", "trip_item", id, `${actorLabel(actor)} updated calendar sync for ${item.title}`, item);
+  await audit5(db, actor, "update", "trip_item", id, `${actorLabel(actor)} updated calendar sync for ${item.title}`, item);
   return item;
 }
-function pathOf6(req) {
+function pathOf7(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 async function handleTrips(req, res, db) {
   await ensureTrips(db);
-  const url = pathOf6(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf7(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS7);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS8);
   if (!actor) return;
   if ((url === "/api/trips" || url === "/api/vacation") && method === "GET") {
     json(res, 200, await readTrips(db));
@@ -6389,16 +6917,16 @@ async function handleTrips(req, res, db) {
 }
 
 // shared/maintenance.ts
-function addDays3(isoDate, days) {
+function addDays4(isoDate, days) {
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 function nextDueDate(lastCompletedDate, intervalDays, today) {
   if (!lastCompletedDate) return today;
-  return addDays3(lastCompletedDate, Math.max(1, intervalDays));
+  return addDays4(lastCompletedDate, Math.max(1, intervalDays));
 }
 function leadStartDate(nextDue, leadWindowDays) {
-  return addDays3(nextDue, -Math.max(0, leadWindowDays));
+  return addDays4(nextDue, -Math.max(0, leadWindowDays));
 }
 function shouldSurfaceMaintenance(input) {
   if (input.status !== "active") return false;
@@ -6434,7 +6962,7 @@ init_db();
 init_hub();
 init_module_auth();
 init_util();
-var BOT_WRITERS8 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance"]);
+var BOT_WRITERS9 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance"]);
 var STARTER_TEMPLATES = [
   { assetName: "Family car", task: "Tire rotation", category: "vehicles", intervalDays: 180, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template. Confirm tire size before booking." },
   { assetName: "Family car", task: "Oil change / car servicing", category: "vehicles", intervalDays: 180, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template. Add the exact oil spec when you activate it." },
@@ -6449,7 +6977,7 @@ var STARTER_TEMPLATES = [
   { assetName: "Home", task: "Water heater flush", category: "home_hvac", intervalDays: 365, leadWindowDays: 21, assignedTo: "bruce", notes: "Starter template." },
   { assetName: "Yard", task: "Yard / seasonal", category: "home_hvac", intervalDays: 90, leadWindowDays: 14, assignedTo: "shared", notes: "Starter template." }
 ];
-function cleanText6(value, max) {
+function cleanText7(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 function ownerOf(value, fallback = "shared") {
@@ -6468,7 +6996,7 @@ function daysOf(value, fallback) {
   const next = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
   return Number.isFinite(next) && next > 0 ? Math.round(next) : fallback;
 }
-function dateOf(value) {
+function dateOf2(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 function tagsParam(db, tags) {
@@ -6484,8 +7012,8 @@ function todoFromRow(row) {
     tags,
     ownerId: ownerOf(row.owner_id, "shared"),
     priority: priorityOf(data.priority),
-    dueDate: dateOf(data.dueDate),
-    snoozedUntil: dateOf(data.snoozedUntil),
+    dueDate: dateOf2(data.dueDate),
+    snoozedUntil: dateOf2(data.snoozedUntil),
     maintenanceId: typeof data.maintenanceId === "string" ? data.maintenanceId : null,
     maintenanceBadge: tags.includes("maintenance") || typeof data.maintenanceId === "string",
     notes: typeof data.notes === "string" ? data.notes : "",
@@ -6514,7 +7042,7 @@ function maintenanceFromRow(row) {
     updatedAt: String(row.updated_at)
   };
 }
-async function audit5(db, actor, action, entityType, entityId, summary, after) {
+async function audit6(db, actor, action, entityType, entityId, summary, after) {
   await writeAudit(db, {
     actor: actor.kind === "person" ? personActor(actor.personId) : actor,
     action,
@@ -6560,7 +7088,7 @@ async function ensureMaintenance(db) {
     const today = todayInPt();
     const at = nowIso();
     for (const template of STARTER_TEMPLATES) {
-      const lastCompleted = template.activate ? addDays3(today, template.lastCompletedOffset ?? -template.intervalDays) : null;
+      const lastCompleted = template.activate ? addDays4(today, template.lastCompletedOffset ?? -template.intervalDays) : null;
       const status = template.activate ? "active" : "template";
       await db.run(
         `INSERT INTO maintenance_items (id, asset_name, task, category, interval_days, last_completed_date, next_due_date, lead_window_days, assigned_to, notes, status, calendar_sync_status, snoozed_until, todo_id, created_at, updated_at)
@@ -6666,15 +7194,15 @@ async function readTodosMaintenance(db) {
   };
 }
 async function createTodo(db, actor, input) {
-  const title = cleanText6(input.title, 120);
+  const title = cleanText7(input.title, 120);
   if (!title) return { error: "title_required" };
   const id = uuid();
   const at = nowIso();
   const tags = Array.isArray(input.tags) ? input.tags.map(String) : [];
   const data = {
     priority: priorityOf(input.priority),
-    dueDate: dateOf(input.dueDate),
-    notes: cleanText6(input.notes, 240)
+    dueDate: dateOf2(input.dueDate),
+    notes: cleanText7(input.notes, 240)
   };
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -6704,7 +7232,7 @@ async function createTodo(db, actor, input) {
     source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
     actor: actor.kind === "person" ? personActor(actor.personId) : actor
   });
-  await audit5(db, actor, "create", "family_todo", id, `${actorLabel(actor)} added ${title}`, todo);
+  await audit6(db, actor, "create", "family_todo", id, `${actorLabel(actor)} added ${title}`, todo);
   return todo;
 }
 async function patchTodo(db, actor, id, input) {
@@ -6715,15 +7243,15 @@ async function patchTodo(db, actor, id, input) {
   const next = {
     ...data,
     priority: input.priority != null ? priorityOf(input.priority) : todo.priority,
-    dueDate: input.dueDate !== void 0 ? dateOf(input.dueDate) : todo.dueDate,
-    notes: input.notes != null ? cleanText6(input.notes, 240) : todo.notes,
-    snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf(input.snoozedUntil) : todo.snoozedUntil
+    dueDate: input.dueDate !== void 0 ? dateOf2(input.dueDate) : todo.dueDate,
+    notes: input.notes != null ? cleanText7(input.notes, 240) : todo.notes,
+    snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf2(input.snoozedUntil) : todo.snoozedUntil
   };
   const status = typeof input.status === "string" ? input.status : todo.status;
   await db.run(
     "UPDATE module_items SET title = ?, status = ?, tags = ?, data = ?, owner_id = ?, version = version + 1, updated_at = ? WHERE id = ?",
     [
-      cleanText6(input.title, 120) || todo.title,
+      cleanText7(input.title, 120) || todo.title,
       status,
       tagsParam(db, Array.isArray(input.tags) ? input.tags.map(String) : todo.tags),
       jsonParam(db, next),
@@ -6740,11 +7268,11 @@ async function patchTodo(db, actor, id, input) {
     await surfaceDueMaintenance(db);
   }
   const updated = todoFromRow(await db.queryOne("SELECT * FROM module_items WHERE id = ?", [id]));
-  await audit5(db, actor, status === "done" ? "complete" : "update", "family_todo", id, `${actorLabel(actor)} updated ${updated.title}`, updated);
+  await audit6(db, actor, status === "done" ? "complete" : "update", "family_todo", id, `${actorLabel(actor)} updated ${updated.title}`, updated);
   return updated;
 }
 async function snoozeTodo(db, actor, id, until) {
-  const snoozedUntil = dateOf(until) ?? addDays3(todayInPt(), 1);
+  const snoozedUntil = dateOf2(until) ?? addDays4(todayInPt(), 1);
   const patched = await patchTodo(db, actor, id, { snoozedUntil });
   if ("error" in patched) return patched;
   if (patched.maintenanceId) {
@@ -6754,12 +7282,12 @@ async function snoozeTodo(db, actor, id, until) {
 }
 async function createMaintenance(db, actor, input) {
   await ensureMaintenance(db);
-  const assetName = cleanText6(input.assetName, 80);
-  const task = cleanText6(input.task, 80);
+  const assetName = cleanText7(input.assetName, 80);
+  const task = cleanText7(input.task, 80);
   if (!assetName || !task) return { error: "asset_and_task_required" };
   const today = todayInPt();
   const intervalDays = daysOf(input.intervalDays, 90);
-  const lastCompletedDate = dateOf(input.lastCompletedDate);
+  const lastCompletedDate = dateOf2(input.lastCompletedDate);
   const id = uuid();
   const at = nowIso();
   await db.run(
@@ -6772,10 +7300,10 @@ async function createMaintenance(db, actor, input) {
       categoryOf(input.category),
       intervalDays,
       lastCompletedDate,
-      dateOf(input.nextDueDate) ?? nextDueDate(lastCompletedDate, intervalDays, today),
+      dateOf2(input.nextDueDate) ?? nextDueDate(lastCompletedDate, intervalDays, today),
       daysOf(input.leadWindowDays, 14),
       ownerOf(input.assignedTo),
-      cleanText6(input.notes, 240),
+      cleanText7(input.notes, 240),
       at,
       at
     ]
@@ -6790,7 +7318,7 @@ async function createMaintenance(db, actor, input) {
     source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
     actor: actor.kind === "person" ? personActor(actor.personId) : actor
   });
-  await audit5(db, actor, "create", "maintenance_item", id, `${actorLabel(actor)} added maintenance ${item.task}`, item);
+  await audit6(db, actor, "create", "maintenance_item", id, `${actorLabel(actor)} added maintenance ${item.task}`, item);
   return item;
 }
 async function patchMaintenance(db, actor, id, input) {
@@ -6798,19 +7326,19 @@ async function patchMaintenance(db, actor, id, input) {
   if (!current) return { error: "not_found", status: 404 };
   const item = maintenanceFromRow(current);
   const intervalDays = input.intervalDays != null ? daysOf(input.intervalDays, item.intervalDays) : item.intervalDays;
-  const lastCompletedDate = input.lastCompletedDate !== void 0 ? dateOf(input.lastCompletedDate) : item.lastCompletedDate;
+  const lastCompletedDate = input.lastCompletedDate !== void 0 ? dateOf2(input.lastCompletedDate) : item.lastCompletedDate;
   await db.run(
     `UPDATE maintenance_items SET asset_name = ?, task = ?, category = ?, interval_days = ?, last_completed_date = ?, next_due_date = ?, lead_window_days = ?, assigned_to = ?, notes = ?, status = ?, updated_at = ? WHERE id = ?`,
     [
-      cleanText6(input.assetName, 80) || item.assetName,
-      cleanText6(input.task, 80) || item.task,
+      cleanText7(input.assetName, 80) || item.assetName,
+      cleanText7(input.task, 80) || item.task,
       input.category != null ? categoryOf(input.category) : item.category,
       intervalDays,
       lastCompletedDate,
-      dateOf(input.nextDueDate) ?? nextDueDate(lastCompletedDate, intervalDays, todayInPt()),
+      dateOf2(input.nextDueDate) ?? nextDueDate(lastCompletedDate, intervalDays, todayInPt()),
       input.leadWindowDays != null ? daysOf(input.leadWindowDays, item.leadWindowDays) : item.leadWindowDays,
       ownerOf(input.assignedTo, item.assignedTo),
-      input.notes != null ? cleanText6(input.notes, 240) : item.notes,
+      input.notes != null ? cleanText7(input.notes, 240) : item.notes,
       input.status === "active" || input.status === "paused" || input.status === "template" ? input.status : item.status,
       nowIso(),
       id
@@ -6818,7 +7346,7 @@ async function patchMaintenance(db, actor, id, input) {
   );
   await surfaceDueMaintenance(db);
   const updated = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
-  await audit5(db, actor, "update", "maintenance_item", id, `${actorLabel(actor)} updated maintenance ${updated.task}`, updated);
+  await audit6(db, actor, "update", "maintenance_item", id, `${actorLabel(actor)} updated maintenance ${updated.task}`, updated);
   return updated;
 }
 async function activateTemplate(db, actor, id, input = {}) {
@@ -6831,7 +7359,7 @@ async function completeMaintenance(db, actor, id, options = {}) {
   if (!current) return { error: "not_found", status: 404 };
   const item = maintenanceFromRow(current);
   const today = todayInPt();
-  const nextDue = addDays3(today, item.intervalDays);
+  const nextDue = addDays4(today, item.intervalDays);
   await db.run(
     "UPDATE maintenance_items SET last_completed_date = ?, next_due_date = ?, snoozed_until = NULL, calendar_sync_status = ?, updated_at = ? WHERE id = ?",
     [today, nextDue, "queued_for_calendar", nowIso(), id]
@@ -6857,7 +7385,7 @@ async function completeMaintenance(db, actor, id, options = {}) {
     source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
     actor: actor.kind === "person" ? personActor(actor.personId) : actor
   });
-  await audit5(db, actor, "complete", "maintenance_item", id, `${actorLabel(actor)} completed ${updated.task}`, updated);
+  await audit6(db, actor, "complete", "maintenance_item", id, `${actorLabel(actor)} completed ${updated.task}`, updated);
   return updated;
 }
 async function markCalendar(db, actor, id, status) {
@@ -6873,18 +7401,18 @@ async function markCalendar(db, actor, id, status) {
     source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
     actor: actor.kind === "person" ? personActor(actor.personId) : actor
   });
-  await audit5(db, actor, "update", "maintenance_item", id, `${actorLabel(actor)} updated calendar sync for ${item.task}`, item);
+  await audit6(db, actor, "update", "maintenance_item", id, `${actorLabel(actor)} updated calendar sync for ${item.task}`, item);
   return item;
 }
-function pathOf7(req) {
+function pathOf8(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 async function handleTodosMaintenance(req, res, db) {
   await ensureMaintenance(db);
-  const url = pathOf7(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf8(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS8);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS9);
   if (!actor) return;
   if ((url === "/api/todos" || url === "/api/maintenance") && method === "GET") {
     json(res, 200, await readTodosMaintenance(db));
@@ -6993,7 +7521,7 @@ init_hub();
 init_push();
 init_rows();
 init_util();
-function pathOf8(req) {
+function pathOf9(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf3(req) {
@@ -7044,6 +7572,7 @@ async function boardState(db) {
   const buysell = await readBuySell(db);
   const trips = await readTrips(db);
   const freedom = await readFreedom(db);
+  const healthcare = await readHealthcare(db);
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === "dinner");
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS];
   return {
@@ -7129,6 +7658,18 @@ async function boardState(db) {
           updatedAt: nowIso()
         };
       }
+      if (slot.id === "healthcare") {
+        const overdue = healthcare.visits.filter((visit) => visit.status === "overdue").length;
+        return {
+          slotId: "healthcare",
+          headline: overdue ? `${overdue} preventative visit${overdue === 1 ? "" : "s"} overdue` : "Family health check-in",
+          chips: [
+            { label: "Profiles", value: healthcare.profiles.length, tone: "good" },
+            { label: "Due", value: healthcare.visits.filter((visit) => visit.status !== "up_to_date").length, tone: overdue ? "warn" : "neutral" }
+          ],
+          updatedAt: nowIso()
+        };
+      }
       if (slot.id === "todos") {
         return {
           slotId: "todos",
@@ -7179,7 +7720,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf8(req);
+  const url = pathOf9(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -7234,6 +7775,10 @@ async function handleApi(req, res, db) {
     }
     if (url === "/api/todos" || url.startsWith("/api/todos/") || url === "/api/maintenance" || url.startsWith("/api/maintenance/") || url === "/api/v1/todos" || url.startsWith("/api/v1/todos/") || url === "/api/v1/maintenance" || url.startsWith("/api/v1/maintenance/")) {
       await handleTodosMaintenance(req, res, db);
+      return true;
+    }
+    if (url === "/api/healthcare" || url.startsWith("/api/healthcare/") || url === "/api/v1/healthcare" || url.startsWith("/api/v1/healthcare/")) {
+      await handleHealthcare(req, res, db);
       return true;
     }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
@@ -7906,7 +8451,7 @@ async function seedDatabase(db) {
       await db.run(
         "UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?",
         [
-          id === "todos" || id === "finance" || id === "groceries" || id === "meals" || id === "homeschool" || id === "purchases" || id === "vacation" || id === "retirement" ? "live" : manifest.status,
+          id === "todos" || id === "finance" || id === "groceries" || id === "meals" || id === "homeschool" || id === "purchases" || id === "vacation" || id === "retirement" || id === "healthcare" ? "live" : manifest.status,
           manifest.title,
           manifest.description,
           manifest.boardOrder,
@@ -7935,11 +8480,14 @@ async function seedDatabase(db) {
     );
   } else {
     const order = asArray(layout.slot_order);
-    if (!order.includes("meals")) {
+    if (!order.includes("meals") || !order.includes("healthcare")) {
       const next = [...order];
-      const groceryAt = next.indexOf("groceries");
-      if (groceryAt >= 0) next.splice(groceryAt + 1, 0, "meals");
-      else next.push("meals");
+      if (!next.includes("meals")) {
+        const groceryAt = next.indexOf("groceries");
+        if (groceryAt >= 0) next.splice(groceryAt + 1, 0, "meals");
+        else next.push("meals");
+      }
+      if (!next.includes("healthcare")) next.push("healthcare");
       await db.run("UPDATE board_layout SET slot_order = ? WHERE id = 1", [
         db.dialect === "sqlite" ? jsonParam(db, next) : `{${next.join(",")}}`
       ]);
@@ -7986,6 +8534,7 @@ async function seedDatabase(db) {
   await ensureTrips(db);
   await ensureFreedom(db);
   await ensureMaintenance(db);
+  await ensureHealthcare(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {
