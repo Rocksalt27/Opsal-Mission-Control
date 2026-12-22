@@ -3761,13 +3761,13 @@ var MODULE_REGISTRY = {
   },
   retirement: {
     id: "retirement",
-    title: "Retirement & Freedom",
-    description: "Long-range retirement plan (target age 53, work-back option) and financial freedom milestones.",
-    status: "empty",
+    title: "Freedom",
+    description: "Calm retirement and financial independence check-in, separate from Goals.",
+    status: "live",
     boardOrder: 9,
     suggestedFillPhase: 8,
     visual: { icon: "\u{1F305}", theme: "indigo", railLabel: "Freedom", emptyStateCopy: "The long road to freedom is charted here. Slot reserved." },
-    permissions: perms(["ramit-bot", "chief-bot"]),
+    permissions: perms(["ramit-bot", "chief-bot", "summer-boss-bot"]),
     notifications: { defaultChannel: "gentle_nudge", respectQuietHours: true },
     deepLink: "opsalfamily://module/retirement",
     migratesFromDecks: ["money"],
@@ -3790,8 +3790,8 @@ init_audit();
 
 // shared/bot-bridge.ts
 var BOT_SOURCES = [
-  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool."], defaultAutonomy: "prep_and_show" },
-  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals", "vacation"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal.", "trip."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
+  { id: "chief-bot", displayName: "Chief Bot", owner: "bruce", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "purchases", "vacation", "finance", "retirement", "groceries", "meals", "homeschool"], allowedEventTypes: ["brief.", "todo.", "goal.", "purchase.", "bot.", "grocery.", "meal.", "homeschool.", "retirement."], defaultAutonomy: "prep_and_show" },
+  { id: "summer-boss-bot", displayName: "Summer's Boss Bot", owner: "summer", status: "active", transport: "webhook_push", writableSlots: ["todos", "goals", "homeschool", "purchases", "groceries", "meals", "vacation", "retirement"], allowedEventTypes: ["brief.", "todo.", "goal.", "homeschool.", "purchase.", "grocery.", "meal.", "trip.", "retirement."], defaultAutonomy: "prep_and_show", notes: "Summer has full admin authority; changes she relays can be applied without separate approval from Bruce." },
   { id: "cal", displayName: "Cal", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["todos", "groceries", "meals", "goals", "finance", "vacation"], allowedEventTypes: ["brief.", "todo.", "grocery.", "meal.", "calendar."], defaultAutonomy: "prep_and_show", notes: "Shared calendar, household lists, and money coaching." },
   { id: "meal-bot", displayName: "Meal Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["groceries", "meals"], allowedEventTypes: ["brief.", "meal.", "grocery."], defaultAutonomy: "prep_and_show" },
   { id: "ramit-bot", displayName: "Ramit Bot", owner: "family", status: "active", transport: "webhook_push", writableSlots: ["finance", "retirement"], allowedEventTypes: ["brief.", "finance.", "retirement."], defaultAutonomy: "prep_and_show" },
@@ -4227,6 +4227,186 @@ async function handleFinance(req, res, db) {
   json(res, 200, saved);
 }
 
+// shared/freedom.ts
+var EXAMPLE_FREEDOM_SNAPSHOT = {
+  source: "example",
+  asOf: "2026-12-22",
+  investmentsAndAssetsUsd: 1e6,
+  pensionCapitalEquivalentUsd: 5e5,
+  coastFiTargetUsd: 12e5,
+  fullFiTargetUsd: 25e5,
+  tenYearTargetUsd: 25e5,
+  retirementAge: 53,
+  yearsRemaining: 10,
+  spouseAlreadyRetired: true,
+  currentYear: 2026,
+  yearlyTargetUsd: 14e5,
+  drawdownShare: 1,
+  notes: "Example / Awaiting Ramit Bot Sync. These figures are placeholders, not live family finances.",
+  updatedAt: "2026-12-22T00:00:00.000Z",
+  updatedBy: "system"
+};
+function clamp01(value) {
+  if (!Number.isFinite(value) || value < 0) return 0;
+  return value;
+}
+function freedomPicture(snapshot) {
+  const freedomCapitalUsd = snapshot.investmentsAndAssetsUsd + snapshot.pensionCapitalEquivalentUsd;
+  const surplusUsd = Math.max(0, freedomCapitalUsd - snapshot.yearlyTargetUsd);
+  const share = Math.min(1, Math.max(0, snapshot.drawdownShare));
+  return {
+    ...snapshot,
+    freedomCapitalUsd,
+    coastFiHit: freedomCapitalUsd >= snapshot.coastFiTargetUsd,
+    fullFiHit: freedomCapitalUsd >= snapshot.fullFiTargetUsd,
+    yearlyProgress: snapshot.yearlyTargetUsd > 0 ? clamp01(freedomCapitalUsd / snapshot.yearlyTargetUsd) : 0,
+    tenYearProgress: snapshot.tenYearTargetUsd > 0 ? clamp01(freedomCapitalUsd / snapshot.tenYearTargetUsd) : 0,
+    aheadOfYearlyTarget: surplusUsd > 0,
+    surplusUsd,
+    drawdownAvailableUsd: surplusUsd * share,
+    exampleLabel: snapshot.source === "example" ? "Example / Awaiting Ramit Bot Sync" : null
+  };
+}
+
+// backend/src/freedom.ts
+init_audit();
+init_auth();
+init_db();
+init_module_auth();
+init_util();
+var BOT_WRITERS3 = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot", "summer-boss-bot"]);
+function finite2(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+}
+function money2(value, fallback) {
+  const next = finite2(value);
+  return next == null || next < 0 ? fallback : next;
+}
+function sourceOf(value, fallback) {
+  return value === "ramit_sync" || value === "example" ? value : fallback;
+}
+function parseFreedomSnapshot(input, current = EXAMPLE_FREEDOM_SNAPSHOT) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const row = input;
+  const retirementAge = finite2(row.retirementAge) ?? current.retirementAge;
+  const yearsRemaining = finite2(row.yearsRemaining) ?? current.yearsRemaining;
+  const currentYear = finite2(row.currentYear) ?? current.currentYear;
+  const drawdownShare = finite2(row.drawdownShare) ?? current.drawdownShare;
+  if (retirementAge <= 0 || yearsRemaining < 0 || currentYear < 2e3 || drawdownShare < 0) return null;
+  return {
+    source: sourceOf(row.source, current.source),
+    asOf: typeof row.asOf === "string" && row.asOf.trim() ? row.asOf.trim().slice(0, 32) : current.asOf,
+    investmentsAndAssetsUsd: money2(row.investmentsAndAssetsUsd, current.investmentsAndAssetsUsd),
+    pensionCapitalEquivalentUsd: money2(row.pensionCapitalEquivalentUsd, current.pensionCapitalEquivalentUsd),
+    coastFiTargetUsd: money2(row.coastFiTargetUsd, current.coastFiTargetUsd),
+    fullFiTargetUsd: money2(row.fullFiTargetUsd, current.fullFiTargetUsd),
+    tenYearTargetUsd: money2(row.tenYearTargetUsd, current.tenYearTargetUsd),
+    retirementAge,
+    yearsRemaining,
+    spouseAlreadyRetired: typeof row.spouseAlreadyRetired === "boolean" ? row.spouseAlreadyRetired : current.spouseAlreadyRetired,
+    currentYear,
+    yearlyTargetUsd: money2(row.yearlyTargetUsd, current.yearlyTargetUsd),
+    drawdownShare: Math.min(1, drawdownShare),
+    notes: typeof row.notes === "string" ? row.notes.trim().slice(0, 280) : current.notes,
+    updatedAt: current.updatedAt,
+    updatedBy: current.updatedBy
+  };
+}
+async function ensureFreedom(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS freedom_snapshots (
+      id TEXT PRIMARY KEY,
+      payload TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+  `);
+  const existing = await db.queryOne("SELECT id FROM freedom_snapshots WHERE id = ?", ["current"]);
+  if (!existing) {
+    await db.run("INSERT INTO freedom_snapshots (id, payload, updated_at, updated_by) VALUES (?, ?, ?, ?)", [
+      "current",
+      jsonParam(db, EXAMPLE_FREEDOM_SNAPSHOT),
+      EXAMPLE_FREEDOM_SNAPSHOT.updatedAt,
+      EXAMPLE_FREEDOM_SNAPSHOT.updatedBy
+    ]);
+  }
+}
+async function readFreedom(db) {
+  await ensureFreedom(db);
+  const row = await db.queryOne("SELECT payload FROM freedom_snapshots WHERE id = ?", ["current"]);
+  const snapshot = parseFreedomSnapshot(parseJson(row?.payload, EXAMPLE_FREEDOM_SNAPSHOT), EXAMPLE_FREEDOM_SNAPSHOT) ?? EXAMPLE_FREEDOM_SNAPSHOT;
+  return freedomPicture(snapshot);
+}
+async function saveFreedom(db, actor, input) {
+  const current = await readFreedom(db);
+  const merged = parseFreedomSnapshot({ ...current, ...input }, current);
+  if (!merged) throw new Error("invalid_snapshot");
+  const nextSource = actor.kind === "bot" && actor.botId === "ramit-bot" ? "ramit_sync" : input.source === "ramit_sync" || input.markLive === true ? "ramit_sync" : merged.source;
+  const saved = {
+    ...merged,
+    source: nextSource,
+    notes: nextSource === "example" ? merged.notes || EXAMPLE_FREEDOM_SNAPSHOT.notes : merged.notes === EXAMPLE_FREEDOM_SNAPSHOT.notes ? "Live Ramit Bot sync." : merged.notes,
+    updatedAt: nowIso(),
+    updatedBy: actorLabel(actor)
+  };
+  await db.run("UPDATE freedom_snapshots SET payload = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+    jsonParam(db, saved),
+    saved.updatedAt,
+    saved.updatedBy,
+    "current"
+  ]);
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "update",
+    entityType: "freedom_snapshot",
+    entityId: "current",
+    moduleSlot: "retirement",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after: { source: saved.source, updatedBy: saved.updatedBy },
+    summary: `${actorLabel(actor)} updated the Freedom tile`
+  });
+  return freedomPicture(saved);
+}
+function pathOf2(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleFreedom(req, res, db) {
+  await ensureFreedom(db);
+  const url = pathOf2(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS3);
+  if (!actor) return;
+  if ((url === "/api/freedom" || url === "/api/retirement") && method === "GET") {
+    json(res, 200, await readFreedom(db));
+    return;
+  }
+  if ((url === "/api/freedom/drawdown" || url === "/api/retirement/drawdown") && method === "GET") {
+    const state = await readFreedom(db);
+    json(res, 200, {
+      aheadOfYearlyTarget: state.aheadOfYearlyTarget,
+      surplusUsd: state.surplusUsd,
+      drawdownAvailableUsd: state.drawdownAvailableUsd,
+      exampleLabel: state.exampleLabel,
+      tripsSlot: "vacation"
+    });
+    return;
+  }
+  if ((url === "/api/freedom" || url === "/api/retirement") && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    try {
+      json(res, 200, await saveFreedom(db, actor, body));
+    } catch {
+      json(res, 400, { error: "invalid_snapshot" });
+    }
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
 // shared/grocery-stores.ts
 var GROCERY_STORES = [
   { id: "costco", name: "Costco", badge: "bulk", description: "Bulk staples and household packs.", defaultFulfillment: "pickup", sortOrder: 1 },
@@ -4281,7 +4461,7 @@ init_audit();
 init_auth();
 init_module_auth();
 init_util();
-var BOT_WRITERS3 = /* @__PURE__ */ new Set(["summer-boss-bot", "chief-bot", "meal-bot", "cal"]);
+var BOT_WRITERS4 = /* @__PURE__ */ new Set(["summer-boss-bot", "chief-bot", "meal-bot", "cal"]);
 function asBool2(value) {
   return value === true || value === 1 || value === "1" || value === "t" || value === "true";
 }
@@ -4476,15 +4656,15 @@ async function setStoreFulfillment(db, actor, storeValue, fulfillmentValue) {
   const list = await readGroceryList(db);
   return list.stores.find((store) => store.id === storeId);
 }
-function pathOf2(req) {
+function pathOf3(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 async function handleGroceries(req, res, db) {
   await ensureGroceries(db);
-  const url = pathOf2(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf3(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS3);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS4);
   if (!actor) return;
   if ((url === "/api/groceries" || url === "/api/groceries/items") && method === "GET") {
     json(res, 200, await readGroceryList(db));
@@ -4706,7 +4886,7 @@ ${xrefStart}
 
 // backend/src/homeschool.ts
 init_util();
-var BOT_WRITERS4 = /* @__PURE__ */ new Set(["homeschool-bot", "summer-boss-bot", "chief-bot"]);
+var BOT_WRITERS5 = /* @__PURE__ */ new Set(["homeschool-bot", "summer-boss-bot", "chief-bot"]);
 function cleanText3(value, max) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, max);
@@ -5031,7 +5211,7 @@ function sendBytes(res, status, contentType, body, filename) {
   if (filename) res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
   res.end(body);
 }
-function pathOf3(req) {
+function pathOf4(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf(req) {
@@ -5039,10 +5219,10 @@ function queryOf(req) {
 }
 async function handleHomeschool(req, res, db) {
   await ensureHomeschool(db);
-  const url = pathOf3(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf4(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS4);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS5);
   if (!actor) return;
   const date = queryOf(req).get("date") || todayInPt();
   const kid = queryOf(req).get("kid") || void 0;
@@ -5198,8 +5378,8 @@ init_auth();
 init_db();
 init_module_auth();
 init_util();
-var BOT_WRITERS5 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
-function finite2(value) {
+var BOT_WRITERS6 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
+function finite3(value) {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
   return null;
@@ -5214,19 +5394,19 @@ function macrosFrom(input, fallback) {
   const source = input ?? {};
   const nested = source.macros && typeof source.macros === "object" ? source.macros : source;
   return {
-    kcal: finite2(nested.kcal) ?? fallback?.kcal ?? 0,
-    protein: finite2(nested.protein ?? nested.p) ?? fallback?.protein ?? 0,
-    fat: finite2(nested.fat ?? nested.f) ?? fallback?.fat ?? 0,
-    carbs: finite2(nested.carbs ?? nested.c) ?? fallback?.carbs ?? 0
+    kcal: finite3(nested.kcal) ?? fallback?.kcal ?? 0,
+    protein: finite3(nested.protein ?? nested.p) ?? fallback?.protein ?? 0,
+    fat: finite3(nested.fat ?? nested.f) ?? fallback?.fat ?? 0,
+    carbs: finite3(nested.carbs ?? nested.c) ?? fallback?.carbs ?? 0
   };
 }
 function parseTargets(value) {
   if (!value || typeof value !== "object") return null;
   const row = value;
-  const kcal = finite2(row.kcal);
-  const protein = finite2(row.protein ?? row.p);
-  const fat = finite2(row.fat ?? row.f);
-  const carbs = finite2(row.carbs ?? row.c);
+  const kcal = finite3(row.kcal);
+  const protein = finite3(row.protein ?? row.p);
+  const fat = finite3(row.fat ?? row.f);
+  const carbs = finite3(row.carbs ?? row.c);
   if (kcal == null || protein == null || fat == null || carbs == null) return null;
   if (kcal < 800 || kcal > 6e3 || protein < 0 || fat < 0 || carbs < 0) return null;
   return { kcal, protein, fat, carbs };
@@ -5571,9 +5751,9 @@ async function upsertRecipe(db, actor, input, id) {
   const recipeId = id ?? (typeof input.id === "string" && input.id.trim() ? input.id.trim() : uuid());
   const existing = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [recipeId]);
   const at = nowIso();
-  const prep = finite2(input.prepMinutes ?? input.prep_minutes);
-  const cook = finite2(input.cookMinutes ?? input.cook_minutes);
-  const servings = finite2(input.servings);
+  const prep = finite3(input.prepMinutes ?? input.prep_minutes);
+  const cook = finite3(input.cookMinutes ?? input.cook_minutes);
+  const servings = finite3(input.servings);
   const sourceUrl = cleanText4(input.sourceUrl ?? input.source_url, 240);
   if (existing) {
     await db.run(
@@ -5641,7 +5821,7 @@ async function replaceDayMeals(db, actor, input) {
   }
   return readDayPlan(db, date);
 }
-function pathOf4(req) {
+function pathOf5(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf2(req) {
@@ -5649,10 +5829,10 @@ function queryOf2(req) {
 }
 async function handleMeals(req, res, db) {
   await ensureMeals(db);
-  const url = pathOf4(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf5(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS5);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS6);
   if (!actor) return;
   if (url === "/api/meals" && method === "GET") {
     const date = queryOf2(req).get("date") || todayInPt();
@@ -5790,11 +5970,11 @@ init_auth();
 init_hub();
 init_module_auth();
 init_util();
-var BOT_WRITERS6 = /* @__PURE__ */ new Set(["vacation-planner", "chief-bot", "summer-boss-bot", "cal"]);
+var BOT_WRITERS7 = /* @__PURE__ */ new Set(["vacation-planner", "chief-bot", "summer-boss-bot", "cal"]);
 function cleanText5(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
-function money2(value) {
+function money3(value) {
   if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
   return null;
@@ -6068,7 +6248,7 @@ async function saveAmbitions(db, actor, input) {
         title,
         cleanText5(row.kind, 40) || "experience",
         cleanText5(row.notes, 240),
-        money2(row.targetCostUsd),
+        money3(row.targetCostUsd),
         at,
         at
       ]);
@@ -6091,7 +6271,7 @@ async function createSuggestion(db, actor, input) {
     [
       id,
       title,
-      money2(input.estimatedCostUsd ?? input.costUsd) ?? 0,
+      money3(input.estimatedCostUsd ?? input.costUsd) ?? 0,
       startDate,
       endDate,
       cleanText5(input.windowLabel, 80) || `${startDate} window`,
@@ -6147,15 +6327,15 @@ async function confirmCalendar(db, actor, id, status) {
   await audit4(db, actor, "update", "trip_item", id, `${actorLabel(actor)} updated calendar sync for ${item.title}`, item);
   return item;
 }
-function pathOf5(req) {
+function pathOf6(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 async function handleTrips(req, res, db) {
   await ensureTrips(db);
-  const url = pathOf5(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf6(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS6);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS7);
   if (!actor) return;
   if ((url === "/api/trips" || url === "/api/vacation") && method === "GET") {
     json(res, 200, await readTrips(db));
@@ -6213,7 +6393,7 @@ init_hub();
 init_push();
 init_rows();
 init_util();
-function pathOf6(req) {
+function pathOf7(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 function queryOf3(req) {
@@ -6261,6 +6441,7 @@ async function boardState(db) {
   const studio = await readStudio(db);
   const buysell = await readBuySell(db);
   const trips = await readTrips(db);
+  const freedom = await readFreedom(db);
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === "dinner");
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS];
   return {
@@ -6334,6 +6515,18 @@ async function boardState(db) {
           updatedAt: nowIso()
         };
       }
+      if (slot.id === "retirement") {
+        return {
+          slotId: "retirement",
+          headline: freedom.exampleLabel ?? (freedom.fullFiHit ? "Full FI number hit" : freedom.coastFiHit ? "Coast FI number hit" : "Freedom check-in"),
+          chips: [
+            { label: "Coast FI", value: freedom.coastFiHit ? "Hit" : "Open", tone: freedom.coastFiHit ? "good" : "warn" },
+            { label: "Year", value: freedom.aheadOfYearlyTarget ? "Ahead" : "On path", tone: freedom.aheadOfYearlyTarget ? "good" : "neutral" }
+          ],
+          progress: Math.min(1, freedom.tenYearProgress),
+          updatedAt: nowIso()
+        };
+      }
       if (slot.id === "todos") {
         return {
           slotId: "todos",
@@ -6384,7 +6577,7 @@ async function listDispatches(db, params) {
   return out;
 }
 async function handleApi(req, res, db) {
-  const url = pathOf6(req);
+  const url = pathOf7(req);
   const method = req.method || "GET";
   if (!url.startsWith("/api/")) return false;
   try {
@@ -6431,6 +6624,10 @@ async function handleApi(req, res, db) {
     }
     if (url === "/api/trips" || url.startsWith("/api/trips/") || url === "/api/vacation" || url === "/api/v1/trips" || url.startsWith("/api/v1/trips/") || url === "/api/v1/vacation") {
       await handleTrips(req, res, db);
+      return true;
+    }
+    if (url === "/api/freedom" || url.startsWith("/api/freedom/") || url === "/api/retirement" || url.startsWith("/api/retirement/") || url === "/api/v1/freedom" || url.startsWith("/api/v1/freedom/") || url === "/api/v1/retirement" || url.startsWith("/api/v1/retirement/")) {
+      await handleFreedom(req, res, db);
       return true;
     }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
@@ -7103,7 +7300,7 @@ async function seedDatabase(db) {
       await db.run(
         "UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?",
         [
-          id === "todos" || id === "finance" || id === "groceries" || id === "meals" || id === "homeschool" || id === "purchases" || id === "vacation" ? "live" : manifest.status,
+          id === "todos" || id === "finance" || id === "groceries" || id === "meals" || id === "homeschool" || id === "purchases" || id === "vacation" || id === "retirement" ? "live" : manifest.status,
           manifest.title,
           manifest.description,
           manifest.boardOrder,
@@ -7181,6 +7378,7 @@ async function seedDatabase(db) {
   }
   await ensureBuySell(db);
   await ensureTrips(db);
+  await ensureFreedom(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {

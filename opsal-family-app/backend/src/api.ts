@@ -20,6 +20,7 @@ import type { Db } from './db.ts'
 import { jsonParam } from './db.ts'
 import { handleBuySell, readBuySell } from './buysell.ts'
 import { handleFinance } from './finance.ts'
+import { handleFreedom, readFreedom } from './freedom.ts'
 import { handleGroceries, readGroceryList } from './groceries.ts'
 import { handleHomeschool, readStudio } from './homeschool.ts'
 import { handleMeals, readMealPlan } from './meals.ts'
@@ -81,6 +82,7 @@ async function boardState(db: Db) {
   const studio = await readStudio(db)
   const buysell = await readBuySell(db)
   const trips = await readTrips(db)
+  const freedom = await readFreedom(db)
   const todayDinner = meals.days[0]?.meals.find((meal) => meal.slot === 'dinner')
   const layoutOrder = layoutRow ? asArray(layoutRow.slot_order) : [...MODULE_SLOT_IDS]
   return {
@@ -151,6 +153,18 @@ async function boardState(db: Db) {
             { label: 'Remaining', value: Math.round(trips.budget.remainingUsd), tone: 'good' },
             { label: 'Ideas', value: trips.suggestions.length, tone: 'neutral' },
           ],
+          updatedAt: nowIso(),
+        }
+      }
+      if (slot.id === 'retirement') {
+        return {
+          slotId: 'retirement',
+          headline: freedom.exampleLabel ?? (freedom.fullFiHit ? 'Full FI number hit' : freedom.coastFiHit ? 'Coast FI number hit' : 'Freedom check-in'),
+          chips: [
+            { label: 'Coast FI', value: freedom.coastFiHit ? 'Hit' : 'Open', tone: freedom.coastFiHit ? 'good' : 'warn' },
+            { label: 'Year', value: freedom.aheadOfYearlyTarget ? 'Ahead' : 'On path', tone: freedom.aheadOfYearlyTarget ? 'good' : 'neutral' },
+          ],
+          progress: Math.min(1, freedom.tenYearProgress),
           updatedAt: nowIso(),
         }
       }
@@ -274,6 +288,20 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       url === '/api/v1/vacation'
     ) {
       await handleTrips(req, res, db)
+      return true
+    }
+
+    if (
+      url === '/api/freedom' ||
+      url.startsWith('/api/freedom/') ||
+      url === '/api/retirement' ||
+      url.startsWith('/api/retirement/') ||
+      url === '/api/v1/freedom' ||
+      url.startsWith('/api/v1/freedom/') ||
+      url === '/api/v1/retirement' ||
+      url.startsWith('/api/v1/retirement/')
+    ) {
+      await handleFreedom(req, res, db)
       return true
     }
 

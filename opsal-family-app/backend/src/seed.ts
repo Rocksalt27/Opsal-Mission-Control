@@ -9,6 +9,7 @@ import { DEFAULT_QUIET_HOURS } from '../../shared/notifications.ts'
 import type { Db } from './db.ts'
 import { ensureBuySell } from './buysell.ts'
 import { ensureFinance } from './finance.ts'
+import { ensureFreedom } from './freedom.ts'
 import { ensureGroceries } from './groceries.ts'
 import { ensureHomeschool } from './homeschool.ts'
 import { ensureMeals } from './meals.ts'
@@ -123,7 +124,7 @@ export async function seedDatabase(db: Db): Promise<void> {
       await db.run(
         'UPDATE module_slots SET status = ?, title = ?, description = ?, board_order = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?',
         [
-          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' || id === 'purchases' || id === 'vacation' ? 'live' : manifest.status,
+          id === 'todos' || id === 'finance' || id === 'groceries' || id === 'meals' || id === 'homeschool' || id === 'purchases' || id === 'vacation' || id === 'retirement' ? 'live' : manifest.status,
           manifest.title,
           manifest.description,
           manifest.boardOrder,
@@ -205,6 +206,7 @@ export async function seedDatabase(db: Db): Promise<void> {
 
   await ensureBuySell(db)
   await ensureTrips(db)
+  await ensureFreedom(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])
