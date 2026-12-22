@@ -148,6 +148,32 @@ button { cursor: pointer; }
 .jump-pill.indigo { background: #312e81; }
 
 .stage { position: relative; min-height: 0; min-width: 0; max-width: 100%; overflow: hidden; }
+.calendar-sheet { width: min(560px, 100%); min-height: min(72dvh, 640px); max-height: 92dvh; overflow: auto; }
+.calendar-sheet .bucket-tabs { flex-wrap: wrap; overflow: visible; }
+.calendar-head { display: flex; justify-content: space-between; gap: 8px; align-items: start; }
+.calendar-google { display: inline-flex; margin: 10px 0; text-decoration: none; }
+.calendar-list { display: grid; align-content: start; grid-auto-rows: max-content; gap: 8px; margin-top: 10px; }
+.calendar-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  align-self: start;
+  height: auto;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.06);
+}
+.calendar-chip {
+  align-self: start;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(255,255,255,0.1);
+  text-transform: capitalize;
+}
+.calendar-row.kind-shift .calendar-chip { background: rgba(251, 191, 36, 0.24); }
 .spotlight {
   margin: 6px 12px 0;
   padding: 10px;
