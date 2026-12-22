@@ -25,6 +25,7 @@ import { handleGroceries, readGroceryList } from './groceries.ts'
 import { handleHomeschool, readStudio } from './homeschool.ts'
 import { handleMeals, readMealPlan } from './meals.ts'
 import { handleTrips, readTrips } from './trips.ts'
+import { ensureMaintenance, handleTodosMaintenance, readTodosMaintenance } from './maintenance.ts'
 import { decideDispatch, getDispatch, ingestEvent, reportBotResult, verifyBotRequest } from './hub.ts'
 import { dispatchPush, policyFromRow } from './push.ts'
 import { dispatchFromRow, eventFromRow, itemFromRow, ruleFromRow } from './rows.ts'
@@ -72,8 +73,10 @@ async function boardState(db: Db) {
     const manifest = await slotManifest(db, id)
     if (manifest) slots.push(manifest)
   }
+  await ensureMaintenance(db)
   const items = await db.query("SELECT * FROM module_items WHERE deleted_at IS NULL")
   const todos = items.filter((item) => item.slot_id === 'todos')
+  const todoState = await readTodosMaintenance(db)
   const openTodos = todos.filter((item) => item.status !== 'done')
   const pending = await db.query("SELECT id FROM bot_dispatches WHERE status = 'awaiting_approval'")
   const brief = await latestBrief(db)
@@ -174,7 +177,7 @@ async function boardState(db: Db) {
           headline: `${openTodos.length} open win${openTodos.length === 1 ? '' : 's'}`,
           chips: [
             { label: 'Open', value: openTodos.length, tone: 'warn' },
-            { label: 'Done', value: todos.length - openTodos.length, tone: 'good' },
+            { label: 'Maintenance', value: todoState.todos.filter((todo) => todo.maintenanceBadge && todo.status !== 'done').length, tone: 'warn' },
           ],
           progress: todos.length ? (todos.length - openTodos.length) / todos.length : 0,
           updatedAt: nowIso(),
@@ -302,6 +305,20 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       url.startsWith('/api/v1/retirement/')
     ) {
       await handleFreedom(req, res, db)
+      return true
+    }
+
+    if (
+      url === '/api/todos' ||
+      url.startsWith('/api/todos/') ||
+      url === '/api/maintenance' ||
+      url.startsWith('/api/maintenance/') ||
+      url === '/api/v1/todos' ||
+      url.startsWith('/api/v1/todos/') ||
+      url === '/api/v1/maintenance' ||
+      url.startsWith('/api/v1/maintenance/')
+    ) {
+      await handleTodosMaintenance(req, res, db)
       return true
     }
 

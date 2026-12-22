@@ -332,6 +332,45 @@ export type FreedomPicture = {
   exampleLabel: string | null
 }
 
+export type FamilyTodo = {
+  id: string
+  title: string
+  status: string
+  tags: string[]
+  ownerId: 'bruce' | 'summer' | 'shared'
+  priority: 'high' | 'normal' | 'low'
+  dueDate: string | null
+  snoozedUntil: string | null
+  maintenanceId: string | null
+  maintenanceBadge: boolean
+  notes: string
+}
+
+export type MaintenanceItem = {
+  id: string
+  assetName: string
+  task: string
+  category: string
+  intervalDays: number
+  lastCompletedDate: string | null
+  nextDueDate: string
+  leadWindowDays: number
+  assignedTo: string
+  notes: string
+  status: string
+  template: boolean
+  calendarSyncStatus: string
+}
+
+export type TodosMaintenanceState = {
+  today: string
+  todos: FamilyTodo[]
+  maintenance: MaintenanceItem[]
+  templates: MaintenanceItem[]
+  history: Array<{ id: string; maintenanceId: string; completedOn: string; completedBy: string }>
+  calendar: Array<{ id: string; title: string; date: string; calendarSyncStatus: string }>
+}
+
 export type Dispatch = {
   id: string
   targetBot: string
@@ -451,6 +490,25 @@ export const api = {
   freedom: () => req<FreedomPicture>('/api/freedom'),
   saveFreedom: (input: Record<string, unknown>) =>
     req<FreedomPicture>('/api/freedom', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  todosMaintenance: () => req<TodosMaintenanceState>('/api/todos'),
+  createFamilyTodo: (input: Record<string, unknown>) =>
+    req('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  completeFamilyTodo: (id: string) => req(`/api/todos/${id}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  patchFamilyTodo: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/todos/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  snoozeFamilyTodo: (id: string) => req(`/api/todos/${id}/snooze`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  createMaintenance: (input: Record<string, unknown>) =>
+    req('/api/maintenance/items', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  completeMaintenance: (id: string) => req(`/api/maintenance/items/${id}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  activateMaintenanceTemplate: (id: string) =>
+    req(`/api/maintenance/templates/${id}/activate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  syncMaintenanceCalendar: (id: string, status: string) =>
+    req(`/api/maintenance/items/${id}/calendar`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) }),
+  maintenanceIcs: async () => {
+    const response = await fetch('/api/maintenance/calendar.ics', { credentials: 'include', cache: 'no-store' })
+    if (!response.ok) throw new Error(`http_${response.status}`)
+    return response.text()
+  },
   decide: (id: string, decision: 'approve' | 'reject' | 'request_changes', chosenOption?: Record<string, unknown>) =>
     req<Dispatch>(`/api/hub/dispatches/${id}/decision`, {
       method: 'POST',

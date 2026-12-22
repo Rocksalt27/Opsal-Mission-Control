@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, type BoardState, type Dispatch, type ModuleItem, type PersonId, type SlotManifest } from './api'
+import { useEffect, useRef, useState } from 'react'
+import { api, type BoardState, type Dispatch, type PersonId, type SlotManifest } from './api'
 import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
 import { FreedomDeck } from './FreedomDeck'
@@ -8,11 +8,10 @@ import { TripsDeck } from './TripsDeck'
 import { GroceryDeck } from './GroceryDeck'
 import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
+import { TodosDeck } from './TodosDeck'
 import { readDeepLink, registerNativePush } from './native'
-import { Confetti, ProgressRing, SectionTitle } from './ui'
+import { SectionTitle } from './ui'
 import './index.css'
-
-const TAGS = ['sell', 'appointment', 'errand', 'home'] as const
 
 export default function App({ person, onLock, onSwitch }: { person: PersonId; onLock: () => void; onSwitch: () => void }) {
   const [board, setBoard] = useState<BoardState | null>(null)
@@ -20,11 +19,6 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const [brief, setBrief] = useState<{ briefDate: string; shortText: string; voice?: { script: string } } | null>(null)
   const [active, setActive] = useState('goals')
   const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | null>(null)
-  const [filter, setFilter] = useState<'all' | 'open' | 'done' | PersonId>('all')
-  const [tagFilter, setTagFilter] = useState<string>('all')
-  const [draft, setDraft] = useState('')
-  const [draftTags, setDraftTags] = useState<string[]>([])
-  const [owner, setOwner] = useState<PersonId>(person)
   const [burst, setBurst] = useState(false)
   const [error, setError] = useState('')
   const trackRef = useRef<HTMLDivElement>(null)
@@ -88,17 +82,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   }, [board])
 
   const slots = board?.slots ?? []
-  const todos = (board?.items ?? []).filter((item) => item.slotId === 'todos')
   const pending = dispatches.filter((d) => d.status === 'awaiting_approval')
-  const visibleTodos = useMemo(() => {
-    return todos.filter((todo) => {
-      if (filter === 'open' && todo.status === 'done') return false
-      if (filter === 'done' && todo.status !== 'done') return false
-      if ((filter === 'bruce' || filter === 'summer') && todo.ownerId !== filter) return false
-      if (tagFilter !== 'all' && !todo.tags.includes(tagFilter)) return false
-      return true
-    })
-  }, [todos, filter, tagFilter])
 
   function jumpTo(id: string) {
     const track = trackRef.current
@@ -116,25 +100,6 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
     const card = track?.querySelector<HTMLElement>('.deck')
     if (!track || !card) return
     track.scrollBy({ left: dir * (card.offsetWidth + 14), behavior: 'smooth' })
-  }
-
-  async function addTodo() {
-    if (!draft.trim()) return
-    await api.createTodo({ title: draft.trim(), tags: draftTags, ownerId: owner })
-    setDraft('')
-    setDraftTags([])
-    await refresh()
-    if (draftTags.includes('sell')) setDrawer('hub')
-  }
-
-  async function toggleTodo(todo: ModuleItem) {
-    const next = todo.status === 'done' ? 'open' : 'done'
-    await api.patchTodo(todo.id, { status: next })
-    if (next === 'done') {
-      setBurst(true)
-      window.setTimeout(() => setBurst(false), 1200)
-    }
-    await refresh()
   }
 
   if (!board) {
@@ -217,23 +182,15 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
               <TodosDeck
                 key={slot.id}
                 slot={slot}
-                todos={visibleTodos}
-                allCount={todos.length}
-                doneCount={todos.filter((t) => t.status === 'done').length}
-                filter={filter}
-                tagFilter={tagFilter}
-                draft={draft}
-                draftTags={draftTags}
-                owner={owner}
                 burst={burst}
                 dispatches={dispatches}
-                onFilter={setFilter}
-                onTagFilter={setTagFilter}
-                onDraft={setDraft}
-                onDraftTags={setDraftTags}
-                onOwner={setOwner}
-                onAdd={() => void addTodo()}
-                onToggle={(todo) => void toggleTodo(todo)}
+                onChanged={async () => {
+                  await refresh()
+                }}
+                onCelebrate={() => {
+                  setBurst(true)
+                  window.setTimeout(() => setBurst(false), 1200)
+                }}
                 onOpenHub={() => setDrawer('hub')}
                 onDemoAppointment={() => void api.demoAppointment().then(() => refresh()).then(() => setDrawer('hub'))}
               />
@@ -312,136 +269,6 @@ function EmptyDeck({ slot, summary }: { slot: SlotManifest; summary?: string }) 
           ))}
         </div>
       </div>
-    </section>
-  )
-}
-
-function TodosDeck({
-  slot,
-  todos,
-  allCount,
-  doneCount,
-  filter,
-  tagFilter,
-  draft,
-  draftTags,
-  owner,
-  burst,
-  dispatches,
-  onFilter,
-  onTagFilter,
-  onDraft,
-  onDraftTags,
-  onOwner,
-  onAdd,
-  onToggle,
-  onOpenHub,
-  onDemoAppointment,
-}: {
-  slot: SlotManifest
-  todos: ModuleItem[]
-  allCount: number
-  doneCount: number
-  filter: 'all' | 'open' | 'done' | PersonId
-  tagFilter: string
-  draft: string
-  draftTags: string[]
-  owner: PersonId
-  burst: boolean
-  dispatches: Dispatch[]
-  onFilter: (value: 'all' | 'open' | 'done' | PersonId) => void
-  onTagFilter: (value: string) => void
-  onDraft: (value: string) => void
-  onDraftTags: (value: string[]) => void
-  onOwner: (value: PersonId) => void
-  onAdd: () => void
-  onToggle: (todo: ModuleItem) => void
-  onOpenHub: () => void
-  onDemoAppointment: () => void
-}) {
-  const markLive = dispatches.filter((d) => d.targetBot === 'mark' && !['completed', 'rejected', 'cancelled'].includes(d.status))
-  return (
-    <section className="deck coral" data-deck="todos" id="deck-todos">
-      <Confetti fire={burst} />
-      <div className="deck-hero">
-        <div className="slot-icon">{slot.visual.icon}</div>
-        <div>
-          <h2>{slot.title}</h2>
-          <p>Shared wins for Bruce and Summer. Tag a sell to-do and Mark drafts the listing.</p>
-        </div>
-      </div>
-      <div className="wins-top">
-        <ProgressRing value={doneCount} max={Math.max(allCount, 1)} label={`${doneCount}/${allCount}`} color="#fb7185" />
-        <SectionTitle kicker="Live module" title="Family To-Dos" />
-      </div>
-      <div className="bucket-tabs">
-        {(['all', 'open', 'done', 'bruce', 'summer'] as const).map((id) => (
-          <button key={id} type="button" className={filter === id ? 'on' : ''} onClick={() => onFilter(id)}>
-            {id}
-          </button>
-        ))}
-      </div>
-      <div className="bucket-tabs">
-        {['all', ...TAGS].map((id) => (
-          <button key={id} type="button" className={tagFilter === id ? 'on' : ''} onClick={() => onTagFilter(id)}>
-            {id}
-          </button>
-        ))}
-      </div>
-      {todos.map((todo) => (
-        <button key={todo.id} type="button" className={`check-row ${todo.status === 'done' ? 'is-on' : ''}`} onClick={() => onToggle(todo)}>
-          <span className="check-box">{todo.status === 'done' ? '✓' : ''}</span>
-          <span className="check-copy">
-            <em>
-              {todo.ownerId || 'family'} · {todo.tags.join(', ') || 'untagged'}
-              {todo.data.listingStatus ? ` · ${String(todo.data.listingStatus)}` : ''}
-            </em>
-            <span>{todo.title}</span>
-          </span>
-        </button>
-      ))}
-      <form
-        className="todo-form"
-        onSubmit={(e) => {
-          e.preventDefault()
-          onAdd()
-        }}
-      >
-        <input value={draft} onChange={(e) => onDraft(e.target.value)} placeholder="+ Add a family to-do" aria-label="Add a to-do" />
-        <div className="tag-pick">
-          {TAGS.map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              className={draftTags.includes(tag) ? 'on' : ''}
-              onClick={() => onDraftTags(draftTags.includes(tag) ? draftTags.filter((t) => t !== tag) : [...draftTags, tag])}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-        <div className="owner-pick">
-          <button type="button" className={owner === 'bruce' ? 'on' : ''} onClick={() => onOwner('bruce')}>
-            Bruce
-          </button>
-          <button type="button" className={owner === 'summer' ? 'on' : ''} onClick={() => onOwner('summer')}>
-            Summer
-          </button>
-          <button type="submit">Add</button>
-        </div>
-      </form>
-      {markLive.length ? (
-        <p className="caption">
-          Mark is on {markLive.length} sell {markLive.length === 1 ? 'flow' : 'flows'}.{' '}
-          <button type="button" className="text-link" onClick={onOpenHub}>
-            Open approvals
-          </button>
-        </p>
-      ) : null}
-      <button type="button" className="ghost-btn" style={{ marginTop: 10 }} onClick={onDemoAppointment}>
-        Healthcare flagged an appointment
-      </button>
-      <p className="hint">Swipe for the reserved slots →</p>
     </section>
   )
 }
