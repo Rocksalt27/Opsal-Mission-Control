@@ -1,6 +1,6 @@
 /** Embedded family calendar contracts. */
 
-export type CalendarRange = 'today' | 'tomorrow' | 'week' | 'horizon'
+export type CalendarRange = 'today' | 'tomorrow' | 'next3' | 'week' | 'horizon'
 export type CalendarCategory = 'calendar' | 'shift' | 'meal' | 'todo' | 'maintenance' | 'healthcare' | 'trip'
 
 export function addDays(isoDate: string, days: number): string {
@@ -11,6 +11,7 @@ export function addDays(isoDate: string, days: number): string {
 export function rangeDates(today: string, range: CalendarRange): string[] {
   if (range === 'today') return [today]
   if (range === 'tomorrow') return [addDays(today, 1)]
+  if (range === 'next3') return [addDays(today, 1), addDays(today, 2), addDays(today, 3)]
   if (range === 'horizon') return Array.from({ length: 56 }, (_, index) => addDays(today, index + 7))
   return Array.from({ length: 7 }, (_, index) => addDays(today, index))
 }

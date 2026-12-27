@@ -8,8 +8,8 @@ export function GroceryDeck({ slot }: { slot: SlotManifest }) {
   const [name, setName] = useState('')
   const [quantity, setQuantity] = useState('')
   const [note, setNote] = useState('')
-  const [storeId, setStoreId] = useState<GroceryStoreId>('fred-meyer')
-  const [filter, setFilter] = useState<'all' | GroceryStoreId>('all')
+  const [storeId, setStoreId] = useState<'' | GroceryStoreId>('')
+  const [filter, setFilter] = useState<'all' | 'untagged' | GroceryStoreId>('all')
   const [editing, setEditing] = useState<GroceryItem | null>(null)
 
   async function refresh() {
@@ -20,14 +20,16 @@ export function GroceryDeck({ slot }: { slot: SlotManifest }) {
     void refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load groceries'))
   }, [])
 
-  const groups = useMemo(() => {
-    if (!list) return []
-    return list.groups.filter((group) => filter === 'all' || group.id === filter)
+  const items = useMemo(() => {
+    const rows = list?.items ?? []
+    if (filter === 'all') return rows
+    if (filter === 'untagged') return rows.filter((item) => !item.storeId)
+    return rows.filter((item) => item.storeId === filter)
   }, [list, filter])
 
   async function addItem() {
     if (!name.trim()) return
-    await api.addGrocery({ name: name.trim(), quantity: quantity.trim() || undefined, note: note.trim() || undefined, storeId })
+    await api.addGrocery({ name: name.trim(), quantity: quantity.trim() || undefined, note: note.trim() || undefined, storeId: storeId || undefined })
     setName('')
     setQuantity('')
     setNote('')
@@ -54,7 +56,7 @@ export function GroceryDeck({ slot }: { slot: SlotManifest }) {
         </div>
         <div>
           <h2>Grocery List</h2>
-          <p>{list ? `${list.openCount} to grab · grouped by store` : 'Opening the grocery list…'}</p>
+          <p>{list ? `${list.openCount} to grab · one family list` : 'Opening the grocery list…'}</p>
         </div>
       </div>
       {error ? <p className="lock-copy">{error}</p> : null}
@@ -71,93 +73,61 @@ export function GroceryDeck({ slot }: { slot: SlotManifest }) {
           <input value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder="Qty" aria-label="Quantity" />
           <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Note" aria-label="Note" />
         </div>
-        <div className="store-pills" role="listbox" aria-label="Store tag">
+        <div className="store-pills" aria-label="Optional store tag">
+          <button type="button" className={storeId === '' ? 'on' : ''} onClick={() => setStoreId('')}>
+            Any store
+          </button>
           {GROCERY_STORES.map((store) => (
-            <button
-              key={store.id}
-              type="button"
-              className={storeId === store.id ? 'on' : ''}
-              onClick={() => setStoreId(store.id)}
-            >
+            <button key={store.id} type="button" className={storeId === store.id ? 'on' : ''} onClick={() => setStoreId(store.id)}>
               {store.name}
-              <small>{store.badge}</small>
             </button>
           ))}
         </div>
         <button type="submit" className="solid-btn">
-          Add to {GROCERY_STORES.find((store) => store.id === storeId)?.name}
+          Add to the list
         </button>
       </form>
 
-      <div className="store-pills filter-pills" aria-label="Filter by store">
+      <div className="store-pills filter-pills" aria-label="Optional store filter">
         <button type="button" className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all')}>
-          All stores
+          Whole list
         </button>
-        {(list?.stores ?? GROCERY_STORES).map((store) => (
-          <button key={store.id} type="button" className={filter === store.id ? 'on' : ''} onClick={() => setFilter(store.id as GroceryStoreId)}>
+        <button type="button" className={filter === 'untagged' ? 'on' : ''} onClick={() => setFilter('untagged')}>
+          No store yet
+        </button>
+        {GROCERY_STORES.map((store) => (
+          <button key={store.id} type="button" className={filter === store.id ? 'on' : ''} onClick={() => setFilter(store.id)}>
             {store.name}
-            {'openCount' in store ? ` · ${store.openCount}` : ''}
           </button>
         ))}
       </div>
 
       {list?.checkedCount ? (
-        <button
-          type="button"
-          className="ghost-btn"
-          onClick={() => void api.clearCheckedGroceries().then(() => refresh())}
-        >
+        <button type="button" className="ghost-btn" onClick={() => void api.clearCheckedGroceries().then(() => refresh())}>
           Clear {list.checkedCount} checked
         </button>
       ) : null}
 
       <div className="grocery-groups">
-        {groups.map((group) => (
-          <article className="grocery-group" key={group.id}>
-            <header>
-              <div>
-                <h3>{group.name}</h3>
-                <p>
-                  {group.badge} · {group.openCount} open
-                </p>
-              </div>
-              <div className="fulfillment-toggle" role="group" aria-label={`${group.name} delivery or pickup`}>
-                <button
-                  type="button"
-                  className={group.fulfillment === 'pickup' ? 'on' : ''}
-                  onClick={() => void api.setStoreFulfillment(group.id, 'pickup').then(() => refresh())}
-                >
-                  Pickup
-                </button>
-                <button
-                  type="button"
-                  className={group.fulfillment === 'delivery' ? 'on' : ''}
-                  onClick={() => void api.setStoreFulfillment(group.id, 'delivery').then(() => refresh())}
-                >
-                  Delivery
-                </button>
-              </div>
-            </header>
-            {group.items.length === 0 ? <p className="note">Nothing tagged for this store yet.</p> : null}
-            {group.items.map((item) => (
-              <div className={`grocery-item ${item.checked ? 'is-on' : ''}`} key={item.id}>
-                <button
-                  type="button"
-                  className="grocery-check"
-                  aria-pressed={item.checked}
-                  onClick={() => void api.patchGrocery(item.id, { checked: !item.checked }).then(() => refresh())}
-                >
-                  {item.checked ? '✓' : ''}
-                </button>
-                <button type="button" className="grocery-copy" onClick={() => setEditing(item)}>
-                  <strong>{item.name}</strong>
-                  <span>
-                    {[item.quantity, item.note].filter(Boolean).join(' · ') || 'Tap to edit'}
-                  </span>
-                </button>
-              </div>
-            ))}
-          </article>
+        {items.map((item) => (
+          <div className={`grocery-item ${item.checked ? 'is-on' : ''}`} key={item.id}>
+            <button
+              type="button"
+              className="grocery-check"
+              aria-pressed={item.checked}
+              onClick={() => void api.patchGrocery(item.id, { checked: !item.checked }).then(() => refresh())}
+            >
+              {item.checked ? '✓' : ''}
+            </button>
+            <button type="button" className="grocery-copy" onClick={() => setEditing(item)}>
+              <strong>{item.name}</strong>
+              <span>
+                {[item.quantity, item.note, item.storeId ? GROCERY_STORES.find((store) => store.id === item.storeId)?.name : 'Any store']
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+            </button>
+          </div>
         ))}
       </div>
 
@@ -178,13 +148,11 @@ export function GroceryDeck({ slot }: { slot: SlotManifest }) {
               <input value={editing.note ?? ''} onChange={(event) => setEditing({ ...editing, note: event.target.value })} />
             </label>
             <div className="store-pills">
+              <button type="button" className={!editing.storeId ? 'on' : ''} onClick={() => setEditing({ ...editing, storeId: '' })}>
+                Any store
+              </button>
               {GROCERY_STORES.map((store) => (
-                <button
-                  key={store.id}
-                  type="button"
-                  className={editing.storeId === store.id ? 'on' : ''}
-                  onClick={() => setEditing({ ...editing, storeId: store.id })}
-                >
+                <button key={store.id} type="button" className={editing.storeId === store.id ? 'on' : ''} onClick={() => setEditing({ ...editing, storeId: store.id })}>
                   {store.name}
                 </button>
               ))}
@@ -196,10 +164,12 @@ export function GroceryDeck({ slot }: { slot: SlotManifest }) {
               <button
                 type="button"
                 className="ghost-btn"
-                onClick={() => void api.deleteGrocery(editing.id).then(() => {
-                  setEditing(null)
-                  return refresh()
-                })}
+                onClick={() =>
+                  void api.deleteGrocery(editing.id).then(() => {
+                    setEditing(null)
+                    return refresh()
+                  })
+                }
               >
                 Delete
               </button>

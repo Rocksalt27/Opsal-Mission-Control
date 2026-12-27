@@ -403,6 +403,33 @@ button { cursor: pointer; }
 .deck-hero svg, .hero-art { width: 92px; height: 70px; display: block; }
 .wide-art { width: 100%; height: 110px; margin: 8px 0; }
 .today-block, .horizon-block { scroll-margin-top: 8px; }
+.today-home, .single-deck, .money-month {
+  grid-row: 2;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px 24px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.today-hero, .today-card {
+  border-radius: 22px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+}
+.today-hero h2, .today-card h3 { margin: 0 0 8px; font-family: Fredoka, Nunito, sans-serif; }
+.needs-attention {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(251, 113, 133, 0.2);
+  font-weight: 800;
+}
+.fit-todo, .bot-approval { display: grid; gap: 8px; margin-top: 8px; }
+.bot-approval { grid-template-columns: 1fr auto auto; align-items: center; }
+.single-deck .deck, .money-month .deck { width: 100%; height: auto; max-height: none; }
+.next-days-sheet { max-height: 88dvh; overflow: auto; }
 .streak .letter-hero svg { width: 64px; height: 64px; }
 .deck-hero h2 {
   margin: 0;
@@ -1259,7 +1286,8 @@ button { cursor: pointer; }
 .freedom-fill { display: block; height: 100%; border-radius: inherit; }
 .freedom-fill.ten { background: linear-gradient(90deg, #818cf8, #c4b5fd); }
 .freedom-fill.year { background: linear-gradient(90deg, #34d399, #a7f3d0); }
-.todo-card { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+.todo-card { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+.todo-card .owner-pick, .todo-card > .ghost-btn { grid-column: 1 / -1; }
 .health-template {
   margin: 10px 0;
   padding: 10px 12px;
@@ -1310,13 +1338,12 @@ button { cursor: pointer; }
   .brand-copy p { display: none; }
   .header-actions { flex-wrap: nowrap; }
   .mode-toggle { width: 100%; }
-  .mode-toggle button { flex: 1; min-height: 44px; }
+  .mode-toggle button { flex: 1; min-height: 44px; padding-inline: 6px; font-size: 0.82rem; }
   .header-actions .ghost-btn, .header-actions .person-chip { min-height: 44px; padding: 8px 12px; flex: 0 0 auto; }
   .grocery-add-row, .macro-edit, .target-form, .buysell-tabs, .money-stack, .meal-grid, .kid-grid, .bot-grid {
     grid-template-columns: 1fr;
   }
-  .todo-card { grid-template-columns: auto 1fr; }
-  .todo-card > :last-child { grid-column: 1 / -1; }
+  .todo-card { grid-template-columns: 28px minmax(0, 1fr); }
 }
 
 @media (min-width: 768px) {

@@ -17,7 +17,7 @@ export type GroceryItem = {
   name: string
   quantity: string | null
   note: string | null
-  storeId: GroceryStoreId
+  storeId: GroceryStoreId | ''
   checked: boolean
   createdAt: string
   updatedAt: string
@@ -59,7 +59,7 @@ function itemFromRow(row: Record<string, unknown>): GroceryItem {
     name: String(row.name),
     quantity: row.quantity == null || row.quantity === '' ? null : String(row.quantity),
     note: row.note == null || row.note === '' ? null : String(row.note),
-    storeId: String(row.store_id) as GroceryStoreId,
+    storeId: groceryStore(String(row.store_id)) ? (String(row.store_id) as GroceryStoreId) : '',
     checked: asBool(row.checked),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
@@ -115,7 +115,7 @@ export async function readGroceryList(db: Db): Promise<GroceryListState> {
   const prefRows = await db.query('SELECT * FROM grocery_store_prefs')
   const prefs = new Map(prefRows.map((row) => [String(row.store_id), row]))
   const itemRows = await db.query('SELECT * FROM grocery_items WHERE deleted_at IS NULL ORDER BY checked ASC, created_at ASC')
-  const items = itemRows.map(itemFromRow).filter((item) => groceryStore(item.storeId))
+  const items = itemRows.map(itemFromRow).filter((item) => item.storeId === '' || groceryStore(item.storeId))
   const groups: GroceryGroup[] = GROCERY_STORES.map((store) => {
     const pref = prefs.get(store.id)
     const storeItems = items.filter((item) => item.storeId === store.id)
@@ -172,9 +172,10 @@ export async function addGroceryItem(
 ): Promise<GroceryItem | { error: string }> {
   await ensureGroceries(db)
   const name = cleanText(input.name, 80)
-  const storeId = resolveStoreId(input.storeId ?? input.store)
+  const requestedStore = input.storeId ?? input.store
+  const storeId = requestedStore == null || requestedStore === '' ? '' : resolveStoreId(requestedStore)
   if (!name) return { error: 'name_required' }
-  if (!storeId) return { error: 'store_required' }
+  if (storeId == null) return { error: 'unknown_store' }
   const id = uuid()
   const at = nowIso()
   await db.run(
@@ -183,7 +184,7 @@ export async function addGroceryItem(
     [id, name, cleanText(input.quantity, 40), cleanText(input.note, 160), storeId, at, at, actorLabel(actor)],
   )
   const item = itemFromRow((await db.queryOne('SELECT * FROM grocery_items WHERE id = ?', [id]))!)
-  await audit(db, actor, 'create', id, `${actorLabel(actor)} added ${item.name} to ${groceryStore(storeId)?.name}`, item)
+  await audit(db, actor, 'create', id, `${actorLabel(actor)} added ${item.name}${storeId ? ` to ${groceryStore(storeId)?.name}` : ''}`, item)
   return item
 }
 
@@ -199,8 +200,9 @@ export async function updateGroceryItem(
   const before = itemFromRow(current)
   const name = input.name == null ? before.name : cleanText(input.name, 80)
   if (!name) return { error: 'name_required', status: 400 }
-  const storeId = input.storeId == null && input.store == null ? before.storeId : resolveStoreId(input.storeId ?? input.store)
-  if (!storeId) return { error: 'store_required', status: 400 }
+  const requestedStore = input.storeId ?? input.store
+  const storeId = input.storeId == null && input.store == null ? before.storeId : requestedStore === '' || requestedStore == null ? '' : resolveStoreId(requestedStore)
+  if (storeId == null) return { error: 'unknown_store', status: 400 }
   const quantity = input.quantity === undefined ? before.quantity : cleanText(input.quantity, 40)
   const note = input.note === undefined ? before.note : cleanText(input.note, 160)
   const checked = input.checked === undefined ? before.checked : Boolean(input.checked)

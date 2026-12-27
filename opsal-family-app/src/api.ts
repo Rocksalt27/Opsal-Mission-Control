@@ -339,6 +339,8 @@ export type FamilyTodo = {
   status: string
   tags: string[]
   ownerId: 'bruce' | 'summer' | 'shared'
+  assignee: 'bruce' | 'summer' | 'shared' | 'bot'
+  botLane: 'none' | 'pending' | 'approved'
   priority: 'high' | 'normal' | 'low'
   dueDate: string | null
   snoozedUntil: string | null
@@ -440,7 +442,7 @@ export type SpotlightState = {
 
 export type FamilyCalendarState = {
   today: string
-  range: 'today' | 'tomorrow' | 'week' | 'horizon'
+  range: 'today' | 'tomorrow' | 'next3' | 'week' | 'horizon'
   dates: string[]
   googleUrl: string
   syncLabel: string | null
@@ -508,7 +510,7 @@ export const api = {
   me: () => req<{ person: PersonId; displayName: string; fullAdmin: boolean }>('/api/me'),
   board: () => req<BoardState>('/api/board'),
   spotlight: () => req<SpotlightState>('/api/spotlight'),
-  calendar: (range: 'today' | 'tomorrow' | 'week' | 'horizon') => req<FamilyCalendarState>(`/api/calendar?range=${range}`),
+  calendar: (range: 'today' | 'tomorrow' | 'next3' | 'week' | 'horizon') => req<FamilyCalendarState>(`/api/calendar?range=${range}`),
   weather: () => req<WeatherState>('/api/weather'),
   completeSpotlight: (id: string) =>
     req<SpotlightState>(`/api/spotlight/${encodeURIComponent(id)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
@@ -516,7 +518,7 @@ export const api = {
     req<SpotlightState>(`/api/spotlight/${encodeURIComponent(id)}/dismiss`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   finance: () => req<FinanceSnapshot>('/api/finance'),
   groceries: () => req<GroceryListState>('/api/groceries'),
-  addGrocery: (input: { name: string; quantity?: string; note?: string; storeId: string }) =>
+  addGrocery: (input: { name: string; quantity?: string; note?: string; storeId?: string }) =>
     req<GroceryItem>('/api/groceries/items', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -4505,7 +4505,7 @@ function itemFromRow2(row) {
     name: String(row.name),
     quantity: row.quantity == null || row.quantity === "" ? null : String(row.quantity),
     note: row.note == null || row.note === "" ? null : String(row.note),
-    storeId: String(row.store_id),
+    storeId: groceryStore(String(row.store_id)) ? String(row.store_id) : "",
     checked: asBool2(row.checked),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
@@ -4558,7 +4558,7 @@ async function readGroceryList(db) {
   const prefRows = await db.query("SELECT * FROM grocery_store_prefs");
   const prefs = new Map(prefRows.map((row) => [String(row.store_id), row]));
   const itemRows = await db.query("SELECT * FROM grocery_items WHERE deleted_at IS NULL ORDER BY checked ASC, created_at ASC");
-  const items = itemRows.map(itemFromRow2).filter((item) => groceryStore(item.storeId));
+  const items = itemRows.map(itemFromRow2).filter((item) => item.storeId === "" || groceryStore(item.storeId));
   const groups = GROCERY_STORES.map((store) => {
     const pref = prefs.get(store.id);
     const storeItems = items.filter((item) => item.storeId === store.id);
@@ -4601,9 +4601,10 @@ async function audit2(db, actor, action, entityId, summary, after, before) {
 async function addGroceryItem(db, actor, input) {
   await ensureGroceries(db);
   const name = cleanText2(input.name, 80);
-  const storeId = resolveStoreId(input.storeId ?? input.store);
+  const requestedStore = input.storeId ?? input.store;
+  const storeId = requestedStore == null || requestedStore === "" ? "" : resolveStoreId(requestedStore);
   if (!name) return { error: "name_required" };
-  if (!storeId) return { error: "store_required" };
+  if (storeId == null) return { error: "unknown_store" };
   const id = uuid();
   const at = nowIso();
   await db.run(
@@ -4612,7 +4613,7 @@ async function addGroceryItem(db, actor, input) {
     [id, name, cleanText2(input.quantity, 40), cleanText2(input.note, 160), storeId, at, at, actorLabel(actor)]
   );
   const item = itemFromRow2(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
-  await audit2(db, actor, "create", id, `${actorLabel(actor)} added ${item.name} to ${groceryStore(storeId)?.name}`, item);
+  await audit2(db, actor, "create", id, `${actorLabel(actor)} added ${item.name}${storeId ? ` to ${groceryStore(storeId)?.name}` : ""}`, item);
   return item;
 }
 async function updateGroceryItem(db, actor, id, input) {
@@ -4622,8 +4623,9 @@ async function updateGroceryItem(db, actor, id, input) {
   const before = itemFromRow2(current);
   const name = input.name == null ? before.name : cleanText2(input.name, 80);
   if (!name) return { error: "name_required", status: 400 };
-  const storeId = input.storeId == null && input.store == null ? before.storeId : resolveStoreId(input.storeId ?? input.store);
-  if (!storeId) return { error: "store_required", status: 400 };
+  const requestedStore = input.storeId ?? input.store;
+  const storeId = input.storeId == null && input.store == null ? before.storeId : requestedStore === "" || requestedStore == null ? "" : resolveStoreId(requestedStore);
+  if (storeId == null) return { error: "unknown_store", status: 400 };
   const quantity = input.quantity === void 0 ? before.quantity : cleanText2(input.quantity, 40);
   const note = input.note === void 0 ? before.note : cleanText2(input.note, 160);
   const checked = input.checked === void 0 ? before.checked : Boolean(input.checked);
@@ -7045,6 +7047,8 @@ function todoFromRow(row) {
     status: String(row.status),
     tags,
     ownerId: ownerOf(row.owner_id, "shared"),
+    assignee: data.assignee === "bot" ? "bot" : ownerOf(row.owner_id, "shared"),
+    botLane: data.botLane === "approved" ? "approved" : data.assignee === "bot" ? "pending" : "none",
     priority: priorityOf(data.priority),
     dueDate: dateOf2(data.dueDate),
     snoozedUntil: dateOf2(data.snoozedUntil),
@@ -7251,7 +7255,9 @@ async function createTodo(db, actor, input) {
   const data = {
     priority: priorityOf(input.priority),
     dueDate: dateOf2(input.dueDate),
-    notes: cleanText7(input.notes, 240)
+    notes: cleanText7(input.notes, 240),
+    assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : void 0,
+    botLane: input.assignee === "bot" || input.ownerId === "bot" ? "pending" : void 0
   };
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -7261,7 +7267,7 @@ async function createTodo(db, actor, input) {
       title,
       tagsParam(db, tags),
       jsonParam(db, data),
-      ownerDb(ownerOf(input.ownerId, actor.kind === "person" ? actor.personId : "shared")),
+      ownerDb(input.ownerId === "bot" || input.assignee === "bot" ? "shared" : ownerOf(input.ownerId, actor.kind === "person" ? actor.personId : "shared")),
       actor.kind === "bot" ? "bot" : "person",
       actor.kind === "person" ? actor.personId : null,
       actor.kind === "bot" ? actor.botId : null,
@@ -7294,7 +7300,9 @@ async function patchTodo(db, actor, id, input) {
     priority: input.priority != null ? priorityOf(input.priority) : todo.priority,
     dueDate: input.dueDate !== void 0 ? dateOf2(input.dueDate) : todo.dueDate,
     notes: input.notes != null ? cleanText7(input.notes, 240) : todo.notes,
-    snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf2(input.snoozedUntil) : todo.snoozedUntil
+    snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf2(input.snoozedUntil) : todo.snoozedUntil,
+    assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" || input.ownerId === "bruce" || input.ownerId === "summer" || input.ownerId === "shared" ? void 0 : data.assignee,
+    botLane: input.botLane === "approved" || input.botLane === "pending" || input.botLane === "none" ? input.botLane : input.assignee === "bot" || input.ownerId === "bot" ? "pending" : input.assignee != null || input.ownerId != null ? "none" : data.botLane
   };
   const status = typeof input.status === "string" ? input.status : todo.status;
   await db.run(
@@ -7304,7 +7312,7 @@ async function patchTodo(db, actor, id, input) {
       status,
       tagsParam(db, Array.isArray(input.tags) ? input.tags.map(String) : todo.tags),
       jsonParam(db, next),
-      ownerDb(ownerOf(input.ownerId, todo.ownerId)),
+      ownerDb(input.ownerId === "bot" || input.assignee === "bot" ? "shared" : ownerOf(input.ownerId ?? input.assignee, todo.ownerId)),
       nowIso(),
       id
     ]
@@ -7820,6 +7828,7 @@ function addDays6(isoDate, days) {
 function rangeDates(today, range) {
   if (range === "today") return [today];
   if (range === "tomorrow") return [addDays6(today, 1)];
+  if (range === "next3") return [addDays6(today, 1), addDays6(today, 2), addDays6(today, 3)];
   if (range === "horizon") return Array.from({ length: 56 }, (_, index) => addDays6(today, index + 7));
   return Array.from({ length: 7 }, (_, index) => addDays6(today, index));
 }
@@ -7850,7 +7859,7 @@ function dateOf3(value) {
   return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
 }
 function rangeOf(value) {
-  return value === "tomorrow" || value === "week" || value === "horizon" ? value : "today";
+  return value === "tomorrow" || value === "next3" || value === "week" || value === "horizon" ? value : "today";
 }
 async function ensureFamilyCalendar(db) {
   await db.exec(`

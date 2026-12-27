@@ -3,7 +3,8 @@ import { HeaderBanner } from './art'
 import { FinanceDeck } from './FinanceDeck'
 import { FreedomDeck } from './FreedomDeck'
 import { BuySellDeck } from './BuySellDeck'
-import { CalendarSheet } from './CalendarSheet'
+import { NextDaysSheet } from './NextDaysSheet'
+import { TodayHome } from './TodayHome'
 import { TripsDeck } from './TripsDeck'
 import { GroceryDeck } from './GroceryDeck'
 import { HealthcareDeck } from './HealthcareDeck'
@@ -12,7 +13,6 @@ import { MealDeck } from './MealDeck'
 import { Spotlight } from './Spotlight'
 import { TodosDeck } from './TodosDeck'
 import { WeatherCard } from './WeatherCard'
-import { WeekMode } from './WeekMode'
 import { api, type BoardState, type Dispatch, type PersonId, type SlotManifest, type SpotlightState, type WeatherState } from './api'
 import { readDeepLink, registerNativePush } from './native'
 import { SectionTitle } from './ui'
@@ -26,8 +26,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const [dispatches, setDispatches] = useState<Dispatch[]>([])
   const [brief, setBrief] = useState<{ briefDate: string; shortText: string; voice?: { script: string } } | null>(null)
   const [active, setActive] = useState('goals')
-  const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | 'calendar' | 'weather' | 'spotlight' | null>(null)
-  const [mode, setMode] = useState<'immediate' | 'week' | 'horizon'>('immediate')
+  const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | 'next3' | 'weather' | 'spotlight' | null>(null)
+  const [view, setView] = useState<'today' | 'todos' | 'modules' | 'money'>('today')
   const [menuOpen, setMenuOpen] = useState(false)
   const [burst, setBurst] = useState(false)
   const [error, setError] = useState('')
@@ -160,25 +160,26 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
         {menuOpen ? (
           <div className="header-menu">
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('brief') }}>Brief</button>
-            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('calendar') }}>Calendar</button>
+            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('next3') }}>Next 3 days</button>
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('hub') }}>Approvals {pending.length ? pending.length : ''}</button>
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('settings') }}>Settings</button>
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); onLock() }}>Lock</button>
           </div>
         ) : null}
-        <div className="mode-toggle" role="tablist" aria-label="Immediate, Week, or Horizon">
+        <div className="mode-toggle" role="tablist" aria-label="Today, to-dos, modules, or monthly money">
           {([
-            ['immediate', 'Immediate'],
-            ['week', 'Week'],
-            ['horizon', 'Horizon'],
+            ['today', 'Today'],
+            ['todos', 'To-Dos'],
+            ['modules', 'Modules'],
+            ['money', 'Monthly Money'],
           ] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={mode === id} className={mode === id ? 'on' : ''} onClick={() => setMode(id)}>
+            <button key={id} type="button" role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>
               {label}
             </button>
           ))}
         </div>
-        <nav className="jump-strip" aria-label="Slot jump strip" hidden={mode !== 'immediate'}>
-          {slots.map((slot) => (
+        <nav className="jump-strip" aria-label="Slot jump strip" hidden={view !== 'modules'}>
+          {slots.filter((slot) => slot.id !== 'retirement' && slot.id !== 'finance' && slot.id !== 'todos').map((slot) => (
             <button
               key={slot.id}
               type="button"
@@ -189,23 +190,54 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
             </button>
           ))}
         </nav>
-        {mode === 'immediate' ? (
+        {view === 'today' ? (
           <div className="status-badges">
             <button type="button" className="status-badge" onClick={() => setDrawer('weather')}>
               {weather?.todayWeather
                 ? `${weather.todayWeather.icon} ${weather.todayWeather.highF}° / ${weather.todayWeather.lowF}°`
                 : 'Weather'}
             </button>
-            <button type="button" className="status-badge" onClick={() => setDrawer('spotlight')}>
-              {spotlight ? `${spotlight.items.length} need a look` : 'Needs attention'}
+            <button type="button" className="status-badge" onClick={() => setDrawer('next3')}>
+              Next 3 days
             </button>
           </div>
         ) : null}
       </header>
 
-      {mode === 'week' || mode === 'horizon' ? <WeekMode range={mode} /> : null}
+      {view === 'today' ? (
+        <TodayHome person={person} dispatches={dispatches} onChanged={() => refresh()} onOpenNextDays={() => setDrawer('next3')} />
+      ) : null}
 
-      <div className="stage" hidden={mode !== 'immediate'}>
+      {view === 'todos' && slots.find((slot) => slot.id === 'todos') ? (
+        <div className="single-deck">
+          <TodosDeck
+            reloadToken={refreshKey}
+            slot={slots.find((slot) => slot.id === 'todos')!}
+            burst={burst}
+            dispatches={dispatches}
+            onChanged={async () => {
+              await refresh()
+            }}
+            onCelebrate={() => {
+              setBurst(true)
+              window.setTimeout(() => setBurst(false), 1200)
+            }}
+            onOpenHub={() => setDrawer('hub')}
+            onDemoAppointment={() => void api.demoAppointment().then(() => refresh()).then(() => setDrawer('hub'))}
+          />
+        </div>
+      ) : null}
+
+      {view === 'money' ? (
+        <div className="money-month">
+          {slots.find((slot) => slot.id === 'finance') ? <FinanceDeck slot={slots.find((slot) => slot.id === 'finance')!} /> : null}
+          {slots.find((slot) => slot.id === 'retirement') ? (
+            <FreedomDeck slot={slots.find((slot) => slot.id === 'retirement')!} onOpenTrips={() => { setView('modules'); jumpTo('vacation') }} />
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="stage" hidden={view !== 'modules'}>
         <button type="button" className="chevron left" aria-label="Previous slot" onClick={() => nudge(-1)}>
           ‹
         </button>
@@ -213,10 +245,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
           ›
         </button>
         <div className="deck-track" ref={trackRef}>
-          {slots.map((slot) =>
-            slot.id === 'finance' ? (
-              <FinanceDeck key={slot.id} slot={slot} />
-            ) : slot.id === 'groceries' ? (
+          {slots.filter((slot) => slot.id !== 'retirement' && slot.id !== 'finance' && slot.id !== 'todos').map((slot) =>
+            slot.id === 'groceries' ? (
               <GroceryDeck key={slot.id} slot={slot} />
             ) : slot.id === 'meals' ? (
               <MealDeck key={slot.id} slot={slot} />
@@ -226,27 +256,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
               <BuySellDeck key={slot.id} slot={slot} reloadToken={refreshKey} onChanged={() => refresh()} />
             ) : slot.id === 'vacation' ? (
               <TripsDeck key={slot.id} slot={slot} reloadToken={refreshKey} onChanged={() => refresh()} />
-            ) : slot.id === 'retirement' ? (
-              <FreedomDeck key={slot.id} slot={slot} onOpenTrips={() => jumpTo('vacation')} />
             ) : slot.id === 'healthcare' ? (
               <HealthcareDeck key={slot.id} slot={slot} reloadToken={refreshKey} />
-            ) : slot.id === 'todos' ? (
-              <TodosDeck
-                key={slot.id}
-                reloadToken={refreshKey}
-                slot={slot}
-                burst={burst}
-                dispatches={dispatches}
-                onChanged={async () => {
-                  await refresh()
-                }}
-                onCelebrate={() => {
-                  setBurst(true)
-                  window.setTimeout(() => setBurst(false), 1200)
-                }}
-                onOpenHub={() => setDrawer('hub')}
-                onDemoAppointment={() => void api.demoAppointment().then(() => refresh()).then(() => setDrawer('hub'))}
-              />
             ) : (
               <EmptyDeck key={slot.id} slot={slot} summary={board.summaries.find((s) => s.slotId === slot.id)?.headline} />
             ),
@@ -254,13 +265,13 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
         </div>
       </div>
 
-      <div className="dots" aria-label="Slot progress" hidden={mode !== 'immediate'}>
-        {slots.map((slot) => (
+      <div className="dots" aria-label="Slot progress" hidden={view !== 'modules'}>
+        {slots.filter((slot) => slot.id !== 'retirement' && slot.id !== 'finance' && slot.id !== 'todos').map((slot) => (
           <button key={slot.id} type="button" className={active === slot.id ? 'on' : ''} aria-label={slot.title} onClick={() => jumpTo(slot.id)} />
         ))}
       </div>
 
-      {drawer === 'calendar' ? <CalendarSheet onClose={() => setDrawer(null)} /> : null}
+      {drawer === 'next3' ? <NextDaysSheet onClose={() => setDrawer(null)} /> : null}
       {drawer === 'weather' ? (
         <div className="sheet-backdrop" onClick={() => setDrawer(null)}>
           <div className="sheet" onClick={(event) => event.stopPropagation()} role="dialog" aria-label="Weather and wilderness gear">

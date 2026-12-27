@@ -41,7 +41,7 @@ function dateOf(value: unknown): string | null {
 }
 
 function rangeOf(value: string | null): CalendarRange {
-  return value === 'tomorrow' || value === 'week' || value === 'horizon' ? value : 'today'
+  return value === 'tomorrow' || value === 'next3' || value === 'week' || value === 'horizon' ? value : 'today'
 }
 
 export async function ensureFamilyCalendar(db: Db): Promise<void> {

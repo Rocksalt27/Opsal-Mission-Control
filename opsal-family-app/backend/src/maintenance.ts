@@ -25,6 +25,8 @@ export type FamilyTodo = {
   status: string
   tags: string[]
   ownerId: TodoOwner
+  assignee: TodoOwner | 'bot'
+  botLane: 'none' | 'pending' | 'approved'
   priority: TodoPriority
   dueDate: string | null
   snoozedUntil: string | null
@@ -144,6 +146,8 @@ function todoFromRow(row: Record<string, unknown>): FamilyTodo {
     status: String(row.status),
     tags,
     ownerId: ownerOf(row.owner_id, 'shared'),
+    assignee: data.assignee === 'bot' ? 'bot' : ownerOf(row.owner_id, 'shared'),
+    botLane: data.botLane === 'approved' ? 'approved' : data.assignee === 'bot' ? 'pending' : 'none',
     priority: priorityOf(data.priority),
     dueDate: dateOf(data.dueDate),
     snoozedUntil: dateOf(data.snoozedUntil),
@@ -361,6 +365,8 @@ export async function createTodo(db: Db, actor: ModuleActor, input: Record<strin
     priority: priorityOf(input.priority),
     dueDate: dateOf(input.dueDate),
     notes: cleanText(input.notes, 240),
+    assignee: input.assignee === 'bot' || input.ownerId === 'bot' ? 'bot' : undefined,
+    botLane: input.assignee === 'bot' || input.ownerId === 'bot' ? 'pending' : undefined,
   }
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -370,7 +376,7 @@ export async function createTodo(db: Db, actor: ModuleActor, input: Record<strin
       title,
       tagsParam(db, tags),
       jsonParam(db, data),
-      ownerDb(ownerOf(input.ownerId, actor.kind === 'person' ? actor.personId : 'shared')),
+      ownerDb(input.ownerId === 'bot' || input.assignee === 'bot' ? 'shared' : ownerOf(input.ownerId, actor.kind === 'person' ? actor.personId : 'shared')),
       actor.kind === 'bot' ? 'bot' : 'person',
       actor.kind === 'person' ? actor.personId : null,
       actor.kind === 'bot' ? actor.botId : null,
@@ -405,6 +411,15 @@ export async function patchTodo(db: Db, actor: ModuleActor, id: string, input: R
     dueDate: input.dueDate !== undefined ? dateOf(input.dueDate) : todo.dueDate,
     notes: input.notes != null ? cleanText(input.notes, 240) : todo.notes,
     snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== undefined ? dateOf(input.snoozedUntil) : todo.snoozedUntil,
+    assignee: input.assignee === 'bot' || input.ownerId === 'bot' ? 'bot' : input.assignee === 'bruce' || input.assignee === 'summer' || input.assignee === 'shared' || input.ownerId === 'bruce' || input.ownerId === 'summer' || input.ownerId === 'shared' ? undefined : data.assignee,
+    botLane:
+      input.botLane === 'approved' || input.botLane === 'pending' || input.botLane === 'none'
+        ? input.botLane
+        : input.assignee === 'bot' || input.ownerId === 'bot'
+          ? 'pending'
+          : input.assignee != null || input.ownerId != null
+            ? 'none'
+            : data.botLane,
   }
   const status = typeof input.status === 'string' ? input.status : todo.status
   await db.run(
@@ -414,7 +429,7 @@ export async function patchTodo(db: Db, actor: ModuleActor, id: string, input: R
       status,
       tagsParam(db, Array.isArray(input.tags) ? input.tags.map(String) : todo.tags),
       jsonParam(db, next),
-      ownerDb(ownerOf(input.ownerId, todo.ownerId)),
+      ownerDb(input.ownerId === 'bot' || input.assignee === 'bot' ? 'shared' : ownerOf(input.ownerId ?? input.assignee, todo.ownerId)),
       nowIso(),
       id,
     ],

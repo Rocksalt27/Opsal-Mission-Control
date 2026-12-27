@@ -39,11 +39,11 @@ export function TodosDeck({
   onDemoAppointment: () => void
 }) {
   const [state, setState] = useState<TodosMaintenanceState | null>(null)
-  const [tab, setTab] = useState<'todos' | 'maintenance' | 'calendar'>('todos')
-  const [filter, setFilter] = useState<'all' | 'open' | 'bruce' | 'summer' | 'shared'>('open')
+  const [tab, setTab] = useState<'todos' | 'maintenance'>('todos')
+  const [filter, setFilter] = useState<'all' | 'open' | 'bruce' | 'summer' | 'shared' | 'bot'>('open')
   const [draft, setDraft] = useState('')
   const [draftTags, setDraftTags] = useState<string[]>([])
-  const [owner, setOwner] = useState<'bruce' | 'summer' | 'shared'>('shared')
+  const [owner, setOwner] = useState<'bruce' | 'summer' | 'shared' | 'bot'>('shared')
   const [priority, setPriority] = useState<'high' | 'normal' | 'low'>('normal')
   const [dueDate, setDueDate] = useState('')
   const [assetName, setAssetName] = useState('')
@@ -69,7 +69,8 @@ export function TodosDeck({
   const todos = (state?.todos ?? []).filter((todo) => {
     const snoozed = Boolean(todo.snoozedUntil && state && todo.snoozedUntil > state.today && todo.status !== 'done')
     if (filter === 'open' && (todo.status === 'done' || snoozed)) return false
-    if (filter === 'bruce' || filter === 'summer' || filter === 'shared') return todo.ownerId === filter
+    if (filter === 'bot') return todo.assignee === 'bot'
+    if (filter === 'bruce' || filter === 'summer' || filter === 'shared') return todo.assignee !== 'bot' && todo.ownerId === filter
     return true
   })
   const openCount = state?.todos.filter((todo) => todo.status !== 'done').length ?? 0
@@ -95,9 +96,9 @@ export function TodosDeck({
       </div>
 
       <div className="bucket-tabs">
-        {(['todos', 'maintenance', 'calendar'] as const).map((id) => (
+        {(['todos', 'maintenance'] as const).map((id) => (
           <button key={id} type="button" className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
-            {id === 'todos' ? 'To-Dos' : id === 'maintenance' ? 'Maintenance' : 'Calendar Sync'}
+            {id === 'todos' ? 'To-Dos' : 'Maintenance'}
           </button>
         ))}
       </div>
@@ -105,7 +106,7 @@ export function TodosDeck({
       {tab === 'todos' ? (
         <>
           <div className="bucket-tabs">
-            {(['open', 'all', 'bruce', 'summer', 'shared'] as const).map((id) => (
+            {(['open', 'all', 'bruce', 'summer', 'shared', 'bot'] as const).map((id) => (
               <button key={id} type="button" className={filter === id ? 'on' : ''} onClick={() => setFilter(id)}>
                 {id}
               </button>
@@ -135,7 +136,7 @@ export function TodosDeck({
                     </button>
                     <span className="check-copy">
                       <em>
-                        {todo.ownerId} · {todo.priority}
+                        {todo.assignee === 'bot' ? 'bot one-shot' : todo.ownerId} · {todo.priority}
                         {todo.dueDate ? ` · due ${todo.dueDate}` : ''}
                         {todo.snoozedUntil && state && todo.snoozedUntil > state.today ? ` · snoozed until ${todo.snoozedUntil}` : ''}
                         {todo.module ? ` · ${todo.module}` : ''}
@@ -143,6 +144,15 @@ export function TodosDeck({
                       <span>{todo.title}</span>
                       {todo.maintenanceBadge ? <i className="maint-badge">Maintenance</i> : null}
                     </span>
+                    {todo.status !== 'done' ? (
+                      <span className="owner-pick">
+                        {(['bruce', 'summer', 'bot'] as const).map((id) => (
+                          <button key={id} type="button" className="ghost-btn" onClick={() => void api.patchFamilyTodo(todo.id, { assignee: id, ownerId: id === 'bot' ? 'shared' : id }).then(() => refreshAndNotify())}>
+                            {id === 'bot' ? 'Bot' : id === 'bruce' ? 'Bruce' : 'Summer'}
+                          </button>
+                        ))}
+                      </span>
+                    ) : null}
                     {todo.status !== 'done' ? (
                       todo.snoozedUntil && state && todo.snoozedUntil > state.today ? (
                         <button
@@ -169,7 +179,7 @@ export function TodosDeck({
               event.preventDefault()
               if (!draft.trim()) return
               void api
-                .createFamilyTodo({ title: draft.trim(), tags: draftTags, ownerId: owner, priority, dueDate: dueDate || null })
+                .createFamilyTodo({ title: draft.trim(), tags: draftTags, ownerId: owner === 'bot' ? 'shared' : owner, assignee: owner, priority, dueDate: dueDate || null })
                 .then(async () => {
                   const sold = draftTags.includes('sell')
                   setDraft('')
@@ -194,9 +204,9 @@ export function TodosDeck({
               ))}
             </div>
             <div className="owner-pick">
-              {(['bruce', 'summer', 'shared'] as const).map((id) => (
+              {(['bruce', 'summer', 'shared', 'bot'] as const).map((id) => (
                 <button key={id} type="button" className={owner === id ? 'on' : ''} onClick={() => setOwner(id)}>
-                  {id === 'bruce' ? 'Bruce' : id === 'summer' ? 'Summer' : 'Shared'}
+                  {id === 'bruce' ? 'Bruce' : id === 'summer' ? 'Summer' : id === 'bot' ? 'Bot' : 'Shared'}
                 </button>
               ))}
             </div>
@@ -281,47 +291,6 @@ export function TodosDeck({
             </button>
           </form>
         </>
-      ) : null}
-
-      {tab === 'calendar' && state ? (
-        <article className="rewards-card">
-          <p className="kicker">Shared family Google Calendar</p>
-          <h3>Maintenance calendar sync</h3>
-          <p className="note">Queue a dated task for Boss Bot or Chief Bot, mark it synced, or download the .ics feed.</p>
-          <button
-            type="button"
-            className="solid-btn"
-            onClick={() =>
-              void api.maintenanceIcs().then((ics) => {
-                const blob = new Blob([ics], { type: 'text/calendar' })
-                const url = URL.createObjectURL(blob)
-                const link = document.createElement('a')
-                link.href = url
-                link.download = 'opsal-maintenance.ics'
-                link.click()
-                URL.revokeObjectURL(url)
-              })
-            }
-          >
-            Download .ics feed
-          </button>
-          {state.calendar.map((item) => (
-            <article className="kid-sheet" key={item.id}>
-              <h3>{item.title}</h3>
-              <p>
-                {item.date} · {item.calendarSyncStatus === 'queued_for_calendar' ? 'calendar queued' : item.calendarSyncStatus.replaceAll('_', ' ')}
-              </p>
-              <div className="owner-pick">
-                <button type="button" className="ghost-btn" onClick={() => void api.syncMaintenanceCalendar(item.id, 'queued_for_calendar').then(() => refreshAndNotify())}>
-                  Queue calendar sync
-                </button>
-                <button type="button" className="solid-btn" onClick={() => void api.syncMaintenanceCalendar(item.id, 'synced').then(() => refreshAndNotify())}>
-                  Mark synced
-                </button>
-              </div>
-            </article>
-          ))}
-        </article>
       ) : null}
 
       {markLive.length ? (
