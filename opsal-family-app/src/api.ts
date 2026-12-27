@@ -350,6 +350,11 @@ export type FamilyTodo = {
   timeframe: string
   module: string | null
   moduleId: string | null
+  durationMinutes: 5 | 15 | 30 | 60 | 120
+  helperBot: string | null
+  dailyTop: boolean
+  link: string | null
+  imageUrl: string | null
 }
 
 export type MaintenanceItem = {
@@ -612,7 +617,8 @@ export const api = {
   completeFamilyTodo: (id: string) => req(`/api/todos/${id}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   patchFamilyTodo: (id: string, patch: Record<string, unknown>) =>
     req(`/api/todos/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
-  snoozeFamilyTodo: (id: string) => req(`/api/todos/${id}/snooze`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  snoozeFamilyTodo: (id: string, until?: string) =>
+    req(`/api/todos/${id}/snooze`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(until ? { until } : {}) }),
   createMaintenance: (input: Record<string, unknown>) =>
     req('/api/maintenance/items', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   completeMaintenance: (id: string) => req(`/api/maintenance/items/${id}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),

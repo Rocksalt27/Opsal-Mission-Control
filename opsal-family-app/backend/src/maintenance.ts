@@ -16,6 +16,15 @@ import { json } from './auth.ts'
 import type { Db } from './db.ts'
 import { jsonParam } from './db.ts'
 import { ingestEvent } from './hub.ts'
+import {
+  durationOf,
+  helperBotOf,
+  httpUrlOf,
+  smartDefaults,
+  timeframeFromDue,
+  type HelperBotId,
+  type TodoDuration,
+} from '../../shared/todo-triage.ts'
 import { actorLabel, authorizeModuleActor, parseJsonBody, readModuleBody, type ModuleActor } from './module-auth.ts'
 import { asArray, nowIso, parseJson, todayInPt, uuid } from './util.ts'
 
@@ -36,6 +45,11 @@ export type FamilyTodo = {
   timeframe: string
   module: string | null
   moduleId: string | null
+  durationMinutes: TodoDuration
+  helperBot: HelperBotId | null
+  dailyTop: boolean
+  link: string | null
+  imageUrl: string | null
   createdAt: string
   updatedAt: string
 }
@@ -117,6 +131,7 @@ function ownerDb(owner: TodoOwner): string | null {
 }
 
 function priorityOf(value: unknown): TodoPriority {
+  if (value === 'medium') return 'normal'
   return value === 'high' || value === 'low' || value === 'normal' ? value : 'normal'
 }
 
@@ -157,6 +172,11 @@ function todoFromRow(row: Record<string, unknown>): FamilyTodo {
     timeframe: typeof data.timeframe === 'string' ? data.timeframe : 'other',
     module: typeof data.module === 'string' ? data.module : null,
     moduleId: typeof data.moduleId === 'string' ? data.moduleId : null,
+    durationMinutes: durationOf(data.durationMinutes),
+    helperBot: helperBotOf(data.helperBot),
+    dailyTop: data.dailyTop === true,
+    link: httpUrlOf(data.link),
+    imageUrl: httpUrlOf(data.imageUrl),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
   }
@@ -361,12 +381,22 @@ export async function createTodo(db: Db, actor: ModuleActor, input: Record<strin
   const id = uuid()
   const at = nowIso()
   const tags = Array.isArray(input.tags) ? input.tags.map(String) : []
+  const defaults = smartDefaults(title, actor.kind === 'person' ? actor.personId : 'bruce')
+  const dueDate = dateOf(input.dueDate)
+  const assigneeBot = input.assignee === 'bot' || input.ownerId === 'bot' || (input.assignee == null && input.ownerId == null && defaults.assignee === 'bot')
   const data = {
-    priority: priorityOf(input.priority),
-    dueDate: dateOf(input.dueDate),
-    notes: cleanText(input.notes, 240),
-    assignee: input.assignee === 'bot' || input.ownerId === 'bot' ? 'bot' : undefined,
-    botLane: input.assignee === 'bot' || input.ownerId === 'bot' ? 'pending' : undefined,
+    priority: input.priority != null ? priorityOf(input.priority) : defaults.priority,
+    dueDate,
+    notes: cleanText(input.notes, 500),
+    assignee: assigneeBot ? 'bot' : undefined,
+    botLane: assigneeBot ? 'pending' : undefined,
+    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : defaults.durationMinutes,
+    helperBot: input.helperBot !== undefined ? helperBotOf(input.helperBot) : defaults.helperBot,
+    dailyTop: false,
+    link: httpUrlOf(input.link),
+    imageUrl: httpUrlOf(input.imageUrl),
+    timeframe: typeof input.timeframe === 'string' ? input.timeframe : dueDate ? timeframeFromDue(dueDate, todayInPt()) : defaults.timeframe,
+    module: typeof input.module === 'string' ? input.module : defaults.module,
   }
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -376,7 +406,11 @@ export async function createTodo(db: Db, actor: ModuleActor, input: Record<strin
       title,
       tagsParam(db, tags),
       jsonParam(db, data),
-      ownerDb(input.ownerId === 'bot' || input.assignee === 'bot' ? 'shared' : ownerOf(input.ownerId, actor.kind === 'person' ? actor.personId : 'shared')),
+      ownerDb(
+        assigneeBot
+          ? 'shared'
+          : ownerOf(input.ownerId ?? (input.assignee === 'bruce' || input.assignee === 'summer' || input.assignee === 'shared' ? input.assignee : defaults.assignee), actor.kind === 'person' ? actor.personId : 'shared'),
+      ),
       actor.kind === 'bot' ? 'bot' : 'person',
       actor.kind === 'person' ? actor.personId : null,
       actor.kind === 'bot' ? actor.botId : null,
@@ -405,11 +439,22 @@ export async function patchTodo(db: Db, actor: ModuleActor, id: string, input: R
   if (!current) return { error: 'not_found', status: 404 }
   const todo = todoFromRow(current)
   const data = parseJson<Record<string, unknown>>(current.data, {})
+  if (input.dailyTop === true && !todo.dailyTop) {
+    const pinned = (await db.query("SELECT data FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL AND status != 'done'")).filter((row) => parseJson<Record<string, unknown>>(row.data, {}).dailyTop === true)
+    if (pinned.length >= 3) return { error: 'daily_top_full', status: 409 }
+  }
   const next = {
     ...data,
     priority: input.priority != null ? priorityOf(input.priority) : todo.priority,
     dueDate: input.dueDate !== undefined ? dateOf(input.dueDate) : todo.dueDate,
-    notes: input.notes != null ? cleanText(input.notes, 240) : todo.notes,
+    notes: input.notes != null ? cleanText(input.notes, 500) : todo.notes,
+    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : todo.durationMinutes,
+    helperBot: input.helperBot !== undefined ? helperBotOf(input.helperBot) : todo.helperBot,
+    dailyTop: input.dailyTop === true ? true : input.dailyTop === false ? false : todo.dailyTop,
+    link: input.link !== undefined ? httpUrlOf(input.link) : todo.link,
+    imageUrl: input.imageUrl !== undefined ? httpUrlOf(input.imageUrl) : todo.imageUrl,
+    timeframe: typeof input.timeframe === 'string' ? input.timeframe : todo.timeframe,
+    module: input.module !== undefined ? (typeof input.module === 'string' ? input.module : null) : todo.module,
     snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== undefined ? dateOf(input.snoozedUntil) : todo.snoozedUntil,
     assignee: input.assignee === 'bot' || input.ownerId === 'bot' ? 'bot' : input.assignee === 'bruce' || input.assignee === 'summer' || input.assignee === 'shared' || input.ownerId === 'bruce' || input.ownerId === 'summer' || input.ownerId === 'shared' ? undefined : data.assignee,
     botLane:

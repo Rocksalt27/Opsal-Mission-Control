@@ -6996,6 +6996,65 @@ init_audit();
 init_auth();
 init_db();
 init_hub();
+
+// shared/todo-triage.ts
+var TODO_DURATIONS = [5, 15, 30, 60, 120];
+var HELPER_BOTS = [
+  { id: "chief-bot", label: "Chief Bot" },
+  { id: "summer-boss-bot", label: "Boss Bot" },
+  { id: "meal-bot", label: "Meal Bot" },
+  { id: "ramit", label: "Ramit Bot" },
+  { id: "homeschool", label: "Homeschool Bot" }
+];
+function durationOf(value, fallback = 15) {
+  const next = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return TODO_DURATIONS.includes(next) ? next : fallback;
+}
+function helperBotOf(value) {
+  return HELPER_BOTS.some((bot) => bot.id === value) ? value : null;
+}
+function httpUrlOf(value) {
+  if (typeof value !== "string") return null;
+  const trimmed2 = value.trim();
+  if (!/^https?:\/\//i.test(trimmed2)) return null;
+  return trimmed2.slice(0, 500);
+}
+function smartDefaults(title, person = "bruce") {
+  const text = title.toLowerCase();
+  if (/\b(call|appointment|refund|research|book)\b/.test(text)) {
+    return { assignee: "bot", helperBot: "chief-bot", durationMinutes: 15, priority: "high", timeframe: "today", module: null };
+  }
+  if (/\b(meal|dinner|lunch|breakfast|cook|recipe)\b/.test(text)) {
+    return { assignee: person, helperBot: "meal-bot", durationMinutes: 30, priority: "normal", timeframe: "today", module: "meals" };
+  }
+  if (/\b(grocery|groceries|costco|milk)\b/.test(text)) {
+    return { assignee: "shared", helperBot: null, durationMinutes: 30, priority: "normal", timeframe: "this_week", module: "groceries" };
+  }
+  if (/\b(budget|bill|money|ramit)\b/.test(text)) {
+    return { assignee: "bot", helperBot: "ramit", durationMinutes: 15, priority: "normal", timeframe: "this_week", module: "finance" };
+  }
+  if (/\b(homeschool|lesson|worksheet)\b/.test(text)) {
+    return { assignee: "summer", helperBot: "homeschool", durationMinutes: 30, priority: "normal", timeframe: "this_week", module: "homeschool" };
+  }
+  if (/\b(filter|hvac|oil|tire|gutter|maintenance)\b/.test(text)) {
+    return { assignee: "bruce", helperBot: null, durationMinutes: 60, priority: "normal", timeframe: "this_week", module: "maintenance" };
+  }
+  if (/\b(sell|marketplace|listing)\b/.test(text)) {
+    return { assignee: "shared", helperBot: null, durationMinutes: 15, priority: "high", timeframe: "today", module: "buysell" };
+  }
+  return { assignee: "shared", helperBot: null, durationMinutes: 15, priority: "normal", timeframe: "this_week", module: null };
+}
+function timeframeFromDue(dueDate, today) {
+  if (!dueDate) return "someday";
+  if (dueDate <= today) return "today";
+  if (dueDate <= addDays4(today, 7)) return "this_week";
+  if (dueDate <= `${today.slice(0, 4)}-12-31`) return "before_dec_31";
+  if (dueDate.slice(5, 7) === "01") return "january";
+  if (dueDate.slice(5, 7) === "02" || dueDate.slice(5, 7) === "03") return "feb_march";
+  return "someday";
+}
+
+// backend/src/maintenance.ts
 init_module_auth();
 init_util();
 var BOT_WRITERS9 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance"]);
@@ -7023,6 +7082,7 @@ function ownerDb(owner) {
   return owner === "shared" ? null : owner;
 }
 function priorityOf(value) {
+  if (value === "medium") return "normal";
   return value === "high" || value === "low" || value === "normal" ? value : "normal";
 }
 function categoryOf(value) {
@@ -7058,6 +7118,11 @@ function todoFromRow(row) {
     timeframe: typeof data.timeframe === "string" ? data.timeframe : "other",
     module: typeof data.module === "string" ? data.module : null,
     moduleId: typeof data.moduleId === "string" ? data.moduleId : null,
+    durationMinutes: durationOf(data.durationMinutes),
+    helperBot: helperBotOf(data.helperBot),
+    dailyTop: data.dailyTop === true,
+    link: httpUrlOf(data.link),
+    imageUrl: httpUrlOf(data.imageUrl),
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at)
   };
@@ -7252,12 +7317,22 @@ async function createTodo(db, actor, input) {
   const id = uuid();
   const at = nowIso();
   const tags = Array.isArray(input.tags) ? input.tags.map(String) : [];
+  const defaults = smartDefaults(title, actor.kind === "person" ? actor.personId : "bruce");
+  const dueDate = dateOf2(input.dueDate);
+  const assigneeBot = input.assignee === "bot" || input.ownerId === "bot" || input.assignee == null && input.ownerId == null && defaults.assignee === "bot";
   const data = {
-    priority: priorityOf(input.priority),
-    dueDate: dateOf2(input.dueDate),
-    notes: cleanText7(input.notes, 240),
-    assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : void 0,
-    botLane: input.assignee === "bot" || input.ownerId === "bot" ? "pending" : void 0
+    priority: input.priority != null ? priorityOf(input.priority) : defaults.priority,
+    dueDate,
+    notes: cleanText7(input.notes, 500),
+    assignee: assigneeBot ? "bot" : void 0,
+    botLane: assigneeBot ? "pending" : void 0,
+    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : defaults.durationMinutes,
+    helperBot: input.helperBot !== void 0 ? helperBotOf(input.helperBot) : defaults.helperBot,
+    dailyTop: false,
+    link: httpUrlOf(input.link),
+    imageUrl: httpUrlOf(input.imageUrl),
+    timeframe: typeof input.timeframe === "string" ? input.timeframe : dueDate ? timeframeFromDue(dueDate, todayInPt()) : defaults.timeframe,
+    module: typeof input.module === "string" ? input.module : defaults.module
   };
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -7267,7 +7342,9 @@ async function createTodo(db, actor, input) {
       title,
       tagsParam(db, tags),
       jsonParam(db, data),
-      ownerDb(input.ownerId === "bot" || input.assignee === "bot" ? "shared" : ownerOf(input.ownerId, actor.kind === "person" ? actor.personId : "shared")),
+      ownerDb(
+        assigneeBot ? "shared" : ownerOf(input.ownerId ?? (input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" ? input.assignee : defaults.assignee), actor.kind === "person" ? actor.personId : "shared")
+      ),
       actor.kind === "bot" ? "bot" : "person",
       actor.kind === "person" ? actor.personId : null,
       actor.kind === "bot" ? actor.botId : null,
@@ -7295,11 +7372,22 @@ async function patchTodo(db, actor, id, input) {
   if (!current) return { error: "not_found", status: 404 };
   const todo = todoFromRow(current);
   const data = parseJson(current.data, {});
+  if (input.dailyTop === true && !todo.dailyTop) {
+    const pinned = (await db.query("SELECT data FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL AND status != 'done'")).filter((row) => parseJson(row.data, {}).dailyTop === true);
+    if (pinned.length >= 3) return { error: "daily_top_full", status: 409 };
+  }
   const next = {
     ...data,
     priority: input.priority != null ? priorityOf(input.priority) : todo.priority,
     dueDate: input.dueDate !== void 0 ? dateOf2(input.dueDate) : todo.dueDate,
-    notes: input.notes != null ? cleanText7(input.notes, 240) : todo.notes,
+    notes: input.notes != null ? cleanText7(input.notes, 500) : todo.notes,
+    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : todo.durationMinutes,
+    helperBot: input.helperBot !== void 0 ? helperBotOf(input.helperBot) : todo.helperBot,
+    dailyTop: input.dailyTop === true ? true : input.dailyTop === false ? false : todo.dailyTop,
+    link: input.link !== void 0 ? httpUrlOf(input.link) : todo.link,
+    imageUrl: input.imageUrl !== void 0 ? httpUrlOf(input.imageUrl) : todo.imageUrl,
+    timeframe: typeof input.timeframe === "string" ? input.timeframe : todo.timeframe,
+    module: input.module !== void 0 ? typeof input.module === "string" ? input.module : null : todo.module,
     snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf2(input.snoozedUntil) : todo.snoozedUntil,
     assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" || input.ownerId === "bruce" || input.ownerId === "summer" || input.ownerId === "shared" ? void 0 : data.assignee,
     botLane: input.botLane === "approved" || input.botLane === "pending" || input.botLane === "none" ? input.botLane : input.assignee === "bot" || input.ownerId === "bot" ? "pending" : input.assignee != null || input.ownerId != null ? "none" : data.botLane

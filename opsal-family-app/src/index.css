@@ -405,14 +405,17 @@ button { cursor: pointer; }
 .today-block, .horizon-block { scroll-margin-top: 8px; }
 .today-home, .single-deck, .money-month {
   grid-row: 2;
+  min-width: 0;
   min-height: 0;
   overflow: auto;
   padding: 12px 14px 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
 }
 .today-hero, .today-card {
+  min-width: 0;
   border-radius: 22px;
   padding: 16px;
   background: rgba(255, 255, 255, 0.06);
@@ -1286,7 +1289,35 @@ button { cursor: pointer; }
 .freedom-fill { display: block; height: 100%; border-radius: inherit; }
 .freedom-fill.ten { background: linear-gradient(90deg, #818cf8, #c4b5fd); }
 .freedom-fill.year { background: linear-gradient(90deg, #34d399, #a7f3d0); }
-.todo-card { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+.todo-card { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; margin-bottom: 10px; }
+.todo-form textarea, .todo-form input[type='date'] {
+  width: 100%;
+  min-height: 64px;
+  border: 1px solid var(--line);
+  background: rgba(0,0,0,0.25);
+  color: white;
+  border-radius: 14px;
+  padding: 12px;
+}
+.todo-form input[type='date'] { min-height: 0; }
+button.fit-todo {
+  border: 0;
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.08);
+  color: white;
+  text-align: left;
+  font-weight: 800;
+}
+.todo-card .ghost-btn { min-height: 36px; padding: 6px 10px; }
+.todo-image { display: block; max-width: 100%; border-radius: 12px; margin-top: 6px; }
+.top-three { display: grid; gap: 8px; }
+.imminent-strip p {
+  margin: 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .todo-card .owner-pick, .todo-card > .ghost-btn { grid-column: 1 / -1; }
 .health-template {
   margin: 10px 0;

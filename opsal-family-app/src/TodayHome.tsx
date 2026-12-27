@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { fitsWindow, freeWindows } from '../shared/today-view'
+import { fitsDuration, isImminent } from '../shared/todo-triage'
+import { freeWindows } from '../shared/today-view'
 import {
   api,
   type Dispatch,
@@ -48,7 +49,19 @@ export function TodayHome({
   const todayMeals = meals?.days.find((day) => day.date === meals.today)?.meals ?? meals?.days[0]?.meals ?? []
   const openGroceries = (groceries?.items ?? []).filter((item) => !item.checked)
   const deliveryStores = (groceries?.stores ?? []).filter((store) => store.fulfillment === 'delivery' && store.openCount > 0)
-  const fitTodos = todos.filter((todo) => todo.status !== 'done' && (!todo.dueDate || todo.dueDate <= (calendar?.today ?? '')) && fitsWindow(20, windows))
+  const today = calendar?.today ?? ''
+  const imminent = todos
+    .filter((todo) => isImminent(todo, today))
+    .sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
+    .slice(0, 7)
+  const longestWindow = windows.reduce((max, window) => Math.max(max, window.minutes), 0)
+  const fitTodos = todos.filter(
+    (todo) =>
+      todo.status !== 'done' &&
+      !(todo.snoozedUntil && todo.snoozedUntil > today) &&
+      (!todo.dueDate || todo.dueDate <= today || todo.timeframe === 'today' || todo.dailyTop) &&
+      fitsDuration(todo.durationMinutes || 15, longestWindow),
+  )
   const underway = dispatches.filter((dispatch) => ['queued', 'dispatched', 'in_progress', 'approved'].includes(dispatch.status))
   const pending = dispatches.filter((dispatch) => dispatch.status === 'awaiting_approval')
   const botTodos = todos.filter((todo) => todo.assignee === 'bot' && todo.status !== 'done')
@@ -101,6 +114,17 @@ export function TodayHome({
         ))}
       </article>
 
+      {imminent.length ? (
+        <article className="today-card imminent-strip">
+          <h3>Needs attention</h3>
+          {imminent.map((todo) => (
+            <p key={todo.id}>
+              {todo.dueDate && todo.dueDate < today ? 'Overdue' : todo.dueDate === today ? 'Today' : 'This week'} · {todo.title}
+            </p>
+          ))}
+        </article>
+      ) : null}
+
       <article className="today-card">
         <h3>Open time</h3>
         {windows.length === 0 ? <p className="note">No open half-hour between 8 and 6.</p> : null}
@@ -111,7 +135,7 @@ export function TodayHome({
         ))}
         {fitTodos.slice(0, 4).map((todo) => (
           <button key={todo.id} type="button" className="fit-todo" onClick={() => void api.completeFamilyTodo(todo.id).then(() => refresh()).then(() => onChanged())}>
-            Fits now · {todo.title}
+            Fits now · {todo.durationMinutes >= 60 ? `${todo.durationMinutes / 60}h` : `${todo.durationMinutes}m`} · {todo.title}
           </button>
         ))}
       </article>

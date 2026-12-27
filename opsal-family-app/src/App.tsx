@@ -213,6 +213,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
           <TodosDeck
             reloadToken={refreshKey}
             slot={slots.find((slot) => slot.id === 'todos')!}
+            person={person}
             burst={burst}
             dispatches={dispatches}
             onChanged={async () => {
