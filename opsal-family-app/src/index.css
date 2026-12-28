@@ -1,10 +1,10 @@
 :root {
-  --bg: #100818;
-  --bg-2: #1a0d2c;
-  --ink: #f8f1ff;
-  --muted: #c4b5d8;
-  --card: rgba(255, 255, 255, 0.08);
-  --line: rgba(255, 255, 255, 0.12);
+  --bg: #f7f6f3;
+  --bg-2: #ffffff;
+  --ink: #1c1c1a;
+  --muted: #5f5e5a;
+  --card: #ffffff;
+  --line: #e4e1da;
   --coral: #fb7185;
   --rose: #e11d48;
   --emerald: #34d399;
@@ -29,11 +29,7 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; width: 100%; max-width: 100%; overflow-x: hidden; }
 body {
-  background:
-    radial-gradient(1200px 500px at 10% -10%, #4c1d95 0%, transparent 55%),
-    radial-gradient(900px 400px at 100% 0%, #9d174d 0%, transparent 50%),
-    radial-gradient(800px 500px at 50% 120%, #0f766e 0%, transparent 45%),
-    var(--bg);
+  background: var(--bg);
   overflow: hidden;
 }
 
@@ -1397,4 +1393,71 @@ button.fit-todo {
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+}
+
+/* Bright-only shell. Dark surfaces from the earlier board are overridden here. */
+.command-bar, .sheet, .lock-card, .deck, .today-card, .today-hero, .rewards-card, .kid-sheet {
+  background: #fff !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+}
+.command-bar { background: rgba(247, 246, 243, 0.96) !important; }
+.deck, .deck.coral, .deck.emerald, .deck.amber, .deck.sky, .deck.sunset, .deck.violet, .deck.teal, .deck.indigo {
+  background: #fff !important;
+}
+h1, h2, h3, p, span, label, strong, em, small, a { color: inherit; }
+.note, .kicker, .caption, .lock-copy, .brand-copy p { color: var(--muted) !important; }
+button, .ghost-btn, .solid-btn, .person-chip, .mode-toggle button, .status-badge, .jump-pill {
+  color: var(--ink);
+}
+.solid-btn, .mode-toggle button.on, .person-chip {
+  background: #1c1c1a !important;
+  color: #fff !important;
+}
+.ghost-btn, .mode-toggle button, .status-badge, .owner-pick button, .bucket-tabs button {
+  background: #f1efe9 !important;
+  color: var(--ink) !important;
+}
+input, textarea, select {
+  background: #fff !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+}
+.swipe-track {
+  grid-row: 2;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  min-height: 0;
+}
+.swipe-panel {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  scroll-snap-align: start;
+}
+.swipe-panel .today-home, .swipe-panel .money-month, .swipe-panel .deck {
+  height: auto;
+  min-height: 100%;
+}
+.todo-card { grid-template-columns: 28px 28px minmax(0, 1fr); }
+.check-box.is-picked { background: #1c1c1a; color: #fff; }
+.battle-head, .lesson-row, .suggestion-chip, .battle-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.battle-row { justify-content: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.suggestion-chip small { display: block; color: var(--muted); }
+.needs-attention { background: #fff4e8; color: #9a3412; }
+
+@media print {
+  body, .app, .swipe-track, .swipe-panel { background: #fff !important; overflow: visible !important; height: auto !important; }
+  .command-bar, .no-print, .swipe-panel[data-screen="money"], .swipe-panel[data-screen="todos"], .today-card:not(.battle-print), .today-hero { display: none !important; }
+  .battle-print { display: block !important; border: 0 !important; }
+  .battle-row { break-inside: avoid; }
 }

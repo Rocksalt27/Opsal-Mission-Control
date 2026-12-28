@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { addDays } from '../shared/maintenance'
-import { batchOf, HELPER_BOTS, MODULE_TAGS, smartDefaults, TIMEFRAME_BUCKETS, TODO_DURATIONS } from '../shared/todo-triage'
-import { api, type Dispatch, type FamilyTodo, type MaintenanceItem, type PersonId, type SlotManifest, type TodosMaintenanceState } from './api'
+import { batchOf, HELPER_BOTS, KIDS, MODULE_TAGS, TIMEFRAME_BUCKETS, TODO_DURATIONS, TODO_SCOPES } from '../shared/todo-triage'
+import { api, type Dispatch, type FamilyTodo, type MaintenanceItem, type SlotManifest, type TodosMaintenanceState } from './api'
 import { Confetti, ProgressRing, SectionTitle } from './ui'
 
 const CATEGORIES = [
@@ -23,7 +23,6 @@ function priorityLabel(priority: FamilyTodo['priority']): string {
 
 export function TodosDeck({
   slot,
-  person,
   burst,
   dispatches,
   reloadToken,
@@ -33,7 +32,6 @@ export function TodosDeck({
   onDemoAppointment,
 }: {
   slot: SlotManifest
-  person: PersonId
   burst: boolean
   dispatches: Dispatch[]
   reloadToken?: number
@@ -56,13 +54,14 @@ export function TodosDeck({
   const [link, setLink] = useState('')
   const [imageUrl, setImageUrl] = useState('')
   const [dueDate, setDueDate] = useState('')
-  const [owner, setOwner] = useState<'bruce' | 'summer' | 'shared' | 'bot'>('shared')
+  const [owner, setOwner] = useState<FamilyTodo['assignee']>('shared')
+  const [scope, setScope] = useState<FamilyTodo['scope']>('one-shot')
+  const [picked, setPicked] = useState<string[]>([])
   const [priority, setPriority] = useState<'high' | 'normal' | 'low'>('normal')
   const [duration, setDuration] = useState<FamilyTodo['durationMinutes']>(15)
   const [helperBot, setHelperBot] = useState('')
   const [moduleTag, setModuleTag] = useState('')
-  const [timeframe, setTimeframe] = useState('this_week')
-  const [touched, setTouched] = useState(false)
+  const [timeframe, setTimeframe] = useState('soon')
   const [snoozeFor, setSnoozeFor] = useState<string | null>(null)
   const [snoozeDate, setSnoozeDate] = useState('')
   const [error, setError] = useState('')
@@ -82,17 +81,6 @@ export function TodosDeck({
   useEffect(() => {
     void refresh().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not load to-dos'))
   }, [reloadToken])
-
-  useEffect(() => {
-    if (touched || !draft.trim()) return
-    const defaults = smartDefaults(draft, person)
-    setOwner(defaults.assignee)
-    setPriority(defaults.priority)
-    setDuration(defaults.durationMinutes)
-    setHelperBot(defaults.helperBot ?? '')
-    setModuleTag(defaults.module ?? '')
-    setTimeframe(defaults.timeframe)
-  }, [draft, person, touched])
 
   const today = state?.today ?? ''
   const todos = useMemo(() => {
@@ -138,8 +126,9 @@ export function TodosDeck({
       link: link.trim() || undefined,
       imageUrl: imageUrl.trim() || undefined,
       dueDate: dueDate || null,
-      ownerId: owner === 'bot' ? 'shared' : owner,
+      ownerId: owner === 'bruce' || owner === 'summer' ? owner : 'shared',
       assignee: owner,
+      scope,
       priority,
       durationMinutes: duration,
       helperBot: helperBot || null,
@@ -152,7 +141,6 @@ export function TodosDeck({
     setLink('')
     setImageUrl('')
     setDueDate('')
-    setTouched(false)
     await refreshAndNotify()
   }
 
@@ -216,42 +204,54 @@ export function TodosDeck({
             </label>
             <div className="owner-pick">
               {(['bruce', 'summer', 'shared', 'bot'] as const).map((id) => (
-                <button key={id} type="button" className={owner === id ? 'on' : ''} onClick={() => { setTouched(true); setOwner(id) }}>
+                <button key={id} type="button" className={owner === id ? 'on' : ''} onClick={() => setOwner(id)}>
                   {id === 'bruce' ? 'Bruce' : id === 'summer' ? 'Summer' : id === 'bot' ? 'Bot' : 'Shared'}
+                </button>
+              ))}
+              {KIDS.map((kid) => (
+                <button key={kid.id} type="button" className={owner === kid.id ? 'on' : ''} onClick={() => setOwner(kid.id)}>
+                  {kid.label}
+                </button>
+              ))}
+            </div>
+            <div className="owner-pick">
+              {TODO_SCOPES.map((item) => (
+                <button key={item.id} type="button" className={scope === item.id ? 'on' : ''} onClick={() => setScope(item.id)}>
+                  {item.label}
                 </button>
               ))}
             </div>
             <div className="owner-pick">
               {TODO_DURATIONS.map((minutes) => (
-                <button key={minutes} type="button" className={duration === minutes ? 'on' : ''} onClick={() => { setTouched(true); setDuration(minutes) }}>
+                <button key={minutes} type="button" className={duration === minutes ? 'on' : ''} onClick={() => setDuration(minutes)}>
                   {durationLabel(minutes)}
                 </button>
               ))}
             </div>
             <div className="owner-pick">
               {(['high', 'normal', 'low'] as const).map((id) => (
-                <button key={id} type="button" className={priority === id ? 'on' : ''} onClick={() => { setTouched(true); setPriority(id) }}>
+                <button key={id} type="button" className={priority === id ? 'on' : ''} onClick={() => setPriority(id)}>
                   {priorityLabel(id)}
                 </button>
               ))}
             </div>
             <div className="owner-pick">
               {HELPER_BOTS.map((bot) => (
-                <button key={bot.id} type="button" className={helperBot === bot.id ? 'on' : ''} onClick={() => { setTouched(true); setHelperBot(helperBot === bot.id ? '' : bot.id) }}>
+                <button key={bot.id} type="button" className={helperBot === bot.id ? 'on' : ''} onClick={() => setHelperBot(helperBot === bot.id ? '' : bot.id)}>
                   {bot.label}
                 </button>
               ))}
             </div>
             <div className="owner-pick">
               {MODULE_TAGS.map((tag) => (
-                <button key={tag.id} type="button" className={moduleTag === tag.id ? 'on' : ''} onClick={() => { setTouched(true); setModuleTag(moduleTag === tag.id ? '' : tag.id) }}>
+                <button key={tag.id} type="button" className={moduleTag === tag.id ? 'on' : ''} onClick={() => setModuleTag(moduleTag === tag.id ? '' : tag.id)}>
                   {tag.label}
                 </button>
               ))}
             </div>
             <div className="owner-pick">
               {TIMEFRAME_BUCKETS.map((item) => (
-                <button key={item.id} type="button" className={timeframe === item.id ? 'on' : ''} onClick={() => { setTouched(true); setTimeframe(item.id) }}>
+                <button key={item.id} type="button" className={timeframe === item.id ? 'on' : ''} onClick={() => setTimeframe(item.id)}>
                   {item.label}
                 </button>
               ))}
@@ -317,8 +317,23 @@ export function TodosDeck({
             ))}
           </div>
 
+          <button
+            type="button"
+            className="solid-btn"
+            onClick={() => void api.saveBattleList(picked).then(() => refreshAndNotify())}
+          >
+            Create battle list for the day
+          </button>
           {todos.map((todo) => (
             <article key={todo.id} className={`check-row todo-card ${todo.status === 'done' ? 'is-on' : ''}`}>
+              <button
+                type="button"
+                className={`check-box ${picked.includes(todo.id) ? 'is-picked' : ''}`}
+                aria-label={`Select ${todo.title} for today`}
+                onClick={() => setPicked((current) => (current.includes(todo.id) ? current.filter((id) => id !== todo.id) : [...current, todo.id]))}
+              >
+                {picked.includes(todo.id) ? '●' : ''}
+              </button>
               <button
                 type="button"
                 className="check-box"
@@ -334,7 +349,7 @@ export function TodosDeck({
               </button>
               <span className="check-copy">
                 <em>
-                  {todo.assignee === 'bot' ? 'Bot' : todo.ownerId} · {priorityLabel(todo.priority)} · {durationLabel(todo.durationMinutes)}
+                  {todo.assignee === 'bot' ? 'Bot' : KIDS.find((kid) => kid.id === todo.assignee)?.label ?? todo.ownerId} · {priorityLabel(todo.priority)} · {durationLabel(todo.durationMinutes)} · {TODO_SCOPES.find((item) => item.id === todo.scope)?.label ?? 'One-shot'}
                   {todo.dueDate ? ` · due ${todo.dueDate}` : ''}
                   {todo.helperBot ? ` · ${HELPER_BOTS.find((bot) => bot.id === todo.helperBot)?.label}` : ''}
                   {todo.module ? ` · ${MODULE_TAGS.find((tag) => tag.id === todo.module)?.label ?? todo.module}` : ''}
@@ -357,9 +372,14 @@ export function TodosDeck({
                       key={id}
                       type="button"
                       className="ghost-btn"
-                      onClick={() => void api.patchFamilyTodo(todo.id, { assignee: id, ownerId: id === 'bot' ? 'shared' : id }).then(() => refreshAndNotify())}
+                      onClick={() => void api.patchFamilyTodo(todo.id, { assignee: id, ownerId: id === 'bruce' || id === 'summer' ? id : 'shared' }).then(() => refreshAndNotify())}
                     >
                       {id === 'bot' ? 'Bot' : id === 'bruce' ? 'Bruce' : id === 'summer' ? 'Summer' : 'Shared'}
+                    </button>
+                  ))}
+                  {KIDS.map((kid) => (
+                    <button key={kid.id} type="button" className="ghost-btn" onClick={() => void api.patchFamilyTodo(todo.id, { assignee: kid.id, ownerId: 'shared' }).then(() => refreshAndNotify())}>
+                      {kid.label}
                     </button>
                   ))}
                   <button

@@ -7006,6 +7006,12 @@ var HELPER_BOTS = [
   { id: "ramit", label: "Ramit Bot" },
   { id: "homeschool", label: "Homeschool Bot" }
 ];
+var KIDS = [
+  { id: "annon", label: "Annon" },
+  { id: "cameron", label: "Cameron" },
+  { id: "luke", label: "Luke" },
+  { id: "abigail", label: "Abigail" }
+];
 function durationOf(value, fallback = 15) {
   const next = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
   return TODO_DURATIONS.includes(next) ? next : fallback;
@@ -7013,45 +7019,17 @@ function durationOf(value, fallback = 15) {
 function helperBotOf(value) {
   return HELPER_BOTS.some((bot) => bot.id === value) ? value : null;
 }
+function kidOf(value) {
+  return KIDS.some((kid) => kid.id === value) ? value : null;
+}
+function scopeOf(value) {
+  return value === "couple-days" || value === "multi-day" ? value : "one-shot";
+}
 function httpUrlOf(value) {
   if (typeof value !== "string") return null;
   const trimmed2 = value.trim();
   if (!/^https?:\/\//i.test(trimmed2)) return null;
   return trimmed2.slice(0, 500);
-}
-function smartDefaults(title, person = "bruce") {
-  const text = title.toLowerCase();
-  if (/\b(call|appointment|refund|research|book)\b/.test(text)) {
-    return { assignee: "bot", helperBot: "chief-bot", durationMinutes: 15, priority: "high", timeframe: "today", module: null };
-  }
-  if (/\b(meal|dinner|lunch|breakfast|cook|recipe)\b/.test(text)) {
-    return { assignee: person, helperBot: "meal-bot", durationMinutes: 30, priority: "normal", timeframe: "today", module: "meals" };
-  }
-  if (/\b(grocery|groceries|costco|milk)\b/.test(text)) {
-    return { assignee: "shared", helperBot: null, durationMinutes: 30, priority: "normal", timeframe: "this_week", module: "groceries" };
-  }
-  if (/\b(budget|bill|money|ramit)\b/.test(text)) {
-    return { assignee: "bot", helperBot: "ramit", durationMinutes: 15, priority: "normal", timeframe: "this_week", module: "finance" };
-  }
-  if (/\b(homeschool|lesson|worksheet)\b/.test(text)) {
-    return { assignee: "summer", helperBot: "homeschool", durationMinutes: 30, priority: "normal", timeframe: "this_week", module: "homeschool" };
-  }
-  if (/\b(filter|hvac|oil|tire|gutter|maintenance)\b/.test(text)) {
-    return { assignee: "bruce", helperBot: null, durationMinutes: 60, priority: "normal", timeframe: "this_week", module: "maintenance" };
-  }
-  if (/\b(sell|marketplace|listing)\b/.test(text)) {
-    return { assignee: "shared", helperBot: null, durationMinutes: 15, priority: "high", timeframe: "today", module: "buysell" };
-  }
-  return { assignee: "shared", helperBot: null, durationMinutes: 15, priority: "normal", timeframe: "this_week", module: null };
-}
-function timeframeFromDue(dueDate, today) {
-  if (!dueDate) return "someday";
-  if (dueDate <= today) return "today";
-  if (dueDate <= addDays4(today, 7)) return "this_week";
-  if (dueDate <= `${today.slice(0, 4)}-12-31`) return "before_dec_31";
-  if (dueDate.slice(5, 7) === "01") return "january";
-  if (dueDate.slice(5, 7) === "02" || dueDate.slice(5, 7) === "03") return "feb_march";
-  return "someday";
 }
 
 // backend/src/maintenance.ts
@@ -7107,7 +7085,8 @@ function todoFromRow(row) {
     status: String(row.status),
     tags,
     ownerId: ownerOf(row.owner_id, "shared"),
-    assignee: data.assignee === "bot" ? "bot" : ownerOf(row.owner_id, "shared"),
+    assignee: data.assignee === "bot" ? "bot" : kidOf(data.assignee) ?? ownerOf(row.owner_id, "shared"),
+    scope: scopeOf(data.scope),
     botLane: data.botLane === "approved" ? "approved" : data.assignee === "bot" ? "pending" : "none",
     priority: priorityOf(data.priority),
     dueDate: dateOf2(data.dueDate),
@@ -7317,22 +7296,23 @@ async function createTodo(db, actor, input) {
   const id = uuid();
   const at = nowIso();
   const tags = Array.isArray(input.tags) ? input.tags.map(String) : [];
-  const defaults = smartDefaults(title, actor.kind === "person" ? actor.personId : "bruce");
   const dueDate = dateOf2(input.dueDate);
-  const assigneeBot = input.assignee === "bot" || input.ownerId === "bot" || input.assignee == null && input.ownerId == null && defaults.assignee === "bot";
+  const kid = kidOf(input.assignee);
+  const assigneeBot = input.assignee === "bot" || input.ownerId === "bot";
   const data = {
-    priority: input.priority != null ? priorityOf(input.priority) : defaults.priority,
+    priority: input.priority != null ? priorityOf(input.priority) : "normal",
     dueDate,
     notes: cleanText7(input.notes, 500),
-    assignee: assigneeBot ? "bot" : void 0,
+    assignee: assigneeBot ? "bot" : kid ?? void 0,
     botLane: assigneeBot ? "pending" : void 0,
-    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : defaults.durationMinutes,
-    helperBot: input.helperBot !== void 0 ? helperBotOf(input.helperBot) : defaults.helperBot,
+    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : 15,
+    helperBot: helperBotOf(input.helperBot),
+    scope: scopeOf(input.scope),
     dailyTop: false,
     link: httpUrlOf(input.link),
     imageUrl: httpUrlOf(input.imageUrl),
-    timeframe: typeof input.timeframe === "string" ? input.timeframe : dueDate ? timeframeFromDue(dueDate, todayInPt()) : defaults.timeframe,
-    module: typeof input.module === "string" ? input.module : defaults.module
+    timeframe: typeof input.timeframe === "string" ? input.timeframe : "soon",
+    module: typeof input.module === "string" ? input.module : null
   };
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -7343,7 +7323,7 @@ async function createTodo(db, actor, input) {
       tagsParam(db, tags),
       jsonParam(db, data),
       ownerDb(
-        assigneeBot ? "shared" : ownerOf(input.ownerId ?? (input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" ? input.assignee : defaults.assignee), actor.kind === "person" ? actor.personId : "shared")
+        assigneeBot || kid ? "shared" : ownerOf(input.ownerId ?? (input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" ? input.assignee : "shared"), "shared")
       ),
       actor.kind === "bot" ? "bot" : "person",
       actor.kind === "person" ? actor.personId : null,
@@ -7388,8 +7368,9 @@ async function patchTodo(db, actor, id, input) {
     imageUrl: input.imageUrl !== void 0 ? httpUrlOf(input.imageUrl) : todo.imageUrl,
     timeframe: typeof input.timeframe === "string" ? input.timeframe : todo.timeframe,
     module: input.module !== void 0 ? typeof input.module === "string" ? input.module : null : todo.module,
+    scope: input.scope != null ? scopeOf(input.scope) : todo.scope,
     snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf2(input.snoozedUntil) : todo.snoozedUntil,
-    assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" || input.ownerId === "bruce" || input.ownerId === "summer" || input.ownerId === "shared" ? void 0 : data.assignee,
+    assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : kidOf(input.assignee) ? kidOf(input.assignee) : input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" || input.ownerId === "bruce" || input.ownerId === "summer" || input.ownerId === "shared" ? void 0 : data.assignee,
     botLane: input.botLane === "approved" || input.botLane === "pending" || input.botLane === "none" ? input.botLane : input.assignee === "bot" || input.ownerId === "bot" ? "pending" : input.assignee != null || input.ownerId != null ? "none" : data.botLane
   };
   const status = typeof input.status === "string" ? input.status : todo.status;
@@ -7400,7 +7381,7 @@ async function patchTodo(db, actor, id, input) {
       status,
       tagsParam(db, Array.isArray(input.tags) ? input.tags.map(String) : todo.tags),
       jsonParam(db, next),
-      ownerDb(input.ownerId === "bot" || input.assignee === "bot" ? "shared" : ownerOf(input.ownerId ?? input.assignee, todo.ownerId)),
+      ownerDb(input.ownerId === "bot" || input.assignee === "bot" || kidOf(input.assignee) ? "shared" : ownerOf(input.ownerId ?? input.assignee, todo.ownerId)),
       nowIso(),
       id
     ]
@@ -7657,6 +7638,204 @@ async function handleTodosMaintenance(req, res, db) {
     }
     json(res, 200, { items: state.calendar, feed: "/api/maintenance/calendar.ics" });
     return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+
+// backend/src/battle.ts
+init_auth();
+init_db();
+init_module_auth();
+init_util();
+async function ensureBattleLists(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS battle_lists (
+      battle_date TEXT PRIMARY KEY,
+      item_ids TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      created_by TEXT
+    );
+  `);
+}
+async function readBattleList(db, date = todayInPt()) {
+  await ensureBattleLists(db);
+  const row = await db.queryOne("SELECT item_ids FROM battle_lists WHERE battle_date = ?", [date]);
+  const itemIds = row ? parseJson(row.item_ids, []) : [];
+  return { date, itemIds: Array.isArray(itemIds) ? itemIds.map(String) : [] };
+}
+async function saveBattleList(db, date, itemIds, createdBy) {
+  await ensureBattleLists(db);
+  const unique = [...new Set(itemIds.filter(Boolean))];
+  const existing = await db.queryOne("SELECT battle_date FROM battle_lists WHERE battle_date = ?", [date]);
+  if (existing) {
+    await db.run("UPDATE battle_lists SET item_ids = ?, created_at = ?, created_by = ? WHERE battle_date = ?", [
+      jsonParam(db, unique),
+      nowIso(),
+      createdBy,
+      date
+    ]);
+  } else {
+    await db.run("INSERT INTO battle_lists (battle_date, item_ids, created_at, created_by) VALUES (?, ?, ?, ?)", [
+      date,
+      jsonParam(db, unique),
+      nowIso(),
+      createdBy
+    ]);
+  }
+  return { date, itemIds: unique };
+}
+async function handleBattleList(req, res, db) {
+  const url = ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+  const method = (req.method || "GET").toUpperCase();
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, /* @__PURE__ */ new Set(["chief-bot", "ramit"]));
+  if (!actor) return json(res, 401, { error: "unauthorized" });
+  if (url === "/api/battle-list" && method === "GET") {
+    return json(res, 200, await readBattleList(db));
+  }
+  if (url === "/api/battle-list" && method === "PUT") {
+    const body = parseJsonBody(raw) ?? {};
+    const ids = Array.isArray(body.itemIds) ? body.itemIds.map(String) : [];
+    const date = typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : todayInPt();
+    const who = actor.kind === "person" ? actor.personId : actor.botId;
+    return json(res, 200, await saveBattleList(db, date, ids, who));
+  }
+  json(res, 404, { error: "not_found" });
+}
+
+// backend/src/wishlist.ts
+init_auth();
+init_module_auth();
+init_util();
+var WISH_SEED = [
+  { id: "wish-couch", title: "Nicer (not too nice) couch", estimatedCostUsd: 1e3, notes: "Once Luke finishes potty training" },
+  { id: "wish-rug", title: "Kilim wool rug", estimatedCostUsd: 600, notes: "" },
+  { id: "wish-pitchers", title: "Glass or ceramic pitchers to replace plastic pitchers", estimatedCostUsd: null, notes: "" },
+  { id: "wish-teapot", title: "Larger teapot with small teacups for tea time", estimatedCostUsd: null, notes: "" },
+  { id: "wish-garland", title: "Live garland for the bare walls", estimatedCostUsd: null, notes: "" },
+  { id: "wish-airpods", title: "New AirPods", estimatedCostUsd: null, notes: "" }
+];
+async function ensureWishlist(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS wish_list_items (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      owner_id TEXT NOT NULL,
+      estimated_cost_usd REAL,
+      notes TEXT,
+      checked INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS money_checkins (
+      month TEXT PRIMARY KEY,
+      last_month_review TEXT,
+      next_month_plan TEXT,
+      overtime_notes TEXT,
+      hangups TEXT,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  const at = nowIso();
+  for (const item of WISH_SEED) {
+    const existing = await db.queryOne("SELECT id FROM wish_list_items WHERE id = ?", [item.id]);
+    if (existing) continue;
+    await db.run(
+      `INSERT INTO wish_list_items (id, title, owner_id, estimated_cost_usd, notes, checked, created_at, updated_at, deleted_at)
+       VALUES (?, ?, 'summer', ?, ?, 0, ?, ?, NULL)`,
+      [item.id, item.title, item.estimatedCostUsd, item.notes, at, at]
+    );
+  }
+}
+function itemFromRow4(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    ownerId: String(row.owner_id),
+    estimatedCostUsd: row.estimated_cost_usd == null ? null : Number(row.estimated_cost_usd),
+    notes: String(row.notes ?? ""),
+    checked: Number(row.checked) === 1
+  };
+}
+async function readWishlist(db) {
+  await ensureWishlist(db);
+  const month = todayInPt().slice(0, 7);
+  const items = (await db.query("SELECT * FROM wish_list_items WHERE deleted_at IS NULL ORDER BY checked ASC, title ASC")).map(itemFromRow4);
+  const row = await db.queryOne("SELECT * FROM money_checkins WHERE month = ?", [month]);
+  return {
+    items,
+    checkin: {
+      month,
+      lastMonthReview: String(row?.last_month_review ?? ""),
+      nextMonthPlan: String(row?.next_month_plan ?? ""),
+      overtimeNotes: String(row?.overtime_notes ?? ""),
+      hangups: String(row?.hangups ?? "")
+    }
+  };
+}
+async function handleWishlist(req, res, db) {
+  const url = ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+  const method = (req.method || "GET").toUpperCase();
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, /* @__PURE__ */ new Set(["chief-bot", "ramit"]));
+  if (!actor) return json(res, 401, { error: "unauthorized" });
+  if (url === "/api/wishlist" && method === "GET") return json(res, 200, await readWishlist(db));
+  if (url === "/api/wishlist/items" && method === "POST") {
+    await ensureWishlist(db);
+    const body = parseJsonBody(raw) ?? {};
+    const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
+    if (!title) return json(res, 400, { error: "title_required" });
+    const id = uuid();
+    const at = nowIso();
+    const cost = typeof body.estimatedCostUsd === "number" ? body.estimatedCostUsd : null;
+    await db.run(
+      `INSERT INTO wish_list_items (id, title, owner_id, estimated_cost_usd, notes, checked, created_at, updated_at, deleted_at)
+       VALUES (?, ?, ?, ?, ?, 0, ?, ?, NULL)`,
+      [id, title, actor.kind === "person" ? actor.personId : "summer", cost, typeof body.notes === "string" ? body.notes.slice(0, 240) : "", at, at]
+    );
+    return json(res, 201, itemFromRow4(await db.queryOne("SELECT * FROM wish_list_items WHERE id = ?", [id])));
+  }
+  const itemMatch = url.match(/^\/api\/wishlist\/items\/([^/]+)$/);
+  if (itemMatch && method === "PATCH") {
+    await ensureWishlist(db);
+    const current = await db.queryOne("SELECT * FROM wish_list_items WHERE id = ? AND deleted_at IS NULL", [itemMatch[1]]);
+    if (!current) return json(res, 404, { error: "not_found" });
+    const before = itemFromRow4(current);
+    const body = parseJsonBody(raw) ?? {};
+    const title = typeof body.title === "string" && body.title.trim() ? body.title.trim().slice(0, 120) : before.title;
+    const notes = typeof body.notes === "string" ? body.notes.slice(0, 240) : before.notes;
+    const cost = body.estimatedCostUsd === null ? null : typeof body.estimatedCostUsd === "number" ? body.estimatedCostUsd : before.estimatedCostUsd;
+    const checked = typeof body.checked === "boolean" ? body.checked : before.checked;
+    await db.run("UPDATE wish_list_items SET title = ?, notes = ?, estimated_cost_usd = ?, checked = ?, updated_at = ? WHERE id = ?", [
+      title,
+      notes,
+      cost,
+      checked ? 1 : 0,
+      nowIso(),
+      before.id
+    ]);
+    return json(res, 200, itemFromRow4(await db.queryOne("SELECT * FROM wish_list_items WHERE id = ?", [before.id])));
+  }
+  if (url === "/api/wishlist/checkin" && method === "PUT") {
+    await ensureWishlist(db);
+    const body = parseJsonBody(raw) ?? {};
+    const month = todayInPt().slice(0, 7);
+    const text = (value) => typeof value === "string" ? value.slice(0, 500) : "";
+    const existing = await db.queryOne("SELECT month FROM money_checkins WHERE month = ?", [month]);
+    const values = [text(body.lastMonthReview), text(body.nextMonthPlan), text(body.overtimeNotes), text(body.hangups), nowIso(), month];
+    if (existing) {
+      await db.run(
+        "UPDATE money_checkins SET last_month_review = ?, next_month_plan = ?, overtime_notes = ?, hangups = ?, updated_at = ? WHERE month = ?",
+        values
+      );
+    } else {
+      await db.run(
+        "INSERT INTO money_checkins (last_month_review, next_month_plan, overtime_notes, hangups, updated_at, month) VALUES (?, ?, ?, ?, ?, ?)",
+        values
+      );
+    }
+    return json(res, 200, (await readWishlist(db)).checkin);
   }
   json(res, 404, { error: "not_found" });
 }
@@ -8616,6 +8795,14 @@ async function handleApi(req, res, db) {
       await handleTodosMaintenance(req, res, db);
       return true;
     }
+    if (url === "/api/battle-list" || url === "/api/v1/battle-list") {
+      await handleBattleList(req, res, db);
+      return true;
+    }
+    if (url === "/api/wishlist" || url.startsWith("/api/wishlist/") || url === "/api/v1/wishlist" || url.startsWith("/api/v1/wishlist/")) {
+      await handleWishlist(req, res, db);
+      return true;
+    }
     if (url === "/api/healthcare" || url.startsWith("/api/healthcare/") || url === "/api/v1/healthcare" || url.startsWith("/api/v1/healthcare/")) {
       await handleHealthcare(req, res, db);
       return true;
@@ -9448,6 +9635,59 @@ async function ensureSummerTracker(db) {
   }
 }
 
+// backend/src/dec28-seed.ts
+init_db();
+init_util();
+var TODOS2 = [
+  {
+    id: "dec28-govee",
+    title: "Troubleshoot or replace the Govee lights on the left-hand side",
+    timeframe: "soon"
+  },
+  {
+    id: "dec28-lawn",
+    title: "Reseed the lawn in spring, including thatching and leveling",
+    timeframe: "spring"
+  },
+  {
+    id: "dec28-cubbies",
+    title: "Find and reorder 3 broken plastic refrigerator cubbies",
+    timeframe: "someday"
+  },
+  {
+    id: "dec28-fence",
+    title: "Stain the fence and possibly stain the concrete in the spring",
+    timeframe: "spring"
+  }
+];
+async function ensureDec28Seed(db) {
+  const at = nowIso();
+  for (const todo of TODOS2) {
+    const existing = await db.queryOne("SELECT id FROM module_items WHERE id = ?", [todo.id]);
+    if (existing) continue;
+    await db.run(
+      `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
+       VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, 'summer', 1, 'person', 'summer', NULL, 'person', 'summer', NULL, ?, ?)`,
+      [
+        todo.id,
+        todo.title,
+        db.dialect === "sqlite" ? jsonParam(db, ["maintenance", "home"]) : "{maintenance,home}",
+        jsonParam(db, {
+          priority: "normal",
+          timeframe: todo.timeframe,
+          notes: "House maintenance",
+          module: "maintenance",
+          durationMinutes: 30,
+          scope: "one-shot",
+          seed: "dec28"
+        }),
+        at,
+        at
+      ]
+    );
+  }
+}
+
 // backend/src/seed.ts
 init_db();
 init_util();
@@ -9638,6 +9878,9 @@ async function seedDatabase(db) {
   await ensureMaintenance(db);
   await ensureHealthcare(db);
   await ensureSummerTracker(db);
+  await ensureDec28Seed(db);
+  await ensureBattleLists(db);
+  await ensureWishlist(db);
   await ensureFamilyCalendar(db);
   await ensureWeather(db);
   for (const rule of DEFAULT_ROUTING_RULES) {

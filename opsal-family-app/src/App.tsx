@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { HeaderBanner } from './art'
-import { FinanceDeck } from './FinanceDeck'
-import { FreedomDeck } from './FreedomDeck'
 import { BuySellDeck } from './BuySellDeck'
+import { MoneyScreen } from './MoneyScreen'
 import { NextDaysSheet } from './NextDaysSheet'
 import { TodayHome } from './TodayHome'
 import { TripsDeck } from './TripsDeck'
-import { GroceryDeck } from './GroceryDeck'
 import { HealthcareDeck } from './HealthcareDeck'
 import { HomeschoolDeck } from './HomeschoolDeck'
 import { MealDeck } from './MealDeck'
@@ -28,6 +26,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const [active, setActive] = useState('goals')
   const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | 'next3' | 'weather' | 'spotlight' | null>(null)
   const [view, setView] = useState<'today' | 'todos' | 'modules' | 'money'>('today')
+  const swipeRef = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [burst, setBurst] = useState(false)
   const [error, setError] = useState('')
@@ -58,6 +57,11 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
     if (link.startsWith('approval/') || link.startsWith('dispatch/')) setDrawer('hub')
     if (link.startsWith('brief/')) setDrawer('brief')
   }, [person])
+
+  useEffect(() => {
+    const panel = swipeRef.current?.querySelector<HTMLElement>('[data-screen="today"]')
+    if (panel && swipeRef.current) swipeRef.current.scrollLeft = panel.offsetLeft
+  }, [board])
 
   useEffect(() => {
     if (!board || didJump.current) return
@@ -146,7 +150,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
           <HeaderBanner className="brand-art" />
           <div className="brand-copy">
             <h1>Opsal Family</h1>
-            <p>Swipe the slots · shared board for Bruce and Summer · Bot Hub is live</p>
+            <p>Today, money, and the shared list</p>
           </div>
           <div className="header-actions">
             <button type="button" className="person-chip" onClick={onSwitch}>
@@ -161,82 +165,79 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
           <div className="header-menu">
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('brief') }}>Brief</button>
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('next3') }}>Next 3 days</button>
+            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setView('modules') }}>Modules</button>
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('hub') }}>Approvals {pending.length ? pending.length : ''}</button>
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('settings') }}>Settings</button>
             <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); onLock() }}>Lock</button>
           </div>
         ) : null}
-        <div className="mode-toggle" role="tablist" aria-label="Today, to-dos, modules, or monthly money">
+        <div className="mode-toggle" role="tablist" aria-label="Money, Today, or To-Do">
           {([
+            ['money', 'Money'],
             ['today', 'Today'],
-            ['todos', 'To-Dos'],
-            ['modules', 'Modules'],
-            ['money', 'Monthly Money'],
+            ['todos', 'To-Do'],
           ] as const).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={view === id}
+              className={view === id ? 'on' : ''}
+              onClick={() => {
+                setView(id)
+                const panel = swipeRef.current?.querySelector<HTMLElement>(`[data-screen="${id}"]`)
+                panel?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' })
+              }}
+            >
               {label}
             </button>
           ))}
         </div>
-        <nav className="jump-strip" aria-label="Slot jump strip" hidden={view !== 'modules'}>
-          {slots.filter((slot) => slot.id !== 'retirement' && slot.id !== 'finance' && slot.id !== 'todos').map((slot) => (
-            <button
-              key={slot.id}
-              type="button"
-              className={`jump-pill ${slot.visual.theme} ${active === slot.id ? 'on' : ''}`}
-              onClick={() => jumpTo(slot.id)}
-            >
-              {slot.visual.icon} {slot.visual.railLabel}
-            </button>
-          ))}
-        </nav>
-        {view === 'today' ? (
-          <div className="status-badges">
-            <button type="button" className="status-badge" onClick={() => setDrawer('weather')}>
-              {weather?.todayWeather
-                ? `${weather.todayWeather.icon} ${weather.todayWeather.highF}° / ${weather.todayWeather.lowF}°`
-                : 'Weather'}
-            </button>
-            <button type="button" className="status-badge" onClick={() => setDrawer('next3')}>
-              Next 3 days
-            </button>
-          </div>
-        ) : null}
       </header>
 
-      {view === 'today' ? (
-        <TodayHome person={person} dispatches={dispatches} onChanged={() => refresh()} onOpenNextDays={() => setDrawer('next3')} />
-      ) : null}
-
-      {view === 'todos' && slots.find((slot) => slot.id === 'todos') ? (
-        <div className="single-deck">
-          <TodosDeck
-            reloadToken={refreshKey}
-            slot={slots.find((slot) => slot.id === 'todos')!}
-            person={person}
-            burst={burst}
-            dispatches={dispatches}
-            onChanged={async () => {
-              await refresh()
-            }}
-            onCelebrate={() => {
-              setBurst(true)
-              window.setTimeout(() => setBurst(false), 1200)
-            }}
-            onOpenHub={() => setDrawer('hub')}
-            onDemoAppointment={() => void api.demoAppointment().then(() => refresh()).then(() => setDrawer('hub'))}
-          />
+      <div
+        className="swipe-track"
+        hidden={view === 'modules'}
+        ref={swipeRef}
+        onScroll={() => {
+          const track = swipeRef.current
+          if (!track) return
+          const panels = [...track.querySelectorAll<HTMLElement>('[data-screen]')]
+          const center = track.scrollLeft + track.clientWidth / 2
+          let best = panels[0]
+          for (const panel of panels) {
+            if (Math.abs(panel.offsetLeft + panel.offsetWidth / 2 - center) < Math.abs((best?.offsetLeft ?? 0) + (best?.offsetWidth ?? 0) / 2 - center)) best = panel
+          }
+          const id = best?.dataset.screen
+          if (id === 'money' || id === 'today' || id === 'todos') setView(id)
+        }}
+      >
+        <div className="swipe-panel" data-screen="money">
+          <MoneyScreen finance={slots.find((slot) => slot.id === 'finance')} freedom={slots.find((slot) => slot.id === 'retirement')} />
         </div>
-      ) : null}
-
-      {view === 'money' ? (
-        <div className="money-month">
-          {slots.find((slot) => slot.id === 'finance') ? <FinanceDeck slot={slots.find((slot) => slot.id === 'finance')!} /> : null}
-          {slots.find((slot) => slot.id === 'retirement') ? (
-            <FreedomDeck slot={slots.find((slot) => slot.id === 'retirement')!} onOpenTrips={() => { setView('modules'); jumpTo('vacation') }} />
+        <div className="swipe-panel" data-screen="today">
+          <TodayHome person={person} dispatches={dispatches} onChanged={() => refresh()} onOpenNextDays={() => setDrawer('next3')} />
+        </div>
+        <div className="swipe-panel" data-screen="todos">
+          {slots.find((slot) => slot.id === 'todos') ? (
+            <TodosDeck
+              reloadToken={refreshKey}
+              slot={slots.find((slot) => slot.id === 'todos')!}
+            burst={burst}
+              dispatches={dispatches}
+              onChanged={async () => {
+                await refresh()
+              }}
+              onCelebrate={() => {
+                setBurst(true)
+                window.setTimeout(() => setBurst(false), 1200)
+              }}
+              onOpenHub={() => setDrawer('hub')}
+              onDemoAppointment={() => void api.demoAppointment().then(() => refresh()).then(() => setDrawer('hub'))}
+            />
           ) : null}
         </div>
-      ) : null}
+      </div>
 
       <div className="stage" hidden={view !== 'modules'}>
         <button type="button" className="chevron left" aria-label="Previous slot" onClick={() => nudge(-1)}>
@@ -246,10 +247,8 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
           ›
         </button>
         <div className="deck-track" ref={trackRef}>
-          {slots.filter((slot) => slot.id !== 'retirement' && slot.id !== 'finance' && slot.id !== 'todos').map((slot) =>
-            slot.id === 'groceries' ? (
-              <GroceryDeck key={slot.id} slot={slot} />
-            ) : slot.id === 'meals' ? (
+          {slots.filter((slot) => slot.id !== 'retirement' && slot.id !== 'finance' && slot.id !== 'todos' && slot.id !== 'groceries').map((slot) =>
+            slot.id === 'meals' ? (
               <MealDeck key={slot.id} slot={slot} />
             ) : slot.id === 'homeschool' ? (
               <HomeschoolDeck key={slot.id} slot={slot} />

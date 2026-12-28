@@ -27,6 +27,8 @@ import { handleHomeschool, readStudio } from './homeschool.ts'
 import { handleMeals, readMealPlan } from './meals.ts'
 import { handleTrips, readTrips } from './trips.ts'
 import { ensureMaintenance, handleTodosMaintenance, readTodosMaintenance } from './maintenance.ts'
+import { handleBattleList } from './battle.ts'
+import { handleWishlist } from './wishlist.ts'
 import { handleSpotlight } from './spotlight.ts'
 import { handleFamilyCalendar } from './family-calendar.ts'
 import { handleWeather } from './weather.ts'
@@ -336,6 +338,16 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       url.startsWith('/api/v1/maintenance/')
     ) {
       await handleTodosMaintenance(req, res, db)
+      return true
+    }
+
+    if (url === '/api/battle-list' || url === '/api/v1/battle-list') {
+      await handleBattleList(req, res, db)
+      return true
+    }
+
+    if (url === '/api/wishlist' || url.startsWith('/api/wishlist/') || url === '/api/v1/wishlist' || url.startsWith('/api/v1/wishlist/')) {
+      await handleWishlist(req, res, db)
       return true
     }
 

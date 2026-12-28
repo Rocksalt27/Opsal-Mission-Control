@@ -339,7 +339,8 @@ export type FamilyTodo = {
   status: string
   tags: string[]
   ownerId: 'bruce' | 'summer' | 'shared'
-  assignee: 'bruce' | 'summer' | 'shared' | 'bot'
+  assignee: 'bruce' | 'summer' | 'shared' | 'bot' | 'annon' | 'cameron' | 'luke' | 'abigail'
+  scope: 'one-shot' | 'couple-days' | 'multi-day'
   botLane: 'none' | 'pending' | 'approved'
   priority: 'high' | 'normal' | 'low'
   dueDate: string | null
@@ -612,6 +613,16 @@ export const api = {
   saveFreedom: (input: Record<string, unknown>) =>
     req<FreedomPicture>('/api/freedom', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   todosMaintenance: () => req<TodosMaintenanceState>('/api/todos'),
+  battleList: () => req<{ date: string; itemIds: string[] }>('/api/battle-list'),
+  saveBattleList: (itemIds: string[]) =>
+    req<{ date: string; itemIds: string[] }>('/api/battle-list', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ itemIds }) }),
+  wishlist: () => req<{ items: Array<{ id: string; title: string; ownerId: string; estimatedCostUsd: number | null; notes: string; checked: boolean }>; checkin: { month: string; lastMonthReview: string; nextMonthPlan: string; overtimeNotes: string; hangups: string } }>('/api/wishlist'),
+  addWish: (input: { title: string; estimatedCostUsd?: number | null; notes?: string }) =>
+    req('/api/wishlist/items', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
+  patchWish: (id: string, patch: Record<string, unknown>) =>
+    req(`/api/wishlist/items/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
+  saveCheckin: (input: Record<string, unknown>) =>
+    req('/api/wishlist/checkin', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   createFamilyTodo: (input: Record<string, unknown>) =>
     req('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   completeFamilyTodo: (id: string) => req(`/api/todos/${id}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),

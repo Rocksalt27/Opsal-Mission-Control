@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, it, before, after } from 'node:test'
 import { addDays } from '../shared/maintenance.ts'
-import { batchOf, isImminent, smartDefaults } from '../shared/todo-triage.ts'
+import { batchOf, isImminent } from '../shared/todo-triage.ts'
 import { openDatabase } from '../backend/src/db.ts'
 import { createTodo, patchTodo, readTodosMaintenance, snoozeTodo } from '../backend/src/maintenance.ts'
 import { seedDatabase } from '../backend/src/seed.ts'
@@ -25,23 +25,23 @@ describe('unified master to-do list', () => {
     await db.close()
   })
 
-  it('applies smart defaults and keeps an explicit override', async () => {
-    const defaults = smartDefaults('Call the dentist', 'bruce')
-    assert.equal(defaults.assignee, 'bot')
-    assert.equal(defaults.helperBot, 'chief-bot')
-    assert.equal(defaults.durationMinutes, 15)
+  it('does not auto-assign an owner and keeps an explicit choice', async () => {
     const created = await createTodo(db, { kind: 'person', personId: 'bruce' }, { title: 'Call the dentist' })
     assert.equal('error' in created, false)
     if ('error' in created) return
-    assert.equal(created.assignee, 'bot')
-    assert.equal(created.botLane, 'pending')
-    assert.equal(created.helperBot, 'chief-bot')
-    const overridden = await createTodo(db, { kind: 'person', personId: 'summer' }, { title: 'Call the school', ownerId: 'summer', assignee: 'summer', durationMinutes: 30, priority: 'medium' })
+    assert.equal(created.assignee, 'shared')
+    assert.equal(created.botLane, 'none')
+    const overridden = await createTodo(db, { kind: 'person', personId: 'summer' }, { title: 'Call the school', ownerId: 'summer', assignee: 'summer', durationMinutes: 30, priority: 'medium', scope: 'couple-days' })
     assert.equal('error' in overridden, false)
     if ('error' in overridden) return
     assert.equal(overridden.assignee, 'summer')
     assert.equal(overridden.durationMinutes, 30)
     assert.equal(overridden.priority, 'normal')
+    assert.equal(overridden.scope, 'couple-days')
+    const kid = await createTodo(db, { kind: 'person', personId: 'summer' }, { title: 'Pack the lunch', assignee: 'luke' })
+    assert.equal('error' in kid, false)
+    if ('error' in kid) return
+    assert.equal(kid.assignee, 'luke')
   })
 
   it('pins at most three daily top items, snoozes to a date, and stores a bucket', async () => {

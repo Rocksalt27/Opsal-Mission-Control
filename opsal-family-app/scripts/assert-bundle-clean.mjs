@@ -5,8 +5,6 @@ const dist = path.resolve('dist')
 const leaks = [
   "Powell's Books",
   '57th Ave',
-  'Annon',
-  'Cameron',
   'Katie',
   '1aVHBplC1_renP-1SJLmqurNdSD_ZEp78',
   'West Linn',

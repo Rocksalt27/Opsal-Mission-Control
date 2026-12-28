@@ -15,7 +15,6 @@ export type HelperBotId = (typeof HELPER_BOTS)[number]['id']
 
 export const MODULE_TAGS = [
   { id: 'meals', label: 'Meals' },
-  { id: 'groceries', label: 'Groceries' },
   { id: 'maintenance', label: 'Maintenance' },
   { id: 'healthcare', label: 'Healthcare' },
   { id: 'finance', label: 'Monthly Money' },
@@ -24,13 +23,29 @@ export const MODULE_TAGS = [
   { id: 'trips', label: 'Trips' },
 ] as const
 
+export const KIDS = [
+  { id: 'annon', label: 'Annon' },
+  { id: 'cameron', label: 'Cameron' },
+  { id: 'luke', label: 'Luke' },
+  { id: 'abigail', label: 'Abigail' },
+] as const
+
+export type KidId = (typeof KIDS)[number]['id']
+
+export const TODO_SCOPES = [
+  { id: 'one-shot', label: 'One-shot' },
+  { id: 'couple-days', label: 'Couple days' },
+  { id: 'multi-day', label: 'Multi-day' },
+] as const
+
+export type TodoScope = (typeof TODO_SCOPES)[number]['id']
+
 export const TIMEFRAME_BUCKETS = [
   { id: 'today', label: 'Today' },
   { id: 'this_week', label: 'This week' },
-  { id: 'before_dec_31', label: "Before New Year's" },
-  { id: 'january', label: 'January' },
-  { id: 'feb_march', label: 'Feb–Mar' },
-  { id: 'someday', label: 'Someday / big projects' },
+  { id: 'soon', label: 'Soon' },
+  { id: 'spring', label: 'Spring' },
+  { id: 'someday', label: 'Someday' },
 ] as const
 
 export type SmartDefaults = {
@@ -49,6 +64,14 @@ export function durationOf(value: unknown, fallback: TodoDuration = 15): TodoDur
 
 export function helperBotOf(value: unknown): HelperBotId | null {
   return HELPER_BOTS.some((bot) => bot.id === value) ? (value as HelperBotId) : null
+}
+
+export function kidOf(value: unknown): KidId | null {
+  return KIDS.some((kid) => kid.id === value) ? (value as KidId) : null
+}
+
+export function scopeOf(value: unknown): TodoScope {
+  return value === 'couple-days' || value === 'multi-day' ? value : 'one-shot'
 }
 
 export function httpUrlOf(value: unknown): string | null {

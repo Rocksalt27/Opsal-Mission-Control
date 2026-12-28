@@ -17,6 +17,9 @@ import { ensureHomeschool } from './homeschool.ts'
 import { ensureMeals } from './meals.ts'
 import { ensureTrips } from './trips.ts'
 import { ensureSummerTracker } from './summer-tracker.ts'
+import { ensureDec28Seed } from './dec28-seed.ts'
+import { ensureBattleLists } from './battle.ts'
+import { ensureWishlist } from './wishlist.ts'
 import { ensureFamilyCalendar } from './family-calendar.ts'
 import { ensureWeather } from './weather.ts'
 import { jsonParam } from './db.ts'
@@ -218,6 +221,9 @@ export async function seedDatabase(db: Db): Promise<void> {
   await ensureMaintenance(db)
   await ensureHealthcare(db)
   await ensureSummerTracker(db)
+  await ensureDec28Seed(db)
+  await ensureBattleLists(db)
+  await ensureWishlist(db)
   await ensureFamilyCalendar(db)
   await ensureWeather(db)
 
