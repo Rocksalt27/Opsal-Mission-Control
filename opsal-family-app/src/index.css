@@ -1456,11 +1456,26 @@ input, textarea, select {
 .needs-attention { background: #fff4e8; color: #9a3412; }
 
 .todo-simple { padding: 16px 16px 32px; }
-.todo-capture { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 12px 0 16px; }
+.todo-capture { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 12px 0 16px; align-items: center; }
 .todo-lines { list-style: none; margin: 0; padding: 0; }
-.todo-line { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.todo-title { border: 0; background: transparent; text-align: left; font-weight: 700; color: var(--ink); }
-.todo-line-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.todo-line { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.todo-check { margin-top: 3px; }
+.todo-title { border: 0; background: transparent; text-align: left; font-weight: 700; color: var(--ink); padding: 0; display: grid; gap: 2px; }
+.todo-title small { color: var(--muted); font-weight: 600; }
+.todo-edit { display: grid; gap: 8px; }
+.todo-edit textarea { min-height: 64px; border-radius: 0; }
+.todo-line-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.todo-check { width: 18px; height: 18px; margin: 0; accent-color: #1c1c1a; }
+.todo-text-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+  font-weight: 700;
+}
+.todo-simple .todo-capture input { border-radius: 0; }
 .today-head-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .weather-now { margin: 0; font-weight: 800; }
 .plan-row { margin: 6px 0; }
