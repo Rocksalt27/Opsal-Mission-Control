@@ -219,7 +219,14 @@ export async function readFamilyCalendar(db: Db, range: CalendarRange = 'today')
   }
 
   const rank: Record<CalendarCategory, number> = { shift: 0, calendar: 1, meal: 2, todo: 3, maintenance: 4, trip: 5, healthcare: 6 }
-  items.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? '').localeCompare(b.timeLabel ?? '') || a.title.localeCompare(b.title))
+  const seen = new Set<string>()
+  const unique = items.filter((item) => {
+    const key = `${item.date}|${item.timeLabel ?? ''}|${item.title}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  unique.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? '').localeCompare(b.timeLabel ?? '') || a.title.localeCompare(b.title))
   const focusDate = dates[0] ?? today
   return {
     today,
@@ -227,7 +234,7 @@ export async function readFamilyCalendar(db: Db, range: CalendarRange = 'today')
     dates,
     googleUrl: range === 'week' ? googleCalendarWeekUrl(focusDate) : googleCalendarDayUrl(focusDate),
     syncLabel: events.length === 0 ? 'Google Calendar cache awaiting Boss Bot or Chief Bot sync' : null,
-    items,
+    items: unique,
   }
 }
 
@@ -325,7 +332,7 @@ export async function handleFamilyCalendar(req: IncomingMessage, res: ServerResp
     json(res, 200, await readFamilyCalendar(db, rangeOf(query.get('range'))))
     return
   }
-  if ((url === '/api/calendar/events' || url === '/api/calendar/sync') && (method === 'PUT' || method === 'POST')) {
+  if ((url === '/api/calendar/events' || url === '/api/calendar/sync' || url === '/api/sync/calendar') && (method === 'PUT' || method === 'POST')) {
     const body = parseJsonBody(raw)
     if (!body) return json(res, 400, { error: 'invalid_json' })
     json(res, 200, await syncCalendarEvents(db, actor, body))

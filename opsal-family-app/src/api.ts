@@ -91,6 +91,7 @@ export type FinanceSnapshot = {
     balance: number
     lastSyncedAt: string
   }
+  accounts?: Array<{ id: string; name: string; mask: string; institution: string; balance: number }>
   updatedAt: string
   updatedBy: string
 }
@@ -356,6 +357,7 @@ export type FamilyTodo = {
   dailyTop: boolean
   link: string | null
   imageUrl: string | null
+  sortOrder: number
 }
 
 export type MaintenanceItem = {
@@ -476,6 +478,11 @@ export type WeatherDay = {
   gearCallout: string
 }
 
+export type WeatherStateLive = {
+  currentTempF: number | null
+  currentLabel: string | null
+}
+
 export type WeatherState = {
   place: string
   today: string
@@ -483,6 +490,8 @@ export type WeatherState = {
   fetchedAt: string | null
   note: string | null
   todayWeather: WeatherDay | null
+  currentTempF: number | null
+  currentLabel: string | null
   days: WeatherDay[]
 }
 
@@ -626,6 +635,9 @@ export const api = {
   createFamilyTodo: (input: Record<string, unknown>) =>
     req('/api/todos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) }),
   completeFamilyTodo: (id: string) => req(`/api/todos/${id}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
+  deleteFamilyTodo: (id: string) => req(`/api/todos/${id}`, { method: 'DELETE' }),
+  reorderFamilyTodos: (ids: string[]) =>
+    req<TodosMaintenanceState>('/api/todos/reorder', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }),
   patchFamilyTodo: (id: string, patch: Record<string, unknown>) =>
     req(`/api/todos/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) }),
   snoozeFamilyTodo: (id: string, until?: string) =>

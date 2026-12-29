@@ -18,6 +18,7 @@ import { ensureMeals } from './meals.ts'
 import { ensureTrips } from './trips.ts'
 import { ensureSummerTracker } from './summer-tracker.ts'
 import { ensureDec28Seed } from './dec28-seed.ts'
+import { ensureDec29Seed } from './dec29-seed.ts'
 import { ensureBattleLists } from './battle.ts'
 import { ensureWishlist } from './wishlist.ts'
 import { ensureFamilyCalendar } from './family-calendar.ts'
@@ -225,6 +226,7 @@ export async function seedDatabase(db: Db): Promise<void> {
   await ensureBattleLists(db)
   await ensureWishlist(db)
   await ensureFamilyCalendar(db)
+  await ensureDec29Seed(db)
   await ensureWeather(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {

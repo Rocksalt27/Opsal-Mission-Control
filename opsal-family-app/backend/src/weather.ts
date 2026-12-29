@@ -7,7 +7,7 @@ import { nowIso, todayInPt } from './util.ts'
 
 const PLACE = 'West Linn, OR'
 const FORECAST_URL =
-  'https://api.open-meteo.com/v1/forecast?latitude=45.3657&longitude=-122.6123&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&hourly=temperature_2m'
+  'https://api.open-meteo.com/v1/forecast?latitude=45.3657&longitude=-122.6123&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,precipitation_sum,wind_speed_10m_max&hourly=temperature_2m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=7'
 
 export type WeatherState = {
   place: string
@@ -16,6 +16,8 @@ export type WeatherState = {
   fetchedAt: string | null
   note: string | null
   todayWeather: WeatherDay | null
+  currentTempF: number | null
+  currentLabel: string | null
   days: WeatherDay[]
 }
 
@@ -32,6 +34,10 @@ type ForecastPayload = {
   hourly?: {
     time?: string[]
     temperature_2m?: number[]
+  }
+  current?: {
+    temperature_2m?: number
+    weather_code?: number
   }
 }
 
@@ -76,18 +82,29 @@ export function forecastDays(payload: ForecastPayload): WeatherDay[] {
   })
 }
 
-async function readCache(db: Db): Promise<{ days: WeatherDay[]; fetchedAt: string } | null> {
+async function readCache(db: Db): Promise<{ days: WeatherDay[]; fetchedAt: string; currentTempF: number | null; currentLabel: string | null } | null> {
   const row = await db.queryOne<{ payload: string; fetched_at: string }>('SELECT payload, fetched_at FROM weather_cache WHERE id = ?', ['forecast'])
   if (!row) return null
   try {
-    const days = JSON.parse(row.payload) as WeatherDay[]
-    return Array.isArray(days) ? { days, fetchedAt: row.fetched_at } : null
+    const parsed = JSON.parse(row.payload) as WeatherDay[] | { days?: WeatherDay[]; currentTempF?: number | null; currentLabel?: string | null }
+    if (Array.isArray(parsed)) return { days: parsed, fetchedAt: row.fetched_at, currentTempF: null, currentLabel: null }
+    if (Array.isArray(parsed.days)) {
+      return { days: parsed.days, fetchedAt: row.fetched_at, currentTempF: parsed.currentTempF ?? null, currentLabel: parsed.currentLabel ?? null }
+    }
+    return null
   } catch {
     return null
   }
 }
 
-function stateFrom(days: WeatherDay[], source: WeatherState['source'], fetchedAt: string | null, note: string | null): WeatherState {
+function stateFrom(
+  days: WeatherDay[],
+  source: WeatherState['source'],
+  fetchedAt: string | null,
+  note: string | null,
+  currentTempF: number | null = null,
+  currentLabel: string | null = null,
+): WeatherState {
   const today = todayInPt()
   return {
     place: PLACE,
@@ -96,6 +113,8 @@ function stateFrom(days: WeatherDay[], source: WeatherState['source'], fetchedAt
     fetchedAt,
     note,
     todayWeather: days.find((day) => day.date === today) ?? days[0] ?? null,
+    currentTempF,
+    currentLabel,
     days,
   }
 }
@@ -109,13 +128,16 @@ export async function readWeather(db: Db, fetcher: typeof fetch = fetch): Promis
     const days = forecastDays(payload)
     if (days.length === 0) throw new Error('weather_empty')
     const fetchedAt = nowIso()
+    const currentTempF = typeof payload.current?.temperature_2m === 'number' ? Math.round(payload.current.temperature_2m) : null
+    const currentLabel = weatherIcon(payload.current?.weather_code ?? payload.daily?.weather_code?.[0] ?? 3)
+    const cachedPayload = JSON.stringify({ days, currentTempF, currentLabel })
     const existing = await db.queryOne('SELECT id FROM weather_cache WHERE id = ?', ['forecast'])
-    if (existing) await db.run('UPDATE weather_cache SET payload = ?, fetched_at = ? WHERE id = ?', [JSON.stringify(days), fetchedAt, 'forecast'])
-    else await db.run('INSERT INTO weather_cache (id, payload, fetched_at) VALUES (?, ?, ?)', ['forecast', JSON.stringify(days), fetchedAt])
-    return stateFrom(days, 'live', fetchedAt, null)
+    if (existing) await db.run('UPDATE weather_cache SET payload = ?, fetched_at = ? WHERE id = ?', [cachedPayload, fetchedAt, 'forecast'])
+    else await db.run('INSERT INTO weather_cache (id, payload, fetched_at) VALUES (?, ?, ?)', ['forecast', cachedPayload, fetchedAt])
+    return stateFrom(days, 'live', fetchedAt, null, currentTempF, currentLabel)
   } catch {
     const cached = await readCache(db)
-    if (cached) return stateFrom(cached.days, 'cache', cached.fetchedAt, 'Showing the last saved forecast because live weather is unavailable.')
+    if (cached) return stateFrom(cached.days, 'cache', cached.fetchedAt, 'Showing the last saved forecast because live weather is unavailable.', cached.currentTempF, cached.currentLabel)
     return stateFrom([], 'offline', null, 'Weather is offline right now. Check the forecast again when the connection is back.')
   }
 }

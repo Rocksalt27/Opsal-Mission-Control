@@ -337,6 +337,78 @@ export async function ensureMeals(db: Db): Promise<void> {
     ])
   }
   await seedStarterPlan(db)
+  await seedHolidayMeals(db)
+}
+
+async function seedHolidayMeals(db: Db): Promise<void> {
+  const at = nowIso()
+  const recipe = await db.queryOne('SELECT id FROM meal_recipes WHERE id = ?', ['recipe-ham-bone-soup'])
+  if (!recipe) {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        'recipe-ham-bone-soup',
+        'Ham Bone Soup (Melissa Clark / NYT Cooking)',
+        20,
+        85,
+        8,
+        jsonParam(db, [
+          { name: 'Meaty ham bone' },
+          { name: 'Bacon' },
+          { name: 'Carrots' },
+          { name: 'Celery' },
+          { name: 'Yellow onion' },
+          { name: 'Garlic' },
+          { name: 'Green cabbage' },
+          { name: 'Cooked white beans' },
+          { name: 'Kale' },
+          { name: 'Bay leaf and thyme' },
+          { name: 'Black pepper' },
+          { name: 'Olive oil' },
+          { name: 'Water or broth' },
+          { name: 'Crusty sourdough bread, to serve' },
+        ]),
+        jsonParam(db, [
+          'Render the bacon until crisp.',
+          'Sauté the onion, carrots, celery, and garlic.',
+          'Add the ham bone, liquid, and herbs and simmer about 1 hour, until the meat is tender.',
+          'Shred the meat off the bone.',
+          'Stir in the cabbage, cooked beans, and kale and simmer until tender.',
+          'Season to taste and serve with crusty sourdough.',
+        ]),
+        null,
+        at,
+        at,
+      ],
+    )
+  }
+  const meals = [
+    { id: 'meal-2026-12-29', date: '2026-12-29', title: 'Ham Bone Soup (Melissa Clark / NYT Cooking)', recipeId: 'recipe-ham-bone-soup' },
+    { id: 'meal-2026-12-30', date: '2026-12-30', title: 'Pizza and Salad', recipeId: null },
+    { id: 'meal-2026-12-31', date: '2026-12-31', title: 'White Chicken Chili', recipeId: null },
+    { id: 'meal-2027-01-01', date: '2027-01-01', title: 'Spaghetti', recipeId: null },
+  ]
+  for (const meal of meals) {
+    const dinner = await db.queryOne<{ id: string }>('SELECT id FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL', [meal.date, 'dinner'])
+    if (dinner) {
+      await db.run('UPDATE meal_plan_entries SET title = ?, notes = ?, recipe_id = ?, updated_at = ? WHERE id = ?', [
+        meal.title,
+        'Meal Plan Automation',
+        meal.recipeId,
+        at,
+        dinner.id,
+      ])
+      continue
+    }
+    const existing = await db.queryOne('SELECT id FROM meal_plan_entries WHERE id = ?', [meal.id])
+    if (existing) continue
+    await db.run(
+      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+       VALUES (?, ?, 'dinner', ?, ?, 0, 0, 0, 0, ?, ?, ?)`,
+      [meal.id, meal.date, meal.title, 'Meal Plan Automation', meal.recipeId, at, at],
+    )
+  }
 }
 
 export async function readTargets(db: Db): Promise<MacroTargets> {
@@ -554,7 +626,7 @@ export async function handleMeals(req: IncomingMessage, res: ServerResponse, db:
 
   if (url === '/api/meals' && method === 'GET') {
     const date = queryOf(req).get('date') || todayInPt()
-    json(res, 200, await readMealPlan(db, date))
+    json(res, 200, await readMealPlan(db, date, 6))
     return
   }
 

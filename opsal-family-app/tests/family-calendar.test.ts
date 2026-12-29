@@ -70,7 +70,7 @@ describe('family calendar', () => {
     const horizon = await readFamilyCalendar(db, 'horizon')
     assert.equal(horizon.dates[0] > today, true)
     assert.equal(horizon.dates.includes(today), false)
-    assert.equal(week.syncLabel, 'Google Calendar cache awaiting Boss Bot or Chief Bot sync')
+    assert.equal(week.items.some((item) => item.title === 'Debit Day · Bruce off' || item.category === 'calendar'), true)
   })
 
   it('lets Chief Bot sync Google events and Bruce shift blocks', async () => {

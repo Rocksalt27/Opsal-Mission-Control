@@ -1,22 +1,31 @@
 import { useEffect, useState } from 'react'
 import { FinanceDeck } from './FinanceDeck'
-import { FreedomDeck } from './FreedomDeck'
-import { api, type SlotManifest, type TripsState } from './api'
+import { api, type FinanceSnapshot, type SlotManifest, type TripsState } from './api'
+
+const BENCHMARKS = [
+  { id: 'timberline', title: 'Timberline Trip', saved: 0, target: 2100, note: 'Target Jan 31, 2027 · trip Jan 24–27' },
+  { id: 'abby', title: 'Pay Back Abby', saved: 0, target: 3500, note: 'Cash saved, plus the full 2026 tax refund toward $10K · Target Apr 30, 2027' },
+  { id: 'rental', title: '57th Ave Rental Account', saved: 6360.48, target: 17000, note: 'Target Jun 30, 2027 · pays ~$9K roof in Apr, then rebuilds to $17K' },
+  { id: 'savings', title: 'Membership Savings', saved: 5, target: 8000, note: 'Flexes up to $12,000 CC buffer · Target Mar–Jun 2027' },
+  { id: 'minnesota', title: 'Road Trip to Minnesota', saved: 0, target: 8000, note: 'Target Oct 31, 2027' },
+] as const
 
 type WishState = Awaited<ReturnType<typeof api.wishlist>>
 
-export function MoneyScreen({ finance, freedom }: { finance: SlotManifest | undefined; freedom: SlotManifest | undefined }) {
+export function MoneyScreen({ finance }: { finance: SlotManifest | undefined }) {
   const [wish, setWish] = useState<WishState | null>(null)
   const [trips, setTrips] = useState<TripsState | null>(null)
+  const [snapshot, setSnapshot] = useState<FinanceSnapshot | null>(null)
   const [title, setTitle] = useState('')
   const [cost, setCost] = useState('')
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
 
   async function refresh() {
-    const [nextWish, nextTrips] = await Promise.all([api.wishlist(), api.trips()])
+    const [nextWish, nextTrips, nextFinance] = await Promise.all([api.wishlist(), api.trips(), api.finance()])
     setWish(nextWish)
     setTrips(nextTrips)
+    setSnapshot(nextFinance)
   }
 
   useEffect(() => {
@@ -33,6 +42,15 @@ export function MoneyScreen({ finance, freedom }: { finance: SlotManifest | unde
         <p>Last month, next month, and the goals worth watching early.</p>
       </div>
       {error ? <p className="lock-copy">{error}</p> : null}
+
+      <article className="today-card">
+        <h3>Account balances</h3>
+        {(snapshot?.accounts ?? []).map((account) => (
+          <p key={account.id}>
+            <strong>{account.name}</strong> · {account.institution} …{account.mask} · ${account.balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+          </p>
+        ))}
+      </article>
 
       <article className="today-card">
         <h3>Monthly check-in</h3>
@@ -65,7 +83,7 @@ export function MoneyScreen({ finance, freedom }: { finance: SlotManifest | unde
       </article>
 
       <article className="today-card">
-        <h3>6+ month horizon</h3>
+        <h3>6-Month Horizon</h3>
         {horizon.length === 0 ? <p className="note">No trips on the horizon yet.</p> : null}
         {horizon.map((month) => (
           <div key={month.month}>
@@ -120,7 +138,24 @@ export function MoneyScreen({ finance, freedom }: { finance: SlotManifest | unde
         </form>
       </article>
 
-      {freedom ? <FreedomDeck slot={freedom} onOpenTrips={() => undefined} /> : null}
+      <article className="today-card">
+        <h3>7-month plan</h3>
+        {BENCHMARKS.map((goal) => {
+          const saved = goal.id === 'rental' ? (snapshot?.accounts?.find((account) => account.id === 'rental')?.balance ?? goal.saved) : goal.id === 'savings' ? (snapshot?.accounts?.find((account) => account.id === 'savings')?.balance ?? goal.saved) : goal.saved
+          const width = Math.max(0, Math.min(100, (saved / goal.target) * 100))
+          return (
+            <div className="benchmark" key={goal.id}>
+              <p>
+                <strong>{goal.title}</strong> · ${saved.toLocaleString('en-US', { minimumFractionDigits: 2 })} / ${goal.target.toLocaleString('en-US')}
+              </p>
+              <div className="money-track" role="img" aria-label={`${goal.title} progress`}>
+                <span className="money-fill" style={{ width: `${width}%` }} />
+              </div>
+              <p className="note">{goal.note}</p>
+            </div>
+          )
+        })}
+      </article>
     </section>
   )
 }

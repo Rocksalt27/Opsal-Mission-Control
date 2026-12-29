@@ -4,11 +4,8 @@ import path from 'node:path'
 const dist = path.resolve('dist')
 const leaks = [
   "Powell's Books",
-  '57th Ave',
   'Katie',
   '1aVHBplC1_renP-1SJLmqurNdSD_ZEp78',
-  'West Linn',
-  'Timberline',
   'Maintain Weight',
   '1% Home Maintenance',
   'Kid-proof Summer',

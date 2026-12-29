@@ -4015,19 +4015,19 @@ var BOT_WRITERS2 = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot"]);
 var DECEMBER_2026_SNAPSHOT = {
   month: "2026-12",
   monthLabel: "December 2026",
-  asOf: "2026-12-21",
-  day: 21,
+  asOf: "2026-12-29",
+  day: 29,
   daysInMonth: 31,
   source: "monarch",
   groups: [
     {
       id: "fixed",
       title: "Fixed Costs",
-      actual: 4951.59,
-      plan: 6742,
+      actual: 5908.41,
+      plan: 6743,
       rollover: -440.13,
       available: 6301.87,
-      remaining: 1350.28,
+      remaining: 834.59,
       status: "under",
       categories: [
         { name: "Housing", actual: 2478.71, plan: 2478, remaining: -0.71 },
@@ -4047,15 +4047,15 @@ var DECEMBER_2026_SNAPSHOT = {
     {
       id: "guilt-free",
       title: "Guilt-Free Spending",
-      actual: 450.22,
+      actual: 877.99,
       plan: 2210,
-      remaining: 1759.78,
+      remaining: 1332.01,
       status: "under",
       categories: [
-        { name: "Shopping", actual: 185.74, plan: 920, remaining: 734.26 },
-        { name: "Dining Out", actual: 183.49, plan: 350, remaining: 166.51 },
-        { name: "Personal AI subscriptions", actual: 60, plan: 0, remaining: -60 },
-        { name: "Extracurricular", actual: 20.99, plan: 0, remaining: -20.99 },
+        { name: "Shopping", actual: 524.34, plan: 920, remaining: 395.66 },
+        { name: "Dining Out", actual: 202.66, plan: 350, remaining: 147.34 },
+        { name: "Personal AI subscriptions", actual: 90, plan: 0, remaining: -90 },
+        { name: "Extracurricular", actual: 60.99, plan: 0, remaining: -60.99 },
         { name: "Travel & Vacation", actual: 0, plan: 720, remaining: 720 },
         { name: "Other", actual: 0, plan: 220, remaining: 220 }
       ]
@@ -4066,10 +4066,16 @@ var DECEMBER_2026_SNAPSHOT = {
     mask: "2713",
     institution: "Citibank Online",
     ownership: "Joint",
-    balance: 5118.78,
-    lastSyncedAt: "2026-12-21T00:50:31Z"
+    balance: 6312.46,
+    lastSyncedAt: "2026-12-29T00:00:00Z"
   },
-  updatedAt: "2026-12-21T00:50:31Z",
+  accounts: [
+    { id: "checking", name: "Main Checking", mask: "7780", institution: "First Tech", balance: 5336.07 },
+    { id: "savings", name: "Main Savings", mask: "7723", institution: "First Tech", balance: 5 },
+    { id: "rental", name: "Rental Account", mask: "1782", institution: "First Tech", balance: 6360.48 },
+    { id: "visa", name: "Credit Card", mask: "2713", institution: "Citi", balance: 6312.46 }
+  ],
+  updatedAt: "2026-12-29T00:00:00Z",
   updatedBy: "monarch"
 };
 function finite(value) {
@@ -4171,8 +4177,20 @@ async function ensureFinance(db) {
       updated_by TEXT
     );
   `);
-  const existing = await db.queryOne("SELECT id FROM finance_snapshots WHERE id = ?", ["current"]);
-  if (existing) return;
+  const existing = await db.queryOne("SELECT payload FROM finance_snapshots WHERE id = ?", ["current"]);
+  if (existing) {
+    const current = parseJson(existing.payload, {});
+    if (!current.asOf || current.asOf < "2026-12-29") {
+      await db.run("UPDATE finance_snapshots SET month = ?, payload = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+        DECEMBER_2026_SNAPSHOT.month,
+        jsonParam(db, DECEMBER_2026_SNAPSHOT),
+        DECEMBER_2026_SNAPSHOT.updatedAt,
+        DECEMBER_2026_SNAPSHOT.updatedBy,
+        "current"
+      ]);
+    }
+    return;
+  }
   await db.run("INSERT INTO finance_snapshots (id, month, payload, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)", [
     "current",
     DECEMBER_2026_SNAPSHOT.month,
@@ -6198,6 +6216,77 @@ async function ensureMeals(db) {
     ]);
   }
   await seedStarterPlan(db);
+  await seedHolidayMeals(db);
+}
+async function seedHolidayMeals(db) {
+  const at = nowIso();
+  const recipe = await db.queryOne("SELECT id FROM meal_recipes WHERE id = ?", ["recipe-ham-bone-soup"]);
+  if (!recipe) {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        "recipe-ham-bone-soup",
+        "Ham Bone Soup (Melissa Clark / NYT Cooking)",
+        20,
+        85,
+        8,
+        jsonParam(db, [
+          { name: "Meaty ham bone" },
+          { name: "Bacon" },
+          { name: "Carrots" },
+          { name: "Celery" },
+          { name: "Yellow onion" },
+          { name: "Garlic" },
+          { name: "Green cabbage" },
+          { name: "Cooked white beans" },
+          { name: "Kale" },
+          { name: "Bay leaf and thyme" },
+          { name: "Black pepper" },
+          { name: "Olive oil" },
+          { name: "Water or broth" },
+          { name: "Crusty sourdough bread, to serve" }
+        ]),
+        jsonParam(db, [
+          "Render the bacon until crisp.",
+          "Saut\xE9 the onion, carrots, celery, and garlic.",
+          "Add the ham bone, liquid, and herbs and simmer about 1 hour, until the meat is tender.",
+          "Shred the meat off the bone.",
+          "Stir in the cabbage, cooked beans, and kale and simmer until tender.",
+          "Season to taste and serve with crusty sourdough."
+        ]),
+        null,
+        at,
+        at
+      ]
+    );
+  }
+  const meals = [
+    { id: "meal-2026-12-29", date: "2026-12-29", title: "Ham Bone Soup (Melissa Clark / NYT Cooking)", recipeId: "recipe-ham-bone-soup" },
+    { id: "meal-2026-12-30", date: "2026-12-30", title: "Pizza and Salad", recipeId: null },
+    { id: "meal-2026-12-31", date: "2026-12-31", title: "White Chicken Chili", recipeId: null },
+    { id: "meal-2027-01-01", date: "2027-01-01", title: "Spaghetti", recipeId: null }
+  ];
+  for (const meal of meals) {
+    const dinner = await db.queryOne("SELECT id FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [meal.date, "dinner"]);
+    if (dinner) {
+      await db.run("UPDATE meal_plan_entries SET title = ?, notes = ?, recipe_id = ?, updated_at = ? WHERE id = ?", [
+        meal.title,
+        "Meal Plan Automation",
+        meal.recipeId,
+        at,
+        dinner.id
+      ]);
+      continue;
+    }
+    const existing = await db.queryOne("SELECT id FROM meal_plan_entries WHERE id = ?", [meal.id]);
+    if (existing) continue;
+    await db.run(
+      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+       VALUES (?, ?, 'dinner', ?, ?, 0, 0, 0, 0, ?, ?, ?)`,
+      [meal.id, meal.date, meal.title, "Meal Plan Automation", meal.recipeId, at, at]
+    );
+  }
 }
 async function readTargets(db) {
   await ensureMeals(db);
@@ -6400,7 +6489,7 @@ async function handleMeals(req, res, db) {
   if (!actor) return;
   if (url === "/api/meals" && method === "GET") {
     const date = queryOf2(req).get("date") || todayInPt();
-    json(res, 200, await readMealPlan(db, date));
+    json(res, 200, await readMealPlan(db, date, 6));
     return;
   }
   if (url === "/api/meals" && method === "POST") {
@@ -6969,9 +7058,6 @@ function shouldSurfaceMaintenance(input) {
   if (input.snoozedUntil && input.snoozedUntil > input.today) return false;
   return input.today >= leadStartDate(input.nextDueDate, input.leadWindowDays);
 }
-function priorityRank(priority) {
-  return priority === "high" ? 0 : priority === "low" ? 2 : 1;
-}
 function buildMaintenanceIcs(items) {
   const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
   const events = items.map((item) => {
@@ -7102,6 +7188,7 @@ function todoFromRow(row) {
     dailyTop: data.dailyTop === true,
     link: httpUrlOf(data.link),
     imageUrl: httpUrlOf(data.imageUrl),
+    sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 1e5,
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at)
   };
@@ -7263,9 +7350,8 @@ async function readTodosMaintenance(db) {
   const todos = (await db.query("SELECT * FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL")).map(todoFromRow);
   const visible = todos.sort((a, b) => {
     if (a.status !== b.status) return a.status === "done" ? 1 : -1;
-    const priority = priorityRank(a.priority) - priorityRank(b.priority);
-    if (priority !== 0) return priority;
-    return (a.dueDate ?? "9999-12-31").localeCompare(b.dueDate ?? "9999-12-31");
+    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+    return a.createdAt.localeCompare(b.createdAt);
   });
   const maintenance = (await db.query("SELECT * FROM maintenance_items WHERE status != 'template' ORDER BY next_due_date ASC")).map(maintenanceFromRow);
   const templates = (await db.query("SELECT * FROM maintenance_items WHERE status = 'template' ORDER BY category ASC, task ASC")).map(maintenanceFromRow);
@@ -7312,7 +7398,8 @@ async function createTodo(db, actor, input) {
     link: httpUrlOf(input.link),
     imageUrl: httpUrlOf(input.imageUrl),
     timeframe: typeof input.timeframe === "string" ? input.timeframe : "soon",
-    module: typeof input.module === "string" ? input.module : null
+    module: typeof input.module === "string" ? input.module : null,
+    sortOrder: typeof input.sortOrder === "number" ? input.sortOrder : 0
   };
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -7369,6 +7456,7 @@ async function patchTodo(db, actor, id, input) {
     timeframe: typeof input.timeframe === "string" ? input.timeframe : todo.timeframe,
     module: input.module !== void 0 ? typeof input.module === "string" ? input.module : null : todo.module,
     scope: input.scope != null ? scopeOf(input.scope) : todo.scope,
+    sortOrder: typeof input.sortOrder === "number" ? input.sortOrder : todo.sortOrder,
     snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf2(input.snoozedUntil) : todo.snoozedUntil,
     assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : kidOf(input.assignee) ? kidOf(input.assignee) : input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" || input.ownerId === "bruce" || input.ownerId === "summer" || input.ownerId === "shared" ? void 0 : data.assignee,
     botLane: input.botLane === "approved" || input.botLane === "pending" || input.botLane === "none" ? input.botLane : input.assignee === "bot" || input.ownerId === "bot" ? "pending" : input.assignee != null || input.ownerId != null ? "none" : data.botLane
@@ -7559,6 +7647,24 @@ async function handleTodosMaintenance(req, res, db) {
     const updated = await patchTodo(db, actor, todoMatch[1], body);
     if ("error" in updated) return json(res, updated.status, { error: updated.error });
     json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/todos/reorder" && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
+    for (const [index, id] of ids.entries()) {
+      const updated = await patchTodo(db, actor, id, { sortOrder: index + 1 });
+      if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    }
+    json(res, 200, await readTodosMaintenance(db));
+    return;
+  }
+  const deleteTodo = url.match(/^\/api\/todos\/([^/]+)$/);
+  if (deleteTodo && method === "DELETE") {
+    const current = await db.queryOne("SELECT id FROM module_items WHERE id = ? AND deleted_at IS NULL", [deleteTodo[1]]);
+    if (!current) return json(res, 404, { error: "not_found" });
+    await db.run("UPDATE module_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [nowIso(), nowIso(), deleteTodo[1]]);
+    json(res, 200, { ok: true });
     return;
   }
   const completeTodo = url.match(/^\/api\/todos\/([^/]+)\/complete$/);
@@ -8294,7 +8400,14 @@ async function readFamilyCalendar(db, range = "today") {
     });
   }
   const rank = { shift: 0, calendar: 1, meal: 2, todo: 3, maintenance: 4, trip: 5, healthcare: 6 };
-  items.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? "").localeCompare(b.timeLabel ?? "") || a.title.localeCompare(b.title));
+  const seen = /* @__PURE__ */ new Set();
+  const unique = items.filter((item) => {
+    const key = `${item.date}|${item.timeLabel ?? ""}|${item.title}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  unique.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? "").localeCompare(b.timeLabel ?? "") || a.title.localeCompare(b.title));
   const focusDate = dates[0] ?? today;
   return {
     today,
@@ -8302,7 +8415,7 @@ async function readFamilyCalendar(db, range = "today") {
     dates,
     googleUrl: range === "week" ? googleCalendarWeekUrl(focusDate) : googleCalendarDayUrl(focusDate),
     syncLabel: events.length === 0 ? "Google Calendar cache awaiting Boss Bot or Chief Bot sync" : null,
-    items
+    items: unique
   };
 }
 async function syncCalendarEvents(db, actor, input) {
@@ -8395,7 +8508,7 @@ async function handleFamilyCalendar(req, res, db) {
     json(res, 200, await readFamilyCalendar(db, rangeOf(query.get("range"))));
     return;
   }
-  if ((url === "/api/calendar/events" || url === "/api/calendar/sync") && (method === "PUT" || method === "POST")) {
+  if ((url === "/api/calendar/events" || url === "/api/calendar/sync" || url === "/api/sync/calendar") && (method === "PUT" || method === "POST")) {
     const body = parseJsonBody(raw);
     if (!body) return json(res, 400, { error: "invalid_json" });
     json(res, 200, await syncCalendarEvents(db, actor, body));
@@ -8438,7 +8551,7 @@ init_auth();
 init_module_auth();
 init_util();
 var PLACE = "West Linn, OR";
-var FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude=45.3657&longitude=-122.6123&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&hourly=temperature_2m";
+var FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude=45.3657&longitude=-122.6123&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,precipitation_sum,wind_speed_10m_max&hourly=temperature_2m&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FLos_Angeles&forecast_days=7";
 var BOT_READERS = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal"]);
 async function ensureWeather(db) {
   await db.exec(`
@@ -8480,13 +8593,17 @@ async function readCache(db) {
   const row = await db.queryOne("SELECT payload, fetched_at FROM weather_cache WHERE id = ?", ["forecast"]);
   if (!row) return null;
   try {
-    const days = JSON.parse(row.payload);
-    return Array.isArray(days) ? { days, fetchedAt: row.fetched_at } : null;
+    const parsed = JSON.parse(row.payload);
+    if (Array.isArray(parsed)) return { days: parsed, fetchedAt: row.fetched_at, currentTempF: null, currentLabel: null };
+    if (Array.isArray(parsed.days)) {
+      return { days: parsed.days, fetchedAt: row.fetched_at, currentTempF: parsed.currentTempF ?? null, currentLabel: parsed.currentLabel ?? null };
+    }
+    return null;
   } catch {
     return null;
   }
 }
-function stateFrom(days, source, fetchedAt, note) {
+function stateFrom(days, source, fetchedAt, note, currentTempF = null, currentLabel = null) {
   const today = todayInPt();
   return {
     place: PLACE,
@@ -8495,6 +8612,8 @@ function stateFrom(days, source, fetchedAt, note) {
     fetchedAt,
     note,
     todayWeather: days.find((day) => day.date === today) ?? days[0] ?? null,
+    currentTempF,
+    currentLabel,
     days
   };
 }
@@ -8507,13 +8626,16 @@ async function readWeather(db, fetcher = fetch) {
     const days = forecastDays(payload);
     if (days.length === 0) throw new Error("weather_empty");
     const fetchedAt = nowIso();
+    const currentTempF = typeof payload.current?.temperature_2m === "number" ? Math.round(payload.current.temperature_2m) : null;
+    const currentLabel = weatherIcon(payload.current?.weather_code ?? payload.daily?.weather_code?.[0] ?? 3);
+    const cachedPayload = JSON.stringify({ days, currentTempF, currentLabel });
     const existing = await db.queryOne("SELECT id FROM weather_cache WHERE id = ?", ["forecast"]);
-    if (existing) await db.run("UPDATE weather_cache SET payload = ?, fetched_at = ? WHERE id = ?", [JSON.stringify(days), fetchedAt, "forecast"]);
-    else await db.run("INSERT INTO weather_cache (id, payload, fetched_at) VALUES (?, ?, ?)", ["forecast", JSON.stringify(days), fetchedAt]);
-    return stateFrom(days, "live", fetchedAt, null);
+    if (existing) await db.run("UPDATE weather_cache SET payload = ?, fetched_at = ? WHERE id = ?", [cachedPayload, fetchedAt, "forecast"]);
+    else await db.run("INSERT INTO weather_cache (id, payload, fetched_at) VALUES (?, ?, ?)", ["forecast", cachedPayload, fetchedAt]);
+    return stateFrom(days, "live", fetchedAt, null, currentTempF, currentLabel);
   } catch {
     const cached = await readCache(db);
-    if (cached) return stateFrom(cached.days, "cache", cached.fetchedAt, "Showing the last saved forecast because live weather is unavailable.");
+    if (cached) return stateFrom(cached.days, "cache", cached.fetchedAt, "Showing the last saved forecast because live weather is unavailable.", cached.currentTempF, cached.currentLabel);
     return stateFrom([], "offline", null, "Weather is offline right now. Check the forecast again when the connection is back.");
   }
 }
@@ -8763,7 +8885,7 @@ async function handleApi(req, res, db) {
       await handleIdentity(req, res, db);
       return true;
     }
-    if ((url === "/api/finance" || url === "/api/v1/finance") && (method === "GET" || method === "POST")) {
+    if ((url === "/api/finance" || url === "/api/v1/finance" || url === "/api/sync/money") && (method === "GET" || method === "POST")) {
       await handleFinance(req, res, db);
       return true;
     }
@@ -8811,7 +8933,7 @@ async function handleApi(req, res, db) {
       await handleSpotlight(req, res, db);
       return true;
     }
-    if (url === "/api/calendar" || url.startsWith("/api/calendar/") || url === "/api/v1/calendar" || url.startsWith("/api/v1/calendar/")) {
+    if (url === "/api/sync/calendar" || url === "/api/calendar" || url.startsWith("/api/calendar/") || url === "/api/v1/calendar" || url.startsWith("/api/v1/calendar/")) {
       await handleFamilyCalendar(req, res, db);
       return true;
     }
@@ -9688,6 +9810,67 @@ async function ensureDec28Seed(db) {
   }
 }
 
+// backend/src/dec29-seed.ts
+init_db();
+init_util();
+var EVENTS = [
+  { id: "cal-2026-12-29-debit", title: "Debit Day \xB7 Bruce off", date: "2026-12-29", start: null, end: null },
+  { id: "cal-2026-12-29-lessons", title: "Annon: Morning Lessons \u2013 Print Day 8 (j)", date: "2026-12-29", start: "08:00", end: "08:20" },
+  { id: "cal-2026-12-29-tire", title: "Discount Tire Rotation", date: "2026-12-29", start: "09:30", end: "10:30" },
+  { id: "cal-2026-12-29-bike", title: "Clean and pack up the bike", date: "2026-12-29", start: "10:30", end: "11:30" },
+  { id: "cal-2026-12-29-fireplace", title: "Milwaukie Heating & Cooling \u2013 Fireplace Inspection", date: "2026-12-29", start: "13:00", end: "15:00" },
+  { id: "cal-2026-12-29-library", title: "Library Board Games and Chess (La Center Library)", date: "2026-12-29", start: "13:00", end: "16:00" },
+  { id: "cal-2026-12-29-ember", title: "Green Ember read-aloud: ch. 22\u201323", date: "2026-12-29", start: "19:30", end: "19:50" },
+  { id: "cal-2026-12-30-circle", title: "Circle Round Day with Rosemary @ 12:30?", date: "2026-12-30", start: null, end: null },
+  { id: "cal-2026-12-30-lessons", title: "Annon: Morning Lessons \u2013 Print Day 9 (f)", date: "2026-12-30", start: "08:00", end: "08:20" },
+  { id: "cal-2026-12-30-hike", title: "Salmon Morgan Creek Hike (Brush Prairie, WA)", date: "2026-12-30", start: "10:30", end: "12:00" },
+  { id: "cal-2026-12-30-rosemary", title: "Summer Opsal and Circle Round (3808 N Williams Ave #120)", date: "2026-12-30", start: "12:30", end: "13:00" },
+  { id: "cal-2026-12-30-ember", title: "Green Ember read-aloud: ch. 24", date: "2026-12-30", start: "19:30", end: "19:50" },
+  { id: "cal-2026-12-31-lessons", title: "Annon: Morning Lessons \u2013 Print Day 10 (k)", date: "2026-12-31", start: "08:00", end: "08:20" },
+  { id: "cal-2026-12-31-ember", title: "Green Ember read-aloud: ch. 25", date: "2026-12-31", start: "19:30", end: "19:50" },
+  { id: "cal-2027-01-01-shift", title: "Bruce Work Station 20", date: "2027-01-01", start: null, end: null, notes: "7:00 AM 24-hour shift \xB7 TVF&R Station 20, Newberg" },
+  { id: "cal-2027-01-01-ember", title: "Green Ember read-aloud: day off (optional catch-up)", date: "2027-01-01", start: "19:30", end: "19:50" }
+];
+var TODOS3 = [
+  { id: "dec29-fireplace", title: "Fireplace fixing" },
+  { id: "dec29-drywall", title: "Drywall patching & cleaning" },
+  { id: "dec29-irish-dance", title: "Irish dance" },
+  { id: "dec29-chair-covers", title: "Chair covers" },
+  { id: "dec29-snow-socks", title: "Buy snow socks" },
+  { id: "dec29-toyota", title: "Schedule Toyota maintenance" }
+];
+async function ensureDec29Seed(db) {
+  const at = nowIso();
+  for (const event of EVENTS) {
+    const existing = await db.queryOne("SELECT id FROM calendar_events WHERE id = ?", [event.id]);
+    if (existing) continue;
+    await db.run(
+      "INSERT INTO calendar_events (id, title, start_date, end_date, start_time, end_time, notes, source, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [event.id, event.title, event.date, event.date, event.start, event.end, "notes" in event ? event.notes : "", "seed", at]
+    );
+  }
+  const shift = await db.queryOne("SELECT id FROM calendar_shifts WHERE id = ?", ["shift-2027-01-01"]);
+  if (!shift) {
+    await db.run("INSERT INTO calendar_shifts (id, shift_date, label, start_time, end_time, updated_at) VALUES (?, ?, ?, ?, ?, ?)", [
+      "shift-2027-01-01",
+      "2027-01-01",
+      "Bruce Work Station 20",
+      "07:00",
+      null,
+      at
+    ]);
+  }
+  for (const [index, todo] of TODOS3.entries()) {
+    const existing = await db.queryOne("SELECT id FROM module_items WHERE id = ?", [todo.id]);
+    if (existing) continue;
+    await db.run(
+      `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
+       VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, 'summer', 1, 'person', 'summer', NULL, 'person', 'summer', NULL, ?, ?)`,
+      [todo.id, todo.title, db.dialect === "sqlite" ? jsonParam(db, []) : "{}", jsonParam(db, { priority: "normal", timeframe: "soon", sortOrder: index + 1, seed: "dec29" }), at, at]
+    );
+  }
+}
+
 // backend/src/seed.ts
 init_db();
 init_util();
@@ -9882,6 +10065,7 @@ async function seedDatabase(db) {
   await ensureBattleLists(db);
   await ensureWishlist(db);
   await ensureFamilyCalendar(db);
+  await ensureDec29Seed(db);
   await ensureWeather(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);

@@ -16,7 +16,7 @@ import { readDeepLink, registerNativePush } from './native'
 import { SectionTitle } from './ui'
 import './index.css'
 
-export default function App({ person, onLock, onSwitch }: { person: PersonId; onLock: () => void; onSwitch: () => void }) {
+export default function App({ person }: { person: PersonId; onLock: () => void; onSwitch: () => void }) {
   const [board, setBoard] = useState<BoardState | null>(null)
   const [spotlight, setSpotlight] = useState<SpotlightState | null>(null)
   const [weather, setWeather] = useState<WeatherState | null>(null)
@@ -27,7 +27,6 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   const [drawer, setDrawer] = useState<'hub' | 'settings' | 'brief' | 'next3' | 'weather' | 'spotlight' | null>(null)
   const [view, setView] = useState<'today' | 'todos' | 'modules' | 'money'>('today')
   const swipeRef = useRef<HTMLDivElement>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [burst, setBurst] = useState(false)
   const [error, setError] = useState('')
   const trackRef = useRef<HTMLDivElement>(null)
@@ -111,7 +110,6 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
   }, [board])
 
   const slots = board?.slots ?? []
-  const pending = dispatches.filter((d) => d.status === 'awaiting_approval')
 
   function jumpTo(id: string) {
     const track = trackRef.current
@@ -152,25 +150,7 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
             <h1>Opsal Family</h1>
             <p>Today, money, and the shared list</p>
           </div>
-          <div className="header-actions">
-            <button type="button" className="person-chip" onClick={onSwitch}>
-              {person === 'bruce' ? 'Bruce' : 'Summer'}
-            </button>
-            <button type="button" className="ghost-btn" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-              Menu{pending.length ? ` ${pending.length}` : ''}
-            </button>
-          </div>
         </div>
-        {menuOpen ? (
-          <div className="header-menu">
-            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('brief') }}>Brief</button>
-            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('next3') }}>Next 3 days</button>
-            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setView('modules') }}>Modules</button>
-            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('hub') }}>Approvals {pending.length ? pending.length : ''}</button>
-            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); setDrawer('settings') }}>Settings</button>
-            <button type="button" className="ghost-btn" onClick={() => { setMenuOpen(false); onLock() }}>Lock</button>
-          </div>
-        ) : null}
         <div className="mode-toggle" role="tablist" aria-label="Money, Today, or To-Do">
           {([
             ['money', 'Money'],
@@ -213,10 +193,10 @@ export default function App({ person, onLock, onSwitch }: { person: PersonId; on
         }}
       >
         <div className="swipe-panel" data-screen="money">
-          <MoneyScreen finance={slots.find((slot) => slot.id === 'finance')} freedom={slots.find((slot) => slot.id === 'retirement')} />
+          <MoneyScreen finance={slots.find((slot) => slot.id === 'finance')} />
         </div>
         <div className="swipe-panel" data-screen="today">
-          <TodayHome person={person} dispatches={dispatches} onChanged={() => refresh()} onOpenNextDays={() => setDrawer('next3')} />
+          <TodayHome person={person} refreshKey={refreshKey} onOpenNextDays={() => setDrawer('next3')} />
         </div>
         <div className="swipe-panel" data-screen="todos">
           {slots.find((slot) => slot.id === 'todos') ? (

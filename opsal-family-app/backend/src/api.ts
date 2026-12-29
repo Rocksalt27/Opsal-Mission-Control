@@ -269,7 +269,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       return true
     }
 
-    if ((url === '/api/finance' || url === '/api/v1/finance') && (method === 'GET' || method === 'POST')) {
+    if ((url === '/api/finance' || url === '/api/v1/finance' || url === '/api/sync/money') && (method === 'GET' || method === 'POST')) {
       await handleFinance(req, res, db)
       return true
     }
@@ -361,7 +361,7 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
       return true
     }
 
-    if (url === '/api/calendar' || url.startsWith('/api/calendar/') || url === '/api/v1/calendar' || url.startsWith('/api/v1/calendar/')) {
+    if (url === '/api/sync/calendar' || url === '/api/calendar' || url.startsWith('/api/calendar/') || url === '/api/v1/calendar' || url.startsWith('/api/v1/calendar/')) {
       await handleFamilyCalendar(req, res, db)
       return true
     }

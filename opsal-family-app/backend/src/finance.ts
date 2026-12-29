@@ -44,6 +44,13 @@ export type FinanceSnapshot = {
     balance: number
     lastSyncedAt: string
   }
+  accounts?: Array<{
+    id: string
+    name: string
+    mask: string
+    institution: string
+    balance: number
+  }>
   updatedAt: string
   updatedBy: string
 }
@@ -53,19 +60,19 @@ const BOT_WRITERS = new Set(['ramit-bot', 'chief-bot'])
 export const DECEMBER_2026_SNAPSHOT: FinanceSnapshot = {
   month: '2026-12',
   monthLabel: 'December 2026',
-  asOf: '2026-12-21',
-  day: 21,
+  asOf: '2026-12-29',
+  day: 29,
   daysInMonth: 31,
   source: 'monarch',
   groups: [
     {
       id: 'fixed',
       title: 'Fixed Costs',
-      actual: 4951.59,
-      plan: 6742,
+      actual: 5908.41,
+      plan: 6743,
       rollover: -440.13,
       available: 6301.87,
-      remaining: 1350.28,
+      remaining: 834.59,
       status: 'under',
       categories: [
         { name: 'Housing', actual: 2478.71, plan: 2478, remaining: -0.71 },
@@ -85,15 +92,15 @@ export const DECEMBER_2026_SNAPSHOT: FinanceSnapshot = {
     {
       id: 'guilt-free',
       title: 'Guilt-Free Spending',
-      actual: 450.22,
+      actual: 877.99,
       plan: 2210,
-      remaining: 1759.78,
+      remaining: 1332.01,
       status: 'under',
       categories: [
-        { name: 'Shopping', actual: 185.74, plan: 920, remaining: 734.26 },
-        { name: 'Dining Out', actual: 183.49, plan: 350, remaining: 166.51 },
-        { name: 'Personal AI subscriptions', actual: 60, plan: 0, remaining: -60 },
-        { name: 'Extracurricular', actual: 20.99, plan: 0, remaining: -20.99 },
+        { name: 'Shopping', actual: 524.34, plan: 920, remaining: 395.66 },
+        { name: 'Dining Out', actual: 202.66, plan: 350, remaining: 147.34 },
+        { name: 'Personal AI subscriptions', actual: 90, plan: 0, remaining: -90 },
+        { name: 'Extracurricular', actual: 60.99, plan: 0, remaining: -60.99 },
         { name: 'Travel & Vacation', actual: 0, plan: 720, remaining: 720 },
         { name: 'Other', actual: 0, plan: 220, remaining: 220 },
       ],
@@ -104,10 +111,16 @@ export const DECEMBER_2026_SNAPSHOT: FinanceSnapshot = {
     mask: '2713',
     institution: 'Citibank Online',
     ownership: 'Joint',
-    balance: 5118.78,
-    lastSyncedAt: '2026-12-21T00:50:31Z',
+    balance: 6312.46,
+    lastSyncedAt: '2026-12-29T00:00:00Z',
   },
-  updatedAt: '2026-12-21T00:50:31Z',
+  accounts: [
+    { id: 'checking', name: 'Main Checking', mask: '7780', institution: 'First Tech', balance: 5336.07 },
+    { id: 'savings', name: 'Main Savings', mask: '7723', institution: 'First Tech', balance: 5 },
+    { id: 'rental', name: 'Rental Account', mask: '1782', institution: 'First Tech', balance: 6360.48 },
+    { id: 'visa', name: 'Credit Card', mask: '2713', institution: 'Citi', balance: 6312.46 },
+  ],
+  updatedAt: '2026-12-29T00:00:00Z',
   updatedBy: 'monarch',
 }
 
@@ -225,8 +238,20 @@ export async function ensureFinance(db: Db): Promise<void> {
       updated_by TEXT
     );
   `)
-  const existing = await db.queryOne('SELECT id FROM finance_snapshots WHERE id = ?', ['current'])
-  if (existing) return
+  const existing = await db.queryOne<{ payload: string }>('SELECT payload FROM finance_snapshots WHERE id = ?', ['current'])
+  if (existing) {
+    const current = parseJson<{ asOf?: string }>(existing.payload, {})
+    if (!current.asOf || current.asOf < '2026-12-29') {
+      await db.run('UPDATE finance_snapshots SET month = ?, payload = ?, updated_at = ?, updated_by = ? WHERE id = ?', [
+        DECEMBER_2026_SNAPSHOT.month,
+        jsonParam(db, DECEMBER_2026_SNAPSHOT),
+        DECEMBER_2026_SNAPSHOT.updatedAt,
+        DECEMBER_2026_SNAPSHOT.updatedBy,
+        'current',
+      ])
+    }
+    return
+  }
   await db.run('INSERT INTO finance_snapshots (id, month, payload, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)', [
     'current',
     DECEMBER_2026_SNAPSHOT.month,

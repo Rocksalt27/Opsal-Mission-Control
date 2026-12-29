@@ -53,6 +53,7 @@ export type FamilyTodo = {
   dailyTop: boolean
   link: string | null
   imageUrl: string | null
+  sortOrder: number
   createdAt: string
   updatedAt: string
 }
@@ -181,6 +182,7 @@ function todoFromRow(row: Record<string, unknown>): FamilyTodo {
     dailyTop: data.dailyTop === true,
     link: httpUrlOf(data.link),
     imageUrl: httpUrlOf(data.imageUrl),
+    sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 100000,
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
   }
@@ -349,9 +351,8 @@ export async function readTodosMaintenance(db: Db): Promise<TodosMaintenanceStat
   const visible = todos
     .sort((a, b) => {
       if (a.status !== b.status) return a.status === 'done' ? 1 : -1
-      const priority = priorityRank(a.priority) - priorityRank(b.priority)
-      if (priority !== 0) return priority
-      return (a.dueDate ?? '9999-12-31').localeCompare(b.dueDate ?? '9999-12-31')
+      if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder
+      return a.createdAt.localeCompare(b.createdAt)
     })
   const maintenance = (await db.query("SELECT * FROM maintenance_items WHERE status != 'template' ORDER BY next_due_date ASC")).map(maintenanceFromRow)
   const templates = (await db.query("SELECT * FROM maintenance_items WHERE status = 'template' ORDER BY category ASC, task ASC")).map(maintenanceFromRow)
@@ -402,6 +403,7 @@ export async function createTodo(db: Db, actor: ModuleActor, input: Record<strin
     imageUrl: httpUrlOf(input.imageUrl),
     timeframe: typeof input.timeframe === 'string' ? input.timeframe : 'soon',
     module: typeof input.module === 'string' ? input.module : null,
+    sortOrder: typeof input.sortOrder === 'number' ? input.sortOrder : 0,
   }
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -461,6 +463,7 @@ export async function patchTodo(db: Db, actor: ModuleActor, id: string, input: R
     timeframe: typeof input.timeframe === 'string' ? input.timeframe : todo.timeframe,
     module: input.module !== undefined ? (typeof input.module === 'string' ? input.module : null) : todo.module,
     scope: input.scope != null ? scopeOf(input.scope) : todo.scope,
+    sortOrder: typeof input.sortOrder === 'number' ? input.sortOrder : todo.sortOrder,
     snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== undefined ? dateOf(input.snoozedUntil) : todo.snoozedUntil,
     assignee: input.assignee === 'bot' || input.ownerId === 'bot' ? 'bot' : kidOf(input.assignee) ? kidOf(input.assignee) : input.assignee === 'bruce' || input.assignee === 'summer' || input.assignee === 'shared' || input.ownerId === 'bruce' || input.ownerId === 'summer' || input.ownerId === 'shared' ? undefined : data.assignee,
     botLane:
@@ -672,6 +675,24 @@ export async function handleTodosMaintenance(req: IncomingMessage, res: ServerRe
     const updated = await patchTodo(db, actor, todoMatch[1], body)
     if ('error' in updated) return json(res, updated.status, { error: updated.error })
     json(res, 200, updated)
+    return
+  }
+  if (url === '/api/todos/reorder' && method === 'POST') {
+    const body = parseJsonBody(raw) ?? {}
+    const ids = Array.isArray(body.ids) ? body.ids.map(String) : []
+    for (const [index, id] of ids.entries()) {
+      const updated = await patchTodo(db, actor, id, { sortOrder: index + 1 })
+      if ('error' in updated) return json(res, updated.status, { error: updated.error })
+    }
+    json(res, 200, await readTodosMaintenance(db))
+    return
+  }
+  const deleteTodo = url.match(/^\/api\/todos\/([^/]+)$/)
+  if (deleteTodo && method === 'DELETE') {
+    const current = await db.queryOne('SELECT id FROM module_items WHERE id = ? AND deleted_at IS NULL', [deleteTodo[1]])
+    if (!current) return json(res, 404, { error: 'not_found' })
+    await db.run('UPDATE module_items SET deleted_at = ?, updated_at = ? WHERE id = ?', [nowIso(), nowIso(), deleteTodo[1]])
+    json(res, 200, { ok: true })
     return
   }
   const completeTodo = url.match(/^\/api\/todos\/([^/]+)\/complete$/)
