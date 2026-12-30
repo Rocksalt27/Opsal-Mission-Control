@@ -1477,7 +1477,17 @@ input, textarea, select {
 }
 .todo-simple .todo-capture input { border-radius: 0; }
 .todo-date { display: grid; gap: 4px; color: var(--muted); font-weight: 700; }
-.todo-batch { display: flex; gap: 16px; padding: 16px 0 8px; }
+.todo-batch {
+  display: flex;
+  gap: 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 8px -16px 0;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
 .today-head-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .weather-now { margin: 0; font-weight: 800; }
 .updated-line { margin: 8px 0 0; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
