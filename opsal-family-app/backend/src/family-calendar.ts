@@ -335,13 +335,19 @@ export async function handleFamilyCalendar(req: IncomingMessage, res: ServerResp
   if ((url === '/api/calendar/events' || url === '/api/calendar/sync' || url === '/api/sync/calendar') && (method === 'PUT' || method === 'POST')) {
     const body = parseJsonBody(raw)
     if (!body) return json(res, 400, { error: 'invalid_json' })
-    json(res, 200, await syncCalendarEvents(db, actor, body))
+    const synced = await syncCalendarEvents(db, actor, body)
+    const { bumpLiveUpdated } = await import('./live-snapshot.ts')
+    await bumpLiveUpdated(db)
+    json(res, 200, synced)
     return
   }
   if (url === '/api/calendar/shifts' && (method === 'PUT' || method === 'POST')) {
     const body = parseJsonBody(raw)
     if (!body) return json(res, 400, { error: 'invalid_json' })
-    json(res, 200, await syncCalendarShifts(db, actor, body))
+    const synced = await syncCalendarShifts(db, actor, body)
+    const { bumpLiveUpdated } = await import('./live-snapshot.ts')
+    await bumpLiveUpdated(db)
+    json(res, 200, synced)
     return
   }
 

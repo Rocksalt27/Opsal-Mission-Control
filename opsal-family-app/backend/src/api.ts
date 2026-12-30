@@ -32,6 +32,7 @@ import { handleWishlist } from './wishlist.ts'
 import { handleSpotlight } from './spotlight.ts'
 import { handleFamilyCalendar } from './family-calendar.ts'
 import { handleWeather } from './weather.ts'
+import { handleLiveStatus } from './live-snapshot.ts'
 import { decideDispatch, getDispatch, ingestEvent, reportBotResult, verifyBotRequest } from './hub.ts'
 import { dispatchPush, policyFromRow } from './push.ts'
 import { dispatchFromRow, eventFromRow, itemFromRow, ruleFromRow } from './rows.ts'
@@ -368,6 +369,11 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, db: D
 
     if (url === '/api/weather' || url === '/api/v1/weather') {
       await handleWeather(req, res, db)
+      return true
+    }
+
+    if (url === '/api/live-status' || url === '/api/v1/live-status') {
+      await handleLiveStatus(req, res, db)
       return true
     }
 

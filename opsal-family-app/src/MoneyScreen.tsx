@@ -1,14 +1,22 @@
 import { useEffect, useState } from 'react'
 import { FinanceDeck } from './FinanceDeck'
-import { api, type FinanceSnapshot, type SlotManifest, type TripsState } from './api'
+import { api, type FinanceSnapshot, type LiveGoal, type LiveStatus, type SlotManifest, type TripsState } from './api'
 
-const BENCHMARKS = [
+const BENCHMARKS: LiveGoal[] = [
   { id: 'timberline', title: 'Timberline Trip', saved: 0, target: 2100, note: 'Target Jan 31, 2027 · trip Jan 24–27' },
   { id: 'abby', title: 'Pay Back Abby', saved: 0, target: 3500, note: 'Cash saved, plus the full 2026 tax refund toward $10K · Target Apr 30, 2027' },
   { id: 'rental', title: '57th Ave Rental Account', saved: 6360.48, target: 17000, note: 'Target Jun 30, 2027 · pays ~$9K roof in Apr, then rebuilds to $17K' },
   { id: 'savings', title: 'Membership Savings', saved: 5, target: 8000, note: 'Flexes up to $12,000 CC buffer · Target Mar–Jun 2027' },
   { id: 'minnesota', title: 'Road Trip to Minnesota', saved: 0, target: 8000, note: 'Target Oct 31, 2027' },
-] as const
+]
+
+function updatedLabel(value: string | null): string {
+  if (!value) return ''
+  const date = new Date(value)
+  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' }).format(date)
+  const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }).format(date)
+  return `Updated ${day}, ${time}`
+}
 
 type WishState = Awaited<ReturnType<typeof api.wishlist>>
 
@@ -16,16 +24,18 @@ export function MoneyScreen({ finance }: { finance: SlotManifest | undefined }) 
   const [wish, setWish] = useState<WishState | null>(null)
   const [trips, setTrips] = useState<TripsState | null>(null)
   const [snapshot, setSnapshot] = useState<FinanceSnapshot | null>(null)
+  const [live, setLive] = useState<LiveStatus | null>(null)
   const [title, setTitle] = useState('')
   const [cost, setCost] = useState('')
   const [notes, setNotes] = useState('')
   const [error, setError] = useState('')
 
   async function refresh() {
-    const [nextWish, nextTrips, nextFinance] = await Promise.all([api.wishlist(), api.trips(), api.finance()])
+    const [nextWish, nextTrips, nextFinance, nextLive] = await Promise.all([api.wishlist(), api.trips(), api.finance(), api.liveStatus().catch(() => null)])
     setWish(nextWish)
     setTrips(nextTrips)
     setSnapshot(nextFinance)
+    setLive(nextLive)
   }
 
   useEffect(() => {
@@ -33,6 +43,7 @@ export function MoneyScreen({ finance }: { finance: SlotManifest | undefined }) 
   }, [])
 
   const horizon = (trips?.timeline ?? []).filter((month) => month.items.length > 0)
+  const goals = live?.goals?.length ? live.goals : BENCHMARKS
 
   return (
     <section className="money-month" aria-label="Money">
@@ -40,6 +51,7 @@ export function MoneyScreen({ finance }: { finance: SlotManifest | undefined }) 
         <p className="kicker">Ramit check-in · 26th–30th</p>
         <h2>Money</h2>
         <p>Last month, next month, and the goals worth watching early.</p>
+        {live?.updatedAt ? <p className="updated-line">{updatedLabel(live.updatedAt)}</p> : null}
       </div>
       {error ? <p className="lock-copy">{error}</p> : null}
 
@@ -140,7 +152,7 @@ export function MoneyScreen({ finance }: { finance: SlotManifest | undefined }) 
 
       <article className="today-card">
         <h3>7-month plan</h3>
-        {BENCHMARKS.map((goal) => {
+        {goals.map((goal) => {
           const saved = goal.id === 'rental' ? (snapshot?.accounts?.find((account) => account.id === 'rental')?.balance ?? goal.saved) : goal.id === 'savings' ? (snapshot?.accounts?.find((account) => account.id === 'savings')?.balance ?? goal.saved) : goal.saved
           const width = Math.max(0, Math.min(100, (saved / goal.target) * 100))
           return (

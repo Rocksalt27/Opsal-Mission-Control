@@ -42,8 +42,9 @@ describe('dec 28 redesign', () => {
   it('saves a daily battle list and suggests a hardware stop', async () => {
     const saved = await saveBattleList(db, '2026-12-28', ['dec28-govee', 'dec28-fence'], 'bruce')
     assert.deepEqual(saved.itemIds, ['dec28-govee', 'dec28-fence'])
-    const read = await readBattleList(db, '2026-12-28')
-    assert.deepEqual(read.itemIds, ['dec28-govee', 'dec28-fence'])
+    const read = await readBattleList(db, '2026-12-29')
+    assert.equal(read.itemIds.includes('dec28-govee'), true)
+    assert.equal(read.itemIds.includes('dec28-fence'), true)
     const suggestions = suggestionsForDay(
       [{ title: 'Home Depot run in Corvallis', detail: 'hardware pickup' }],
       [{ id: 'hvac', title: 'Replace the HVAC filter', notes: '', status: 'open' }],

@@ -1476,8 +1476,31 @@ input, textarea, select {
   font-weight: 700;
 }
 .todo-simple .todo-capture input { border-radius: 0; }
+.todo-date { display: grid; gap: 4px; color: var(--muted); font-weight: 700; }
+.todo-batch { display: flex; gap: 16px; padding: 16px 0 8px; }
 .today-head-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .weather-now { margin: 0; font-weight: 800; }
+.updated-line { margin: 8px 0 0; color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+.completed-toggle {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+  font-weight: 800;
+  text-align: left;
+}
+.completed-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.completed-row span:first-child { min-width: 0; }
+.completed-row span:last-child { flex: 0 0 auto; white-space: nowrap; }
 .plan-row { margin: 6px 0; }
 .benchmark { margin: 12px 0; }
 .recipe-print { background: #fff; color: #1c1c1a; }

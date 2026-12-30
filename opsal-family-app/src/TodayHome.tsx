@@ -4,6 +4,7 @@ import {
   type FamilyCalendarState,
   type FamilyTodo,
   type MealPlanState,
+  type LiveStatus,
   type MealRecipe,
   type PersonId,
   type WeatherState,
@@ -12,6 +13,19 @@ import {
 function clock(label: string | null): string {
   if (!label) return 'All day'
   return label
+}
+
+function completedDay(value: string | null): string {
+  if (!value) return ''
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' }).format(new Date(value))
+}
+
+function updatedLabel(value: string | null): string {
+  if (!value) return ''
+  const date = new Date(value)
+  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Los_Angeles' }).format(date)
+  const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }).format(date)
+  return `Updated ${day}, ${time}`
 }
 
 export function TodayHome({
@@ -28,22 +42,26 @@ export function TodayHome({
   const [todos, setTodos] = useState<FamilyTodo[]>([])
   const [battleIds, setBattleIds] = useState<string[]>([])
   const [weather, setWeather] = useState<WeatherState | null>(null)
+  const [live, setLive] = useState<LiveStatus | null>(null)
   const [recipe, setRecipe] = useState<MealRecipe | null>(null)
+  const [showCompleted, setShowCompleted] = useState(false)
   const [error, setError] = useState('')
 
   async function refresh() {
-    const [nextCalendar, nextMeals, nextTodos, battle, nextWeather] = await Promise.all([
+    const [nextCalendar, nextMeals, nextTodos, battle, nextWeather, nextLive] = await Promise.all([
       api.calendar('today'),
       api.meals(),
       api.todosMaintenance(),
       api.battleList(),
       api.weather().catch(() => null),
+      api.liveStatus().catch(() => null),
     ])
     setCalendar(nextCalendar)
     setMeals(nextMeals)
     setTodos(nextTodos.todos)
     setBattleIds(battle.itemIds)
     setWeather(nextWeather)
+    setLive(nextLive)
   }
 
   useEffect(() => {
@@ -53,6 +71,9 @@ export function TodayHome({
   const plan = (calendar?.items ?? []).filter((item) => item.category === 'calendar' || item.category === 'shift')
   const todayMeals = meals?.days.find((day) => day.date === meals.today)?.meals ?? []
   const battle = todos.filter((todo) => battleIds.includes(todo.id) && todo.status !== 'done')
+  const completed = todos
+    .filter((todo) => todo.status === 'done')
+    .sort((a, b) => (b.completedAt ?? b.updatedAt).localeCompare(a.completedAt ?? a.updatedAt))
   const dateLabel = calendar?.today
     ? new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${calendar.today}T00:00:00Z`))
     : 'Today'
@@ -72,6 +93,7 @@ export function TodayHome({
               : 'West Linn weather'}
           </p>
         </div>
+        {live?.updatedAt ? <p className="updated-line">{updatedLabel(live.updatedAt)}</p> : null}
       </div>
       {error ? <p className="lock-copy">{error}</p> : null}
 
@@ -87,12 +109,12 @@ export function TodayHome({
 
       <article className="today-card battle-print">
         <div className="battle-head">
-          <h3>Today’s Battle List</h3>
+          <h3>Battle List</h3>
           <button type="button" className="solid-btn no-print" onClick={() => window.print()}>
             Print
           </button>
         </div>
-        {battle.length === 0 ? <p className="note">Nothing on today’s battle list yet.</p> : null}
+        {battle.length === 0 ? <p className="note">Nothing on the battle list yet.</p> : null}
         {battle.map((todo) => (
           <label className="battle-row" key={todo.id}>
             <input type="checkbox" checked={todo.status === 'done'} onChange={() => void api.completeFamilyTodo(todo.id).then(() => refresh())} />
@@ -163,6 +185,20 @@ export function TodayHome({
           </article>
         </div>
       ) : null}
+
+      <article className="today-card no-print completed-card">
+        <button type="button" className="completed-toggle" onClick={() => setShowCompleted((open) => !open)} aria-expanded={showCompleted}>
+          Completed ({completed.length})
+        </button>
+        {showCompleted
+          ? completed.map((todo) => (
+              <p className="completed-row" key={todo.id}>
+                <span>{todo.title}</span>
+                <span>{completedDay(todo.completedAt ?? todo.updatedAt)}</span>
+              </p>
+            ))
+          : null}
+      </article>
       <p className="note no-print">{person === 'bruce' ? '' : ''}</p>
     </section>
   )

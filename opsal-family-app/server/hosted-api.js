@@ -3616,6 +3616,3379 @@ var init_buysell2 = __esm({
   }
 });
 
+// src/data/live-snapshot.json
+var live_snapshot_default;
+var init_live_snapshot = __esm({
+  "src/data/live-snapshot.json"() {
+    live_snapshot_default = {
+      updatedAt: "2026-12-30T13:00:00.000Z",
+      calendar: {
+        events: [
+          { id: "cal-2026-12-29-debit", title: "Debit Day \xB7 Bruce off", date: "2026-12-29", startTime: null, endTime: null, notes: "" },
+          { id: "cal-2026-12-29-lessons", title: "Annon: Morning Lessons \u2013 Print Day 8 (j)", date: "2026-12-29", startTime: "08:00", endTime: "08:20", notes: "" },
+          { id: "cal-2026-12-29-tire", title: "Discount Tire Rotation", date: "2026-12-29", startTime: "09:30", endTime: "10:30", notes: "" },
+          { id: "cal-2026-12-29-bike", title: "Clean and pack up the bike", date: "2026-12-29", startTime: "10:30", endTime: "11:30", notes: "" },
+          { id: "cal-2026-12-29-fireplace", title: "Milwaukie Heating & Cooling \u2013 Fireplace Inspection", date: "2026-12-29", startTime: "13:00", endTime: "15:00", notes: "" },
+          { id: "cal-2026-12-29-library", title: "Library Board Games and Chess (La Center Library)", date: "2026-12-29", startTime: "13:00", endTime: "16:00", notes: "" },
+          { id: "cal-2026-12-29-ember", title: "Green Ember read-aloud: ch. 22\u201323", date: "2026-12-29", startTime: "19:30", endTime: "19:50", notes: "" },
+          { id: "cal-2026-12-30-circle", title: "Circle Round Day with Rosemary @ 12:30?", date: "2026-12-30", startTime: null, endTime: null, notes: "" },
+          { id: "cal-2026-12-30-lessons", title: "Annon: Morning Lessons \u2013 Print Day 9 (f)", date: "2026-12-30", startTime: "08:00", endTime: "08:20", notes: "" },
+          { id: "cal-2026-12-30-hike", title: "Salmon Morgan Creek Hike (Brush Prairie, WA)", date: "2026-12-30", startTime: "10:30", endTime: "12:00", notes: "" },
+          { id: "cal-2026-12-30-rosemary", title: "Summer Opsal and Circle Round (3808 N Williams Ave #120)", date: "2026-12-30", startTime: "12:30", endTime: "13:00", notes: "" },
+          { id: "cal-2026-12-30-ember", title: "Green Ember read-aloud: ch. 24", date: "2026-12-30", startTime: "19:30", endTime: "19:50", notes: "" },
+          { id: "cal-2026-12-31-lessons", title: "Annon: Morning Lessons \u2013 Print Day 10 (k)", date: "2026-12-31", startTime: "08:00", endTime: "08:20", notes: "" },
+          { id: "cal-2026-12-31-ember", title: "Green Ember read-aloud: ch. 25", date: "2026-12-31", startTime: "19:30", endTime: "19:50", notes: "" },
+          { id: "cal-2027-01-01-shift", title: "Bruce Work Station 20", date: "2027-01-01", startTime: null, endTime: null, notes: "7:00 AM 24-hour shift \xB7 TVF&R Station 20, Newberg" },
+          { id: "cal-2027-01-01-ember", title: "Green Ember read-aloud: day off (optional catch-up)", date: "2027-01-01", startTime: "19:30", endTime: "19:50", notes: "" }
+        ],
+        shifts: [
+          { id: "shift-2027-01-01", date: "2027-01-01", label: "Bruce Work Station 20", startTime: "07:00", endTime: null }
+        ]
+      },
+      meals: {
+        recipes: [
+          {
+            id: "recipe-ham-bone-soup",
+            title: "Ham Bone Soup (Melissa Clark / NYT Cooking)",
+            prepMinutes: 20,
+            cookMinutes: 85,
+            servings: 8,
+            ingredients: [
+              { name: "Meaty ham bone" },
+              { name: "Bacon" },
+              { name: "Carrots" },
+              { name: "Celery" },
+              { name: "Yellow onion" },
+              { name: "Garlic" },
+              { name: "Green cabbage" },
+              { name: "Cooked white beans" },
+              { name: "Kale" },
+              { name: "Bay leaf and thyme" },
+              { name: "Black pepper" },
+              { name: "Olive oil" },
+              { name: "Water or broth" },
+              { name: "Crusty sourdough bread, to serve" }
+            ],
+            steps: [
+              "Render the bacon until crisp.",
+              "Saut\xE9 the onion, carrots, celery, and garlic.",
+              "Add the ham bone, liquid, and herbs and simmer about 1 hour, until the meat is tender.",
+              "Shred the meat off the bone.",
+              "Stir in the cabbage, cooked beans, and kale and simmer until tender.",
+              "Season to taste and serve with crusty sourdough."
+            ],
+            sourceUrl: null
+          }
+        ],
+        entries: [
+          { id: "meal-2026-12-29", date: "2026-12-29", slot: "dinner", title: "Ham Bone Soup (Melissa Clark / NYT Cooking)", notes: "Meal Plan Automation", recipeId: "recipe-ham-bone-soup" },
+          { id: "meal-2026-12-30", date: "2026-12-30", slot: "dinner", title: "Pizza and Salad", notes: "Meal Plan Automation", recipeId: null },
+          { id: "meal-2026-12-31", date: "2026-12-31", slot: "dinner", title: "White Chicken Chili", notes: "Meal Plan Automation", recipeId: null },
+          { id: "meal-2027-01-01", date: "2027-01-01", slot: "dinner", title: "Spaghetti", notes: "Meal Plan Automation", recipeId: null }
+        ]
+      },
+      money: {
+        month: "2026-12",
+        monthLabel: "December 2026",
+        asOf: "2026-12-29",
+        day: 29,
+        daysInMonth: 31,
+        source: "monarch",
+        groups: [
+          {
+            id: "fixed",
+            title: "Fixed Costs",
+            actual: 5908.41,
+            plan: 6743,
+            rollover: -440.13,
+            available: 6301.87,
+            remaining: 834.59,
+            status: "under",
+            categories: [
+              { name: "Housing", actual: 2478.71, plan: 2478, remaining: -0.71 },
+              { name: "Groceries", actual: 1655.94, plan: 1200, remaining: -455.94, watch: true },
+              { name: "Down To Earth", actual: 935, plan: 720, remaining: -215, watch: true },
+              { name: "Utilities", actual: 297.49, plan: 720, rollover: -272.16, available: 447.84, remaining: 150.35 },
+              { name: "Transportation", actual: 191.92, plan: 400, remaining: 208.08 },
+              { name: "Rental expense (garbage)", actual: 50.7, plan: 0, remaining: -50.7 },
+              { name: "Rental Maintenance", actual: 38.97, plan: 0, remaining: -38.97 },
+              { name: "Miscellaneous", actual: 11.98, plan: 140, remaining: 128.02 },
+              { name: "Clothing", actual: 0, plan: 80, remaining: 80 },
+              { name: "Phone", actual: 0, plan: 94, remaining: 94 },
+              { name: "Subscriptions", actual: -31.21, plan: 200, rollover: -167.97, available: 32.03, remaining: 63.24 },
+              { name: "Insurance", actual: -677.91, plan: 710, remaining: 1387.91 }
+            ]
+          },
+          {
+            id: "guilt-free",
+            title: "Guilt-Free Spending",
+            actual: 877.99,
+            plan: 2210,
+            remaining: 1332.01,
+            status: "under",
+            categories: [
+              { name: "Shopping", actual: 524.34, plan: 920, remaining: 395.66 },
+              { name: "Dining Out", actual: 202.66, plan: 350, remaining: 147.34 },
+              { name: "Personal AI subscriptions", actual: 90, plan: 0, remaining: -90 },
+              { name: "Extracurricular", actual: 60.99, plan: 0, remaining: -60.99 },
+              { name: "Travel & Vacation", actual: 0, plan: 720, remaining: 720 },
+              { name: "Other", actual: 0, plan: 220, remaining: 220 }
+            ]
+          }
+        ],
+        creditCard: {
+          account: "Costco Anywhere Visa\xAE Card by Citi",
+          mask: "2713",
+          institution: "Citibank Online",
+          ownership: "Joint",
+          balance: 6312.46,
+          lastSyncedAt: "2026-12-29T00:00:00Z"
+        },
+        accounts: [
+          { id: "checking", name: "Main Checking", mask: "7780", institution: "First Tech", balance: 5336.07 },
+          { id: "savings", name: "Main Savings", mask: "7723", institution: "First Tech", balance: 5 },
+          { id: "rental", name: "Rental Account", mask: "1782", institution: "First Tech", balance: 6360.48 },
+          { id: "visa", name: "Credit Card", mask: "2713", institution: "Citi", balance: 6312.46 }
+        ],
+        updatedAt: "2026-12-29T00:00:00Z",
+        updatedBy: "monarch",
+        goals: [
+          { id: "timberline", title: "Timberline Trip", saved: 0, target: 2100, note: "Target Jan 31, 2027 \xB7 trip Jan 24\u201327" },
+          { id: "abby", title: "Pay Back Abby", saved: 0, target: 3500, note: "Cash saved, plus the full 2026 tax refund toward $10K \xB7 Target Apr 30, 2027" },
+          { id: "rental", title: "57th Ave Rental Account", saved: 6360.48, target: 17e3, note: "Target Jun 30, 2027 \xB7 pays ~$9K roof in Apr, then rebuilds to $17K" },
+          { id: "savings", title: "Membership Savings", saved: 5, target: 8e3, note: "Flexes up to $12,000 CC buffer \xB7 Target Mar\u2013Jun 2027" },
+          { id: "minnesota", title: "Road Trip to Minnesota", saved: 0, target: 8e3, note: "Target Oct 31, 2027" }
+        ]
+      }
+    };
+  }
+});
+
+// shared/family-calendar.ts
+function addDays(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function rangeDates(today, range) {
+  if (range === "today") return [today];
+  if (range === "tomorrow") return [addDays(today, 1)];
+  if (range === "next3") return [addDays(today, 1), addDays(today, 2), addDays(today, 3)];
+  if (range === "horizon") return Array.from({ length: 56 }, (_, index) => addDays(today, index + 7));
+  return Array.from({ length: 7 }, (_, index) => addDays(today, index));
+}
+function googleCalendarDayUrl(isoDate) {
+  const [year, month, day] = isoDate.split("-");
+  return `https://calendar.google.com/calendar/r/day/${year}/${month}/${day}`;
+}
+function googleCalendarWeekUrl(isoDate) {
+  const [year, month, day] = isoDate.split("-");
+  return `https://calendar.google.com/calendar/r/week/${year}/${month}/${day}`;
+}
+function overlapsRange(start, end, dates) {
+  if (!start) return false;
+  const last = end && end >= start ? end : start;
+  return dates.some((date) => date >= start && date <= last);
+}
+var init_family_calendar = __esm({
+  "shared/family-calendar.ts"() {
+  }
+});
+
+// shared/trips.ts
+function addMonths(isoDate, months) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1 + months, day));
+  return next.toISOString().slice(0, 10);
+}
+function monthLabel(isoDate) {
+  const [year, month] = isoDate.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
+function isShiftDay(isoDate) {
+  const start = Date.UTC(2026, 0, 1);
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const current = Date.UTC(year, month - 1, day);
+  const diff = Math.round((current - start) / 864e5);
+  return diff % 3 === 0;
+}
+function budgetMath(input) {
+  const remainingUsd = input.annualBudgetUsd - input.committedUsd - input.spentUsd;
+  return {
+    annualBudgetUsd: input.annualBudgetUsd,
+    committedUsd: input.committedUsd,
+    spentUsd: input.spentUsd,
+    remainingUsd
+  };
+}
+var init_trips = __esm({
+  "shared/trips.ts"() {
+  }
+});
+
+// shared/healthcare.ts
+function addDays2(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function careStatus(nextDueDate2, today, leadDays = 30) {
+  if (!nextDueDate2) return "due_soon";
+  if (nextDueDate2 < today) return "overdue";
+  if (nextDueDate2 <= addDays2(today, leadDays)) return "due_soon";
+  return "up_to_date";
+}
+var init_healthcare = __esm({
+  "shared/healthcare.ts"() {
+  }
+});
+
+// backend/src/healthcare.ts
+function cleanText2(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function dateOf(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+function roleOf(value) {
+  return value === "parent" ? "parent" : "child";
+}
+function visitKindOf(value) {
+  return value === "well_child" || value === "physical" || value === "dental" || value === "vision" || value === "follow_up" ? value : "follow_up";
+}
+function vaccineStatusOf(value) {
+  return value === "completed" || value === "deferred" || value === "planned" ? value : "planned";
+}
+async function audit2(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "healthcare",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+function profileFromRow(row) {
+  return {
+    id: String(row.id),
+    displayName: String(row.display_name),
+    role: roleOf(row.role),
+    ageLabel: String(row.age_label ?? ""),
+    pcp: String(row.pcp ?? ""),
+    clinic: String(row.clinic ?? ""),
+    contact: String(row.contact ?? ""),
+    insuranceId: String(row.insurance_id ?? ""),
+    insuranceNotes: String(row.insurance_notes ?? ""),
+    allergies: String(row.allergies ?? ""),
+    notes: String(row.notes ?? ""),
+    driveDocUrl: String(row.drive_doc_url ?? ""),
+    template: Number(row.template) === 1 || row.template === true
+  };
+}
+async function ensureHealthcare(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS health_settings (
+      id TEXT PRIMARY KEY,
+      drive_folder_url TEXT,
+      drive_folder_label TEXT,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_profiles (
+      id TEXT PRIMARY KEY,
+      display_name TEXT NOT NULL,
+      role TEXT NOT NULL,
+      age_label TEXT,
+      pcp TEXT,
+      clinic TEXT,
+      contact TEXT,
+      insurance_id TEXT,
+      insurance_notes TEXT,
+      allergies TEXT,
+      notes TEXT,
+      drive_doc_url TEXT,
+      template INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_visits (
+      id TEXT PRIMARY KEY,
+      person_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      last_visit TEXT,
+      next_due_date TEXT,
+      notes TEXT,
+      template INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_vaccines (
+      id TEXT PRIMARY KEY,
+      person_id TEXT NOT NULL,
+      vaccine TEXT NOT NULL,
+      dose TEXT,
+      completed_date TEXT,
+      planned_target_date TEXT,
+      spacing_window TEXT,
+      clinic TEXT,
+      notes TEXT,
+      status TEXT NOT NULL,
+      template INTEGER NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_insurance_rows (
+      id TEXT PRIMARY KEY,
+      category TEXT NOT NULL,
+      regence TEXT,
+      kaiser TEXT,
+      notes TEXT,
+      template INTEGER NOT NULL,
+      sort_order INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS health_checklist (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      done INTEGER NOT NULL,
+      template INTEGER NOT NULL,
+      sort_order INTEGER NOT NULL
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM health_settings WHERE id = ?", ["current"]);
+  const at = nowIso();
+  if (!settings) {
+    await db.run("INSERT INTO health_settings (id, drive_folder_url, drive_folder_label, updated_at) VALUES (?, ?, ?, ?)", [
+      "current",
+      "",
+      "Family Healthcare folder \xB7 awaiting link",
+      at
+    ]);
+  }
+  const profileCount = await db.queryOne("SELECT COUNT(*) as n FROM health_profiles");
+  if (!profileCount || Number(profileCount.n) === 0) {
+    const profiles = [
+      { id: "summer", name: "Summer", role: "parent", age: "Parent" },
+      { id: "bruce", name: "Bruce", role: "parent", age: "Parent" },
+      { id: "son", name: "Son", role: "child", age: "8" },
+      { id: "child-cameron", name: "Cameron", role: "child", age: "4" },
+      { id: "child-luke", name: "Luke", role: "child", age: "2.5" },
+      { id: "child-abigail", name: "Abigail", role: "child", age: "6 mo" }
+    ];
+    for (const profile of profiles) {
+      await db.run(
+        `INSERT INTO health_profiles (id, display_name, role, age_label, pcp, clinic, contact, insurance_id, insurance_notes, allergies, notes, drive_doc_url, template, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+        [
+          profile.id,
+          profile.name,
+          profile.role,
+          profile.age,
+          "Template PCP",
+          "Template clinic",
+          "Awaiting contact",
+          "Awaiting insurance ID",
+          TEMPLATE_LABEL,
+          "Awaiting allergy notes",
+          TEMPLATE_LABEL,
+          "",
+          at
+        ]
+      );
+    }
+  }
+  const visitCount = await db.queryOne("SELECT COUNT(*) as n FROM health_visits");
+  if (!visitCount || Number(visitCount.n) === 0) {
+    const today = todayInPt();
+    const people = (await db.query("SELECT id, role FROM health_profiles")).map((row) => ({ id: String(row.id), role: String(row.role) }));
+    for (const person of people) {
+      const kinds = person.role === "child" ? [
+        { kind: "well_child", title: "Well-child visit", next: addDays2(today, 20) },
+        { kind: "dental", title: "Dental visit", next: addDays2(today, 80) },
+        { kind: "vision", title: "Vision visit", next: addDays2(today, -10) }
+      ] : [
+        { kind: "physical", title: "Annual physical", next: addDays2(today, 45) },
+        { kind: "dental", title: "Dental visit", next: addDays2(today, 12) },
+        { kind: "vision", title: "Vision visit", next: addDays2(today, 120) },
+        { kind: "follow_up", title: "Preventative PCP follow-up", next: addDays2(today, 60) }
+      ];
+      for (const visit of kinds) {
+        await db.run(
+          `INSERT INTO health_visits (id, person_id, kind, title, last_visit, next_due_date, notes, template, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+          [uuid(), person.id, visit.kind, visit.title, addDays2(today, -300), visit.next, TEMPLATE_LABEL, at]
+        );
+      }
+    }
+  }
+  const vaccineCount = await db.queryOne("SELECT COUNT(*) as n FROM health_vaccines");
+  if (!vaccineCount || Number(vaccineCount.n) === 0) {
+    const kids = (await db.query("SELECT id FROM health_profiles WHERE role = 'child'")).map((row) => String(row.id));
+    const today = todayInPt();
+    for (const kid of kids) {
+      await db.run(
+        `INSERT INTO health_vaccines (id, person_id, vaccine, dose, completed_date, planned_target_date, spacing_window, clinic, notes, status, template, updated_at)
+         VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 'planned', 1, ?)`,
+        [uuid(), kid, "Custom planned dose", "Next spaced dose", addDays2(today, 40), "Keep the family spacing window", "Template clinic", TEMPLATE_LABEL, at]
+      );
+    }
+  }
+  const insuranceCount = await db.queryOne("SELECT COUNT(*) as n FROM health_insurance_rows");
+  if (!insuranceCount || Number(insuranceCount.n) === 0) {
+    const rows = [
+      ["Monthly premiums", "Awaiting Regence premium", "Awaiting Kaiser premium"],
+      ["Deductibles / OOP max", "Awaiting Regence deductible and OOP max", "Awaiting Kaiser deductible and OOP max"],
+      ["PCP / pediatrician continuity", "Current clinicians stay listed here", "Check whether current clinicians stay in network"],
+      ["Urgent care / ER access", "Awaiting Regence access notes", "Awaiting Kaiser access notes"],
+      ["Pros", "Awaiting Regence pros", "Awaiting Kaiser pros"],
+      ["Cons", "Awaiting Regence cons", "Awaiting Kaiser cons"],
+      ["Open questions", "Questions for the Healthcare Bot", "Questions for the Healthcare Bot"]
+    ];
+    for (const [index, row] of rows.entries()) {
+      await db.run("INSERT INTO health_insurance_rows (id, category, regence, kaiser, notes, template, sort_order) VALUES (?, ?, ?, ?, ?, 1, ?)", [
+        uuid(),
+        row[0],
+        row[1],
+        row[2],
+        TEMPLATE_LABEL,
+        index
+      ]);
+    }
+  }
+  const checklistCount = await db.queryOne("SELECT COUNT(*) as n FROM health_checklist");
+  if (!checklistCount || Number(checklistCount.n) === 0) {
+    const items = [
+      "Confirm current PCP and pediatrician continuity",
+      "Compare monthly premiums and OOP max",
+      "Map urgent care and ER access",
+      "List open questions for the Healthcare Bot",
+      "Decide a transition window over the next year"
+    ];
+    for (const [index, title] of items.entries()) {
+      await db.run("INSERT INTO health_checklist (id, title, done, template, sort_order) VALUES (?, ?, 0, 1, ?)", [uuid(), title, index]);
+    }
+  }
+}
+async function readHealthcare(db) {
+  await ensureHealthcare(db);
+  const today = todayInPt();
+  const settings = await db.queryOne("SELECT * FROM health_settings WHERE id = ?", ["current"]);
+  const profiles = (await db.query("SELECT * FROM health_profiles")).map(profileFromRow).sort((a, b) => {
+    const order = ["summer", "bruce", "son", "child-cameron", "child-luke", "child-abigail"];
+    return order.indexOf(a.id) - order.indexOf(b.id);
+  });
+  const names = new Map(profiles.map((profile) => [profile.id, profile.displayName]));
+  const visits = (await db.query("SELECT * FROM health_visits ORDER BY next_due_date ASC")).map((row) => ({
+    id: String(row.id),
+    personId: String(row.person_id),
+    personName: names.get(String(row.person_id)) ?? String(row.person_id),
+    kind: visitKindOf(row.kind),
+    title: String(row.title),
+    lastVisit: row.last_visit == null ? null : String(row.last_visit),
+    nextDueDate: row.next_due_date == null ? null : String(row.next_due_date),
+    status: careStatus(row.next_due_date == null ? null : String(row.next_due_date), today),
+    notes: String(row.notes ?? ""),
+    template: Number(row.template) === 1 || row.template === true
+  }));
+  const vaccines = (await db.query("SELECT * FROM health_vaccines ORDER BY person_id ASC, planned_target_date ASC")).map((row) => ({
+    id: String(row.id),
+    personId: String(row.person_id),
+    personName: names.get(String(row.person_id)) ?? String(row.person_id),
+    vaccine: String(row.vaccine),
+    dose: String(row.dose ?? ""),
+    completedDate: row.completed_date == null ? null : String(row.completed_date),
+    plannedTargetDate: row.planned_target_date == null ? null : String(row.planned_target_date),
+    spacingWindow: String(row.spacing_window ?? ""),
+    clinic: String(row.clinic ?? ""),
+    notes: String(row.notes ?? ""),
+    status: vaccineStatusOf(row.status),
+    template: Number(row.template) === 1 || row.template === true
+  }));
+  const insurance = (await db.query("SELECT * FROM health_insurance_rows ORDER BY sort_order ASC")).map((row) => ({
+    id: String(row.id),
+    category: String(row.category),
+    regence: String(row.regence ?? ""),
+    kaiser: String(row.kaiser ?? ""),
+    notes: String(row.notes ?? ""),
+    template: Number(row.template) === 1 || row.template === true
+  }));
+  const checklist = (await db.query("SELECT * FROM health_checklist ORDER BY sort_order ASC")).map((row) => ({
+    id: String(row.id),
+    title: String(row.title),
+    done: Number(row.done) === 1 || row.done === true,
+    template: Number(row.template) === 1 || row.template === true
+  }));
+  return {
+    today,
+    driveFolderUrl: String(settings?.drive_folder_url ?? ""),
+    driveFolderLabel: String(settings?.drive_folder_label ?? "Family Healthcare folder"),
+    profiles,
+    visits,
+    vaccines,
+    insurance,
+    checklist,
+    templateLabel: TEMPLATE_LABEL
+  };
+}
+async function saveDrive(db, actor, input) {
+  await ensureHealthcare(db);
+  await db.run("UPDATE health_settings SET drive_folder_url = ?, drive_folder_label = ?, updated_at = ? WHERE id = ?", [
+    cleanText2(input.driveFolderUrl, 300),
+    cleanText2(input.driveFolderLabel, 80) || "Family Healthcare folder",
+    nowIso(),
+    "current"
+  ]);
+  await audit2(db, actor, "configure", "health_settings", "current", `${actorLabel(actor)} updated the Family Healthcare Drive folder`);
+  return readHealthcare(db);
+}
+async function patchProfile(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM health_profiles WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const profile = profileFromRow(current);
+  await db.run(
+    `UPDATE health_profiles SET display_name = ?, age_label = ?, pcp = ?, clinic = ?, contact = ?, insurance_id = ?, insurance_notes = ?, allergies = ?, notes = ?, drive_doc_url = ?, template = ?, updated_at = ? WHERE id = ?`,
+    [
+      cleanText2(input.displayName, 40) || profile.displayName,
+      cleanText2(input.ageLabel, 20) || profile.ageLabel,
+      input.pcp != null ? cleanText2(input.pcp, 80) : profile.pcp,
+      input.clinic != null ? cleanText2(input.clinic, 80) : profile.clinic,
+      input.contact != null ? cleanText2(input.contact, 80) : profile.contact,
+      input.insuranceId != null ? cleanText2(input.insuranceId, 40) : profile.insuranceId,
+      input.insuranceNotes != null ? cleanText2(input.insuranceNotes, 160) : profile.insuranceNotes,
+      input.allergies != null ? cleanText2(input.allergies, 160) : profile.allergies,
+      input.notes != null ? cleanText2(input.notes, 240) : profile.notes,
+      input.driveDocUrl != null ? cleanText2(input.driveDocUrl, 300) : profile.driveDocUrl,
+      input.template === false ? 0 : profile.template ? 1 : 0,
+      nowIso(),
+      id
+    ]
+  );
+  const updated = profileFromRow(await db.queryOne("SELECT * FROM health_profiles WHERE id = ?", [id]));
+  await audit2(db, actor, "update", "health_profile", id, `${actorLabel(actor)} updated a health profile`, { id });
+  return updated;
+}
+async function logVisit(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM health_visits WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const today = todayInPt();
+  const lastVisit = dateOf(input.lastVisit) ?? today;
+  const nextDue = dateOf(input.nextDueDate) ?? addDays2(lastVisit, 365);
+  await db.run("UPDATE health_visits SET last_visit = ?, next_due_date = ?, notes = ?, template = 0, updated_at = ? WHERE id = ?", [
+    lastVisit,
+    nextDue,
+    cleanText2(input.notes, 240) || String(current.notes ?? ""),
+    nowIso(),
+    id
+  ]);
+  await audit2(db, actor, "complete", "health_visit", id, `${actorLabel(actor)} logged a preventative visit`);
+  const state = await readHealthcare(db);
+  return state.visits.find((visit) => visit.id === id);
+}
+async function createVaccine(db, actor, input) {
+  const personId = cleanText2(input.personId, 40);
+  const vaccine = cleanText2(input.vaccine, 80);
+  if (!personId || !vaccine) return { error: "person_and_vaccine_required" };
+  const id = uuid();
+  await db.run(
+    `INSERT INTO health_vaccines (id, person_id, vaccine, dose, completed_date, planned_target_date, spacing_window, clinic, notes, status, template, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+    [
+      id,
+      personId,
+      vaccine,
+      cleanText2(input.dose, 40),
+      dateOf(input.completedDate),
+      dateOf(input.plannedTargetDate),
+      cleanText2(input.spacingWindow, 80),
+      cleanText2(input.clinic, 80),
+      cleanText2(input.notes, 240),
+      vaccineStatusOf(input.status),
+      nowIso()
+    ]
+  );
+  await audit2(db, actor, "create", "health_vaccine", id, `${actorLabel(actor)} added a custom vaccine plan item`);
+  return (await readHealthcare(db)).vaccines.find((item) => item.id === id);
+}
+async function patchVaccine(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM health_vaccines WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run(
+    `UPDATE health_vaccines SET vaccine = ?, dose = ?, completed_date = ?, planned_target_date = ?, spacing_window = ?, clinic = ?, notes = ?, status = ?, template = 0, updated_at = ? WHERE id = ?`,
+    [
+      cleanText2(input.vaccine, 80) || String(current.vaccine),
+      input.dose != null ? cleanText2(input.dose, 40) : String(current.dose ?? ""),
+      input.completedDate !== void 0 ? dateOf(input.completedDate) : current.completed_date == null ? null : String(current.completed_date),
+      input.plannedTargetDate !== void 0 ? dateOf(input.plannedTargetDate) : current.planned_target_date == null ? null : String(current.planned_target_date),
+      input.spacingWindow != null ? cleanText2(input.spacingWindow, 80) : String(current.spacing_window ?? ""),
+      input.clinic != null ? cleanText2(input.clinic, 80) : String(current.clinic ?? ""),
+      input.notes != null ? cleanText2(input.notes, 240) : String(current.notes ?? ""),
+      input.status != null ? vaccineStatusOf(input.status) : vaccineStatusOf(current.status),
+      nowIso(),
+      id
+    ]
+  );
+  await audit2(db, actor, "update", "health_vaccine", id, `${actorLabel(actor)} updated a custom vaccine plan item`);
+  return (await readHealthcare(db)).vaccines.find((item) => item.id === id);
+}
+async function patchInsurance(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM health_insurance_rows WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run("UPDATE health_insurance_rows SET regence = ?, kaiser = ?, notes = ?, template = 0 WHERE id = ?", [
+    input.regence != null ? cleanText2(input.regence, 200) : String(current.regence ?? ""),
+    input.kaiser != null ? cleanText2(input.kaiser, 200) : String(current.kaiser ?? ""),
+    input.notes != null ? cleanText2(input.notes, 200) : String(current.notes ?? ""),
+    id
+  ]);
+  await audit2(db, actor, "update", "health_insurance", id, `${actorLabel(actor)} updated an insurance comparison row`);
+  return (await readHealthcare(db)).insurance.find((item) => item.id === id);
+}
+async function toggleChecklist(db, actor, id) {
+  const current = await db.queryOne("SELECT * FROM health_checklist WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const done = !(Number(current.done) === 1 || current.done === true);
+  await db.run("UPDATE health_checklist SET done = ?, template = 0 WHERE id = ?", [done ? 1 : 0, id]);
+  await audit2(db, actor, "update", "health_checklist", id, `${actorLabel(actor)} updated the insurance transition checklist`);
+  return { id, done };
+}
+function pathOf2(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleHealthcare(req, res, db) {
+  await ensureHealthcare(db);
+  const url = pathOf2(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS2);
+  if (!actor) return;
+  if (url === "/api/healthcare" && method === "GET") {
+    json(res, 200, await readHealthcare(db));
+    return;
+  }
+  if ((url === "/api/healthcare/drive" || url === "/api/healthcare/folder") && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    json(res, 200, await saveDrive(db, actor, body));
+    return;
+  }
+  const profileMatch = url.match(/^\/api\/healthcare\/profiles\/([^/]+)$/);
+  if (profileMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await patchProfile(db, actor, profileMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/healthcare/visits" && method === "GET") {
+    json(res, 200, (await readHealthcare(db)).visits);
+    return;
+  }
+  const visitMatch = url.match(/^\/api\/healthcare\/visits\/([^/]+)\/log$/);
+  if (visitMatch && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const updated = await logVisit(db, actor, visitMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/healthcare/vaccines" && method === "GET") {
+    json(res, 200, (await readHealthcare(db)).vaccines);
+    return;
+  }
+  if (url === "/api/healthcare/vaccines" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createVaccine(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const vaccineMatch = url.match(/^\/api\/healthcare\/vaccines\/([^/]+)$/);
+  if (vaccineMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await patchVaccine(db, actor, vaccineMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/healthcare/insurance" && method === "GET") {
+    const state = await readHealthcare(db);
+    json(res, 200, { insurance: state.insurance, checklist: state.checklist });
+    return;
+  }
+  const insuranceMatch = url.match(/^\/api\/healthcare\/insurance\/([^/]+)$/);
+  if (insuranceMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await patchInsurance(db, actor, insuranceMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const checkMatch = url.match(/^\/api\/healthcare\/checklist\/([^/]+)$/);
+  if (checkMatch && method === "POST") {
+    const updated = await toggleChecklist(db, actor, checkMatch[1]);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+var BOT_WRITERS2, TEMPLATE_LABEL;
+var init_healthcare2 = __esm({
+  "backend/src/healthcare.ts"() {
+    init_healthcare();
+    init_audit();
+    init_auth();
+    init_module_auth();
+    init_util();
+    BOT_WRITERS2 = /* @__PURE__ */ new Set(["healthcare", "chief-bot", "summer-boss-bot"]);
+    TEMPLATE_LABEL = "Template / Awaiting records";
+  }
+});
+
+// shared/maintenance.ts
+function addDays3(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function nextDueDate(lastCompletedDate, intervalDays, today) {
+  if (!lastCompletedDate) return today;
+  return addDays3(lastCompletedDate, Math.max(1, intervalDays));
+}
+function leadStartDate(nextDue, leadWindowDays) {
+  return addDays3(nextDue, -Math.max(0, leadWindowDays));
+}
+function shouldSurfaceMaintenance(input) {
+  if (input.status !== "active") return false;
+  if (input.snoozedUntil && input.snoozedUntil > input.today) return false;
+  return input.today >= leadStartDate(input.nextDueDate, input.leadWindowDays);
+}
+function buildMaintenanceIcs(items) {
+  const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const events = items.map((item) => {
+    const day = item.nextDueDate.replace(/-/g, "");
+    const summary = `${item.assetName}: ${item.task}`.replace(/\n/g, " ");
+    const description = `${item.notes || "Family maintenance"} \xB7 assigned ${item.assignedTo}`.replace(/\n/g, " ");
+    return [
+      "BEGIN:VEVENT",
+      `UID:${item.id}@opsal-family`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${day}`,
+      `SUMMARY:${summary}`,
+      `DESCRIPTION:${description}`,
+      "END:VEVENT"
+    ].join("\r\n");
+  }).join("\r\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Opsal Family//Maintenance//EN", "CALSCALE:GREGORIAN", events, "END:VCALENDAR", ""].join("\r\n");
+}
+var init_maintenance = __esm({
+  "shared/maintenance.ts"() {
+  }
+});
+
+// shared/todo-triage.ts
+function durationOf(value, fallback = 15) {
+  const next = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return TODO_DURATIONS.includes(next) ? next : fallback;
+}
+function helperBotOf(value) {
+  return HELPER_BOTS.some((bot) => bot.id === value) ? value : null;
+}
+function kidOf(value) {
+  return KIDS.some((kid) => kid.id === value) ? value : null;
+}
+function scopeOf(value) {
+  return value === "couple-days" || value === "multi-day" ? value : "one-shot";
+}
+function httpUrlOf(value) {
+  if (typeof value !== "string") return null;
+  const trimmed2 = value.trim();
+  if (!/^https?:\/\//i.test(trimmed2)) return null;
+  return trimmed2.slice(0, 500);
+}
+var TODO_DURATIONS, HELPER_BOTS, KIDS;
+var init_todo_triage = __esm({
+  "shared/todo-triage.ts"() {
+    init_maintenance();
+    TODO_DURATIONS = [5, 15, 30, 60, 120];
+    HELPER_BOTS = [
+      { id: "chief-bot", label: "Chief Bot" },
+      { id: "summer-boss-bot", label: "Boss Bot" },
+      { id: "meal-bot", label: "Meal Bot" },
+      { id: "ramit", label: "Ramit Bot" },
+      { id: "homeschool", label: "Homeschool Bot" }
+    ];
+    KIDS = [
+      { id: "annon", label: "Annon" },
+      { id: "cameron", label: "Cameron" },
+      { id: "luke", label: "Luke" },
+      { id: "abigail", label: "Abigail" }
+    ];
+  }
+});
+
+// backend/src/maintenance.ts
+function cleanText3(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function ownerOf(value, fallback = "shared") {
+  return value === "bruce" || value === "summer" || value === "shared" ? value : fallback;
+}
+function ownerDb(owner) {
+  return owner === "shared" ? null : owner;
+}
+function priorityOf(value) {
+  if (value === "medium") return "normal";
+  return value === "high" || value === "low" || value === "normal" ? value : "normal";
+}
+function categoryOf(value) {
+  return value === "vehicles" || value === "appliances" || value === "home_hvac" || value === "custom" ? value : "custom";
+}
+function daysOf(value, fallback) {
+  const next = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  return Number.isFinite(next) && next > 0 ? Math.round(next) : fallback;
+}
+function dateOf2(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+function tagsParam(db, tags) {
+  return db.dialect === "sqlite" ? jsonParam(db, tags) : `{${tags.join(",")}}`;
+}
+function todoFromRow(row) {
+  const data = parseJson(row.data, {});
+  const tags = asArray(row.tags);
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    status: String(row.status),
+    tags,
+    ownerId: ownerOf(row.owner_id, "shared"),
+    assignee: data.assignee === "bot" ? "bot" : kidOf(data.assignee) ?? ownerOf(row.owner_id, "shared"),
+    scope: scopeOf(data.scope),
+    botLane: data.botLane === "approved" ? "approved" : data.assignee === "bot" ? "pending" : "none",
+    priority: priorityOf(data.priority),
+    dueDate: dateOf2(data.dueDate),
+    snoozedUntil: dateOf2(data.snoozedUntil),
+    maintenanceId: typeof data.maintenanceId === "string" ? data.maintenanceId : null,
+    maintenanceBadge: tags.includes("maintenance") || typeof data.maintenanceId === "string",
+    notes: typeof data.notes === "string" ? data.notes : "",
+    timeframe: typeof data.timeframe === "string" ? data.timeframe : "other",
+    module: typeof data.module === "string" ? data.module : null,
+    moduleId: typeof data.moduleId === "string" ? data.moduleId : null,
+    durationMinutes: durationOf(data.durationMinutes),
+    helperBot: helperBotOf(data.helperBot),
+    dailyTop: data.dailyTop === true,
+    link: httpUrlOf(data.link),
+    imageUrl: httpUrlOf(data.imageUrl),
+    sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 1e5,
+    scheduledDate: dateOf2(data.scheduledDate),
+    completedAt: typeof data.completedAt === "string" ? data.completedAt : String(row.status) === "done" ? String(row.updated_at) : null,
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function maintenanceFromRow(row) {
+  return {
+    id: String(row.id),
+    assetName: String(row.asset_name),
+    task: String(row.task),
+    category: categoryOf(row.category),
+    intervalDays: Number(row.interval_days),
+    lastCompletedDate: row.last_completed_date == null ? null : String(row.last_completed_date),
+    nextDueDate: String(row.next_due_date),
+    leadWindowDays: Number(row.lead_window_days),
+    assignedTo: ownerOf(row.assigned_to),
+    notes: String(row.notes ?? ""),
+    status: String(row.status),
+    template: String(row.status) === "template",
+    calendarSyncStatus: String(row.calendar_sync_status ?? "not_started"),
+    snoozedUntil: row.snoozed_until == null ? null : String(row.snoozed_until),
+    todoId: row.todo_id == null ? null : String(row.todo_id),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+async function audit3(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "todos",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+async function ensureMaintenance(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS maintenance_items (
+      id TEXT PRIMARY KEY,
+      asset_name TEXT NOT NULL,
+      task TEXT NOT NULL,
+      category TEXT NOT NULL,
+      interval_days INTEGER NOT NULL,
+      last_completed_date TEXT,
+      next_due_date TEXT NOT NULL,
+      lead_window_days INTEGER NOT NULL,
+      assigned_to TEXT NOT NULL,
+      notes TEXT,
+      status TEXT NOT NULL,
+      calendar_sync_status TEXT NOT NULL,
+      snoozed_until TEXT,
+      todo_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS maintenance_history (
+      id TEXT PRIMARY KEY,
+      maintenance_id TEXT NOT NULL,
+      completed_on TEXT NOT NULL,
+      completed_by TEXT NOT NULL,
+      notes TEXT,
+      created_at TEXT NOT NULL
+    );
+  `);
+  const count = await db.queryOne("SELECT COUNT(*) as n FROM maintenance_items");
+  if (!count || Number(count.n) === 0) {
+    const today = todayInPt();
+    const at = nowIso();
+    for (const template of STARTER_TEMPLATES) {
+      const lastCompleted = template.activate ? addDays3(today, template.lastCompletedOffset ?? -template.intervalDays) : null;
+      const status = template.activate ? "active" : "template";
+      await db.run(
+        `INSERT INTO maintenance_items (id, asset_name, task, category, interval_days, last_completed_date, next_due_date, lead_window_days, assigned_to, notes, status, calendar_sync_status, snoozed_until, todo_id, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'not_started', NULL, NULL, ?, ?)`,
+        [
+          uuid(),
+          template.assetName,
+          template.task,
+          template.category,
+          template.intervalDays,
+          lastCompleted,
+          nextDueDate(lastCompleted, template.intervalDays, today),
+          template.leadWindowDays,
+          template.assignedTo,
+          template.notes,
+          status,
+          at,
+          at
+        ]
+      );
+    }
+  }
+  await surfaceDueMaintenance(db);
+}
+async function upsertSurfacedTodo(db, item, today) {
+  const title = `${item.assetName}: ${item.task}`;
+  const data = {
+    priority: item.nextDueDate <= today ? "high" : "normal",
+    dueDate: item.nextDueDate,
+    maintenanceId: item.id,
+    notes: item.notes,
+    source: "maintenance"
+  };
+  if (item.todoId) {
+    const existing = await db.queryOne("SELECT * FROM module_items WHERE id = ? AND deleted_at IS NULL", [item.todoId]);
+    if (existing) {
+      const previous = parseJson(existing.data, {});
+      await db.run(
+        "UPDATE module_items SET title = ?, status = ?, tags = ?, data = ?, owner_id = ?, updated_at = ? WHERE id = ?",
+        [
+          String(existing.title || title),
+          "open",
+          tagsParam(db, Array.from(/* @__PURE__ */ new Set([...asArray(existing.tags), "maintenance", "home"]))),
+          jsonParam(db, { ...previous, ...data, notes: previous.notes || data.notes }),
+          existing.owner_id == null ? ownerDb(item.assignedTo) : String(existing.owner_id),
+          nowIso(),
+          item.todoId
+        ]
+      );
+      return item.todoId;
+    }
+  }
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, updated_by_kind, updated_by_person, created_at, updated_at)
+     VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, ?, 1, 'system', NULL, 'system', NULL, ?, ?)`,
+    [id, title, tagsParam(db, ["maintenance", "home"]), jsonParam(db, data), ownerDb(item.assignedTo), at, at]
+  );
+  await db.run("UPDATE maintenance_items SET todo_id = ?, updated_at = ? WHERE id = ?", [id, at, item.id]);
+  return id;
+}
+async function surfaceDueMaintenance(db) {
+  const today = todayInPt();
+  const rows = (await db.query("SELECT * FROM maintenance_items")).map(maintenanceFromRow);
+  for (const item of rows) {
+    const due = shouldSurfaceMaintenance({
+      status: item.status,
+      nextDueDate: item.nextDueDate,
+      leadWindowDays: item.leadWindowDays,
+      snoozedUntil: item.snoozedUntil,
+      today
+    });
+    if (due) {
+      await upsertSurfacedTodo(db, item, today);
+    } else if (item.todoId) {
+      const linked = await db.queryOne("SELECT data FROM module_items WHERE id = ?", [item.todoId]);
+      const data = parseJson(linked?.data, {});
+      if (data.seed) continue;
+      const doneAt = nowIso();
+      await db.run("UPDATE module_items SET status = 'done', data = ?, updated_at = ? WHERE id = ? AND status != 'done'", [
+        jsonParam(db, { ...data, completedAt: typeof data.completedAt === "string" ? data.completedAt : doneAt }),
+        doneAt,
+        item.todoId
+      ]);
+    }
+  }
+}
+async function readTodosMaintenance(db) {
+  await ensureMaintenance(db);
+  const today = todayInPt();
+  const todos = (await db.query("SELECT * FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL")).map(todoFromRow);
+  const visible = todos.sort((a, b) => {
+    if (a.status !== b.status) return a.status === "done" ? 1 : -1;
+    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+    return a.createdAt.localeCompare(b.createdAt);
+  });
+  const maintenance = (await db.query("SELECT * FROM maintenance_items WHERE status != 'template' ORDER BY next_due_date ASC")).map(maintenanceFromRow);
+  const templates = (await db.query("SELECT * FROM maintenance_items WHERE status = 'template' ORDER BY category ASC, task ASC")).map(maintenanceFromRow);
+  const history = (await db.query("SELECT * FROM maintenance_history ORDER BY completed_on DESC, created_at DESC")).map((row) => ({
+    id: String(row.id),
+    maintenanceId: String(row.maintenance_id),
+    completedOn: String(row.completed_on),
+    completedBy: String(row.completed_by),
+    notes: String(row.notes ?? "")
+  }));
+  return {
+    today,
+    todos: visible,
+    maintenance,
+    templates,
+    history,
+    calendar: maintenance.filter((item) => item.status === "active").map((item) => ({
+      id: item.id,
+      title: `${item.assetName}: ${item.task}`,
+      date: item.nextDueDate,
+      calendarSyncStatus: item.calendarSyncStatus
+    }))
+  };
+}
+async function createTodo(db, actor, input) {
+  const title = cleanText3(input.title, 120);
+  if (!title) return { error: "title_required" };
+  const id = uuid();
+  const at = nowIso();
+  const tags = Array.isArray(input.tags) ? input.tags.map(String) : [];
+  const dueDate = dateOf2(input.dueDate);
+  const kid = kidOf(input.assignee);
+  const assigneeBot = input.assignee === "bot" || input.ownerId === "bot";
+  const data = {
+    priority: input.priority != null ? priorityOf(input.priority) : "normal",
+    dueDate,
+    notes: cleanText3(input.notes, 500),
+    assignee: assigneeBot ? "bot" : kid ?? void 0,
+    botLane: assigneeBot ? "pending" : void 0,
+    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : 15,
+    helperBot: helperBotOf(input.helperBot),
+    scope: scopeOf(input.scope),
+    dailyTop: false,
+    link: httpUrlOf(input.link),
+    imageUrl: httpUrlOf(input.imageUrl),
+    timeframe: typeof input.timeframe === "string" ? input.timeframe : "soon",
+    module: typeof input.module === "string" ? input.module : null,
+    sortOrder: typeof input.sortOrder === "number" ? input.sortOrder : 0,
+    scheduledDate: dateOf2(input.scheduledDate),
+    completedAt: null
+  };
+  await db.run(
+    `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
+     VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      title,
+      tagsParam(db, tags),
+      jsonParam(db, data),
+      ownerDb(
+        assigneeBot || kid ? "shared" : ownerOf(input.ownerId ?? (input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" ? input.assignee : "shared"), "shared")
+      ),
+      actor.kind === "bot" ? "bot" : "person",
+      actor.kind === "person" ? actor.personId : null,
+      actor.kind === "bot" ? actor.botId : null,
+      actor.kind === "bot" ? "bot" : "person",
+      actor.kind === "person" ? actor.personId : null,
+      actor.kind === "bot" ? actor.botId : null,
+      at,
+      at
+    ]
+  );
+  const todo = todoFromRow(await db.queryOne("SELECT * FROM module_items WHERE id = ?", [id]));
+  await ingestEvent(db, {
+    type: tags.length ? "todo.tagged" : "todo.created",
+    payload: { todoId: id, title, itemName: title },
+    moduleSlot: "todos",
+    tags,
+    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor
+  });
+  await audit3(db, actor, "create", "family_todo", id, `${actorLabel(actor)} added ${title}`, todo);
+  return todo;
+}
+async function patchTodo(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM module_items WHERE id = ? AND deleted_at IS NULL", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const todo = todoFromRow(current);
+  const data = parseJson(current.data, {});
+  if (input.dailyTop === true && !todo.dailyTop) {
+    const pinned = (await db.query("SELECT data FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL AND status != 'done'")).filter((row) => parseJson(row.data, {}).dailyTop === true);
+    if (pinned.length >= 3) return { error: "daily_top_full", status: 409 };
+  }
+  const next = {
+    ...data,
+    priority: input.priority != null ? priorityOf(input.priority) : todo.priority,
+    dueDate: input.dueDate !== void 0 ? dateOf2(input.dueDate) : todo.dueDate,
+    notes: input.notes != null ? cleanText3(input.notes, 500) : todo.notes,
+    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : todo.durationMinutes,
+    helperBot: input.helperBot !== void 0 ? helperBotOf(input.helperBot) : todo.helperBot,
+    dailyTop: input.dailyTop === true ? true : input.dailyTop === false ? false : todo.dailyTop,
+    link: input.link !== void 0 ? httpUrlOf(input.link) : todo.link,
+    imageUrl: input.imageUrl !== void 0 ? httpUrlOf(input.imageUrl) : todo.imageUrl,
+    timeframe: typeof input.timeframe === "string" ? input.timeframe : todo.timeframe,
+    module: input.module !== void 0 ? typeof input.module === "string" ? input.module : null : todo.module,
+    scope: input.scope != null ? scopeOf(input.scope) : todo.scope,
+    sortOrder: typeof input.sortOrder === "number" ? input.sortOrder : todo.sortOrder,
+    scheduledDate: input.scheduledDate === null ? null : input.scheduledDate !== void 0 ? dateOf2(input.scheduledDate) : todo.scheduledDate,
+    completedAt: (typeof input.status === "string" ? input.status : todo.status) === "done" ? typeof data.completedAt === "string" ? data.completedAt : nowIso() : null,
+    snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf2(input.snoozedUntil) : todo.snoozedUntil,
+    assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : kidOf(input.assignee) ? kidOf(input.assignee) : input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" || input.ownerId === "bruce" || input.ownerId === "summer" || input.ownerId === "shared" ? void 0 : data.assignee,
+    botLane: input.botLane === "approved" || input.botLane === "pending" || input.botLane === "none" ? input.botLane : input.assignee === "bot" || input.ownerId === "bot" ? "pending" : input.assignee != null || input.ownerId != null ? "none" : data.botLane
+  };
+  const status = typeof input.status === "string" ? input.status : todo.status;
+  await db.run(
+    "UPDATE module_items SET title = ?, status = ?, tags = ?, data = ?, owner_id = ?, version = version + 1, updated_at = ? WHERE id = ?",
+    [
+      cleanText3(input.title, 120) || todo.title,
+      status,
+      tagsParam(db, Array.isArray(input.tags) ? input.tags.map(String) : todo.tags),
+      jsonParam(db, next),
+      ownerDb(input.ownerId === "bot" || input.assignee === "bot" || kidOf(input.assignee) ? "shared" : ownerOf(input.ownerId ?? input.assignee, todo.ownerId)),
+      nowIso(),
+      id
+    ]
+  );
+  if (status === "done" && todo.status !== "done" && todo.maintenanceId) {
+    await completeMaintenance(db, actor, todo.maintenanceId, { fromTodo: true });
+  }
+  if (todo.maintenanceId && input.snoozedUntil !== void 0) {
+    await db.run("UPDATE maintenance_items SET snoozed_until = ?, updated_at = ? WHERE id = ?", [next.snoozedUntil, nowIso(), todo.maintenanceId]);
+    await surfaceDueMaintenance(db);
+  }
+  const updated = todoFromRow(await db.queryOne("SELECT * FROM module_items WHERE id = ?", [id]));
+  await audit3(db, actor, status === "done" ? "complete" : "update", "family_todo", id, `${actorLabel(actor)} updated ${updated.title}`, updated);
+  return updated;
+}
+async function snoozeTodo(db, actor, id, until) {
+  const snoozedUntil = dateOf2(until) ?? addDays3(todayInPt(), 1);
+  const patched = await patchTodo(db, actor, id, { snoozedUntil });
+  if ("error" in patched) return patched;
+  if (patched.maintenanceId) {
+    await db.run("UPDATE maintenance_items SET snoozed_until = ?, updated_at = ? WHERE id = ?", [snoozedUntil, nowIso(), patched.maintenanceId]);
+  }
+  return patched;
+}
+async function createMaintenance(db, actor, input) {
+  await ensureMaintenance(db);
+  const assetName = cleanText3(input.assetName, 80);
+  const task = cleanText3(input.task, 80);
+  if (!assetName || !task) return { error: "asset_and_task_required" };
+  const today = todayInPt();
+  const intervalDays = daysOf(input.intervalDays, 90);
+  const lastCompletedDate = dateOf2(input.lastCompletedDate);
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO maintenance_items (id, asset_name, task, category, interval_days, last_completed_date, next_due_date, lead_window_days, assigned_to, notes, status, calendar_sync_status, snoozed_until, todo_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 'queued_for_calendar', NULL, NULL, ?, ?)`,
+    [
+      id,
+      assetName,
+      task,
+      categoryOf(input.category),
+      intervalDays,
+      lastCompletedDate,
+      dateOf2(input.nextDueDate) ?? nextDueDate(lastCompletedDate, intervalDays, today),
+      daysOf(input.leadWindowDays, 14),
+      ownerOf(input.assignedTo),
+      cleanText3(input.notes, 240),
+      at,
+      at
+    ]
+  );
+  await surfaceDueMaintenance(db);
+  const item = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
+  await ingestEvent(db, {
+    type: "maintenance.calendar_sync",
+    payload: { maintenanceId: id, title: `${item.assetName}: ${item.task}`, date: item.nextDueDate, calendar: "shared_family" },
+    moduleSlot: "todos",
+    tags: ["maintenance"],
+    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor
+  });
+  await audit3(db, actor, "create", "maintenance_item", id, `${actorLabel(actor)} added maintenance ${item.task}`, item);
+  return item;
+}
+async function patchMaintenance(db, actor, id, input) {
+  const current = await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const item = maintenanceFromRow(current);
+  const intervalDays = input.intervalDays != null ? daysOf(input.intervalDays, item.intervalDays) : item.intervalDays;
+  const lastCompletedDate = input.lastCompletedDate !== void 0 ? dateOf2(input.lastCompletedDate) : item.lastCompletedDate;
+  await db.run(
+    `UPDATE maintenance_items SET asset_name = ?, task = ?, category = ?, interval_days = ?, last_completed_date = ?, next_due_date = ?, lead_window_days = ?, assigned_to = ?, notes = ?, status = ?, updated_at = ? WHERE id = ?`,
+    [
+      cleanText3(input.assetName, 80) || item.assetName,
+      cleanText3(input.task, 80) || item.task,
+      input.category != null ? categoryOf(input.category) : item.category,
+      intervalDays,
+      lastCompletedDate,
+      dateOf2(input.nextDueDate) ?? nextDueDate(lastCompletedDate, intervalDays, todayInPt()),
+      input.leadWindowDays != null ? daysOf(input.leadWindowDays, item.leadWindowDays) : item.leadWindowDays,
+      ownerOf(input.assignedTo, item.assignedTo),
+      input.notes != null ? cleanText3(input.notes, 240) : item.notes,
+      input.status === "active" || input.status === "paused" || input.status === "template" ? input.status : item.status,
+      nowIso(),
+      id
+    ]
+  );
+  await surfaceDueMaintenance(db);
+  const updated = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
+  await audit3(db, actor, "update", "maintenance_item", id, `${actorLabel(actor)} updated maintenance ${updated.task}`, updated);
+  return updated;
+}
+async function activateTemplate(db, actor, id, input = {}) {
+  const current = await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  return patchMaintenance(db, actor, id, { ...input, status: "active", lastCompletedDate: input.lastCompletedDate ?? todayInPt() });
+}
+async function completeMaintenance(db, actor, id, options = {}) {
+  const current = await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  const item = maintenanceFromRow(current);
+  const today = todayInPt();
+  const nextDue = addDays3(today, item.intervalDays);
+  await db.run(
+    "UPDATE maintenance_items SET last_completed_date = ?, next_due_date = ?, snoozed_until = NULL, calendar_sync_status = ?, updated_at = ? WHERE id = ?",
+    [today, nextDue, "queued_for_calendar", nowIso(), id]
+  );
+  await db.run("INSERT INTO maintenance_history (id, maintenance_id, completed_on, completed_by, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)", [
+    uuid(),
+    id,
+    today,
+    actorLabel(actor),
+    item.notes,
+    nowIso()
+  ]);
+  if (item.todoId && !options.fromTodo) {
+    await db.run("UPDATE module_items SET status = 'done', updated_at = ? WHERE id = ?", [nowIso(), item.todoId]);
+  }
+  await surfaceDueMaintenance(db);
+  const updated = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
+  await ingestEvent(db, {
+    type: "maintenance.completed",
+    payload: { maintenanceId: id, nextDueDate: updated.nextDueDate, calendar: "shared_family" },
+    moduleSlot: "todos",
+    tags: ["maintenance"],
+    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor
+  });
+  await audit3(db, actor, "complete", "maintenance_item", id, `${actorLabel(actor)} completed ${updated.task}`, updated);
+  return updated;
+}
+async function markCalendar(db, actor, id, status) {
+  const current = await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run("UPDATE maintenance_items SET calendar_sync_status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
+  const item = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
+  await ingestEvent(db, {
+    type: "maintenance.calendar_sync",
+    payload: { maintenanceId: id, title: `${item.assetName}: ${item.task}`, date: item.nextDueDate, status, calendar: "shared_family" },
+    moduleSlot: "todos",
+    tags: ["maintenance", "calendar"],
+    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor
+  });
+  await audit3(db, actor, "update", "maintenance_item", id, `${actorLabel(actor)} updated calendar sync for ${item.task}`, item);
+  return item;
+}
+function pathOf3(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleTodosMaintenance(req, res, db) {
+  await ensureMaintenance(db);
+  const url = pathOf3(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS3);
+  if (!actor) return;
+  if ((url === "/api/todos" || url === "/api/maintenance") && method === "GET") {
+    json(res, 200, await readTodosMaintenance(db));
+    return;
+  }
+  if (url === "/api/todos" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createTodo(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const todoMatch = url.match(/^\/api\/todos\/([^/]+)$/);
+  if (todoMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await patchTodo(db, actor, todoMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/todos/reorder" && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
+    for (const [index, id] of ids.entries()) {
+      const updated = await patchTodo(db, actor, id, { sortOrder: index + 1 });
+      if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    }
+    json(res, 200, await readTodosMaintenance(db));
+    return;
+  }
+  const deleteTodo = url.match(/^\/api\/todos\/([^/]+)$/);
+  if (deleteTodo && method === "DELETE") {
+    const current = await db.queryOne("SELECT id FROM module_items WHERE id = ? AND deleted_at IS NULL", [deleteTodo[1]]);
+    if (!current) return json(res, 404, { error: "not_found" });
+    await db.run("UPDATE module_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [nowIso(), nowIso(), deleteTodo[1]]);
+    json(res, 200, { ok: true });
+    return;
+  }
+  const completeTodo = url.match(/^\/api\/todos\/([^/]+)\/complete$/);
+  if (completeTodo && method === "POST") {
+    const updated = await patchTodo(db, actor, completeTodo[1], { status: "done" });
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const snoozeMatch = url.match(/^\/api\/todos\/([^/]+)\/snooze$/);
+  if (snoozeMatch && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const updated = await snoozeTodo(db, actor, snoozeMatch[1], typeof body.until === "string" ? body.until : void 0);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if (url === "/api/maintenance/items" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createMaintenance(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const maintenanceMatch = url.match(/^\/api\/maintenance\/items\/([^/]+)$/);
+  if (maintenanceMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const updated = await patchMaintenance(db, actor, maintenanceMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const completeMaint = url.match(/^\/api\/maintenance\/items\/([^/]+)\/complete$/);
+  if (completeMaint && method === "POST") {
+    const updated = await completeMaintenance(db, actor, completeMaint[1]);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const activateMatch = url.match(/^\/api\/maintenance\/templates\/([^/]+)\/activate$/);
+  if (activateMatch && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const updated = await activateTemplate(db, actor, activateMatch[1], body);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  const calendarMatch = url.match(/^\/api\/maintenance\/items\/([^/]+)\/calendar$/);
+  if (calendarMatch && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const status = body.status === "synced" || body.status === "failed" || body.status === "queued_for_calendar" ? body.status : "queued_for_calendar";
+    const updated = await markCalendar(db, actor, calendarMatch[1], status);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  if ((url === "/api/maintenance/calendar" || url === "/api/maintenance/calendar.ics") && method === "GET") {
+    const state = await readTodosMaintenance(db);
+    if (url.endsWith(".ics")) {
+      const ics = buildMaintenanceIcs(
+        state.maintenance.filter((item) => item.status === "active").map((item) => ({
+          id: item.id,
+          assetName: item.assetName,
+          task: item.task,
+          nextDueDate: item.nextDueDate,
+          notes: item.notes,
+          assignedTo: item.assignedTo
+        }))
+      );
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="opsal-maintenance.ics"');
+      res.end(ics);
+      return;
+    }
+    json(res, 200, { items: state.calendar, feed: "/api/maintenance/calendar.ics" });
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+var BOT_WRITERS3, STARTER_TEMPLATES;
+var init_maintenance2 = __esm({
+  "backend/src/maintenance.ts"() {
+    init_maintenance();
+    init_audit();
+    init_auth();
+    init_db();
+    init_hub();
+    init_todo_triage();
+    init_module_auth();
+    init_util();
+    BOT_WRITERS3 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance"]);
+    STARTER_TEMPLATES = [
+      { assetName: "Family car", task: "Tire rotation", category: "vehicles", intervalDays: 180, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template. Confirm tire size before booking." },
+      { assetName: "Family car", task: "Oil change / car servicing", category: "vehicles", intervalDays: 180, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template. Add the exact oil spec when you activate it." },
+      { assetName: "Family car", task: "Wiper blades", category: "vehicles", intervalDays: 365, leadWindowDays: 21, assignedTo: "shared", notes: "Starter template." },
+      { assetName: "Washer", task: "Washer tub clean", category: "appliances", intervalDays: 30, leadWindowDays: 7, assignedTo: "summer", notes: "Starter template.", activate: true, lastCompletedOffset: -28 },
+      { assetName: "Dryer", task: "Dryer vent cleanout", category: "appliances", intervalDays: 180, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template." },
+      { assetName: "Dishwasher", task: "Dishwasher filter / descale", category: "appliances", intervalDays: 90, leadWindowDays: 10, assignedTo: "summer", notes: "Starter template." },
+      { assetName: "Fridge", task: "Fridge coil / water filter", category: "appliances", intervalDays: 180, leadWindowDays: 14, assignedTo: "shared", notes: "Starter template. Add the filter part number when you activate it." },
+      { assetName: "HVAC", task: "HVAC filter change", category: "home_hvac", intervalDays: 90, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template. Add the exact filter size when you activate it.", activate: true, lastCompletedOffset: -80 },
+      { assetName: "Home", task: "Gutters", category: "home_hvac", intervalDays: 180, leadWindowDays: 21, assignedTo: "bruce", notes: "Starter template." },
+      { assetName: "Home", task: "Smoke / CO detector batteries", category: "home_hvac", intervalDays: 365, leadWindowDays: 21, assignedTo: "shared", notes: "Starter template." },
+      { assetName: "Home", task: "Water heater flush", category: "home_hvac", intervalDays: 365, leadWindowDays: 21, assignedTo: "bruce", notes: "Starter template." },
+      { assetName: "Yard", task: "Yard / seasonal", category: "home_hvac", intervalDays: 90, leadWindowDays: 14, assignedTo: "shared", notes: "Starter template." }
+    ];
+  }
+});
+
+// shared/meal-plan.ts
+function isMealSlot(value) {
+  return MEAL_SLOTS.includes(value);
+}
+function mealSlotLabel(slot) {
+  return slot.slice(0, 1).toUpperCase() + slot.slice(1);
+}
+function emptyMacros() {
+  return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
+}
+function addMacros(left, right) {
+  return {
+    kcal: left.kcal + Number(right?.kcal ?? 0),
+    protein: left.protein + Number(right?.protein ?? 0),
+    fat: left.fat + Number(right?.fat ?? 0),
+    carbs: left.carbs + Number(right?.carbs ?? 0)
+  };
+}
+function formatMacroLine(macros) {
+  return `${Math.round(macros.kcal)} kcal \xB7 ${Math.round(macros.protein)}g P / ${Math.round(macros.fat)}g F / ${Math.round(macros.carbs)}g C`;
+}
+function formatMacroFactorCopy(input) {
+  const lines = [
+    `MacroFactor ${input.date}`,
+    `Targets: ${formatMacroLine(input.targets)}`,
+    "",
+    ...input.meals.map((meal) => `${mealSlotLabel(meal.slot)}: ${meal.title} \u2014 ${formatMacroLine(meal.macros)}`),
+    "",
+    `Day total: ${formatMacroLine(input.totals)}`
+  ];
+  return lines.join("\n");
+}
+var MEAL_SLOTS, DEFAULT_MACRO_TARGETS;
+var init_meal_plan = __esm({
+  "shared/meal-plan.ts"() {
+    MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"];
+    DEFAULT_MACRO_TARGETS = {
+      kcal: 2583,
+      protein: 143,
+      fat: 86,
+      carbs: 308
+    };
+  }
+});
+
+// backend/src/meals.ts
+function finite(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+}
+function cleanText4(value, max) {
+  if (typeof value !== "string") return null;
+  const trimmed2 = value.trim();
+  if (!trimmed2) return null;
+  return trimmed2.slice(0, max);
+}
+function macrosFrom(input, fallback) {
+  const source = input ?? {};
+  const nested = source.macros && typeof source.macros === "object" ? source.macros : source;
+  return {
+    kcal: finite(nested.kcal) ?? fallback?.kcal ?? 0,
+    protein: finite(nested.protein ?? nested.p) ?? fallback?.protein ?? 0,
+    fat: finite(nested.fat ?? nested.f) ?? fallback?.fat ?? 0,
+    carbs: finite(nested.carbs ?? nested.c) ?? fallback?.carbs ?? 0
+  };
+}
+function parseTargets(value) {
+  if (!value || typeof value !== "object") return null;
+  const row = value;
+  const kcal = finite(row.kcal);
+  const protein = finite(row.protein ?? row.p);
+  const fat = finite(row.fat ?? row.f);
+  const carbs = finite(row.carbs ?? row.c);
+  if (kcal == null || protein == null || fat == null || carbs == null) return null;
+  if (kcal < 800 || kcal > 6e3 || protein < 0 || fat < 0 || carbs < 0) return null;
+  return { kcal, protein, fat, carbs };
+}
+function recipeFromRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    prepMinutes: row.prep_minutes == null ? null : Number(row.prep_minutes),
+    cookMinutes: row.cook_minutes == null ? null : Number(row.cook_minutes),
+    servings: row.servings == null ? null : Number(row.servings),
+    ingredients: parseJson(row.ingredients, []),
+    steps: parseJson(row.steps, []),
+    sourceUrl: row.source_url == null || row.source_url === "" ? null : String(row.source_url),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function parseIngredients(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 40) return null;
+  const out = [];
+  for (const item of value) {
+    if (typeof item === "string") {
+      const name2 = cleanText4(item, 80);
+      if (!name2) return null;
+      out.push({ name: name2 });
+      continue;
+    }
+    if (!item || typeof item !== "object") return null;
+    const row = item;
+    const name = cleanText4(row.name, 80);
+    if (!name) return null;
+    out.push({ name, quantity: cleanText4(row.quantity, 40) });
+  }
+  return out;
+}
+function parseSteps(value) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 30) return null;
+  const steps = value.map((step) => cleanText4(step, 400));
+  if (steps.some((step) => !step)) return null;
+  return steps;
+}
+function addDays4(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + days));
+  return next.toISOString().slice(0, 10);
+}
+async function seedStarterPlan(db) {
+  const recipeCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_recipes WHERE deleted_at IS NULL");
+  const at = nowIso();
+  if (!recipeCount || Number(recipeCount.n) === 0) {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        HONEY_GARLIC_RECIPE_ID,
+        "Honey garlic chicken thighs",
+        10,
+        25,
+        4,
+        jsonParam(db, [
+          { name: "Chicken thighs", quantity: "1.5 lb" },
+          { name: "Honey", quantity: "3 tbsp" },
+          { name: "Soy sauce", quantity: "2 tbsp" },
+          { name: "Garlic", quantity: "4 cloves" },
+          { name: "Rice", quantity: "2 cups cooked" },
+          { name: "Broccoli", quantity: "1 head" }
+        ]),
+        jsonParam(db, [
+          "Pat the chicken dry and season with salt.",
+          "Whisk honey, soy sauce, and minced garlic.",
+          "Sear the thighs, then simmer in the sauce until cooked through.",
+          "Steam the broccoli and serve with rice."
+        ]),
+        null,
+        at,
+        at
+      ]
+    );
+  }
+  const mealCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_plan_entries WHERE deleted_at IS NULL");
+  if (mealCount && Number(mealCount.n) > 0) return;
+  const today = todayInPt();
+  const tomorrow = addDays4(today, 1);
+  const starter = [
+    {
+      date: today,
+      slot: "breakfast",
+      title: "Greek yogurt bowl",
+      notes: "Yogurt, berries, and granola already in the fridge.",
+      macros: { kcal: 520, protein: 32, fat: 16, carbs: 58 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "lunch",
+      title: "Chicken, rice, and broccoli",
+      notes: "Use the cooked chicken and rice on hand.",
+      macros: { kcal: 680, protein: 48, fat: 18, carbs: 78 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "snack",
+      title: "Apple and cheddar",
+      notes: "Grab-and-go while the kids are busy.",
+      macros: { kcal: 280, protein: 18, fat: 12, carbs: 28 },
+      recipeId: null
+    },
+    {
+      date: today,
+      slot: "dinner",
+      title: "Honey garlic chicken thighs",
+      notes: "Uses chicken, rice, and broccoli already at home.",
+      macros: { kcal: 1103, protein: 45, fat: 40, carbs: 144 },
+      recipeId: HONEY_GARLIC_RECIPE_ID
+    },
+    {
+      date: tomorrow,
+      slot: "breakfast",
+      title: "Eggs and toast",
+      notes: "Simple breakfast from the fridge.",
+      macros: { kcal: 480, protein: 28, fat: 22, carbs: 40 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "lunch",
+      title: "Turkey rice bowl",
+      notes: "Leftover rice plus turkey.",
+      macros: { kcal: 640, protein: 46, fat: 16, carbs: 74 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "snack",
+      title: "Cottage cheese and berries",
+      notes: "",
+      macros: { kcal: 260, protein: 24, fat: 8, carbs: 22 },
+      recipeId: null
+    },
+    {
+      date: tomorrow,
+      slot: "dinner",
+      title: "Chicken, rice, and broccoli",
+      notes: "Keep dinner simple.",
+      macros: { kcal: 1203, protein: 45, fat: 40, carbs: 172 },
+      recipeId: null
+    }
+  ];
+  for (const meal of starter) {
+    await db.run(
+      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        uuid(),
+        meal.date,
+        meal.slot,
+        meal.title,
+        meal.notes || null,
+        meal.macros.kcal,
+        meal.macros.protein,
+        meal.macros.fat,
+        meal.macros.carbs,
+        meal.recipeId,
+        at,
+        at
+      ]
+    );
+  }
+}
+async function ensureMeals(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS meal_settings (
+      id TEXT PRIMARY KEY,
+      kcal REAL NOT NULL,
+      protein REAL NOT NULL,
+      fat REAL NOT NULL,
+      carbs REAL NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS meal_recipes (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      prep_minutes INTEGER,
+      cook_minutes INTEGER,
+      servings INTEGER,
+      ingredients TEXT NOT NULL,
+      steps TEXT NOT NULL,
+      source_url TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+    CREATE TABLE IF NOT EXISTS meal_plan_entries (
+      id TEXT PRIMARY KEY,
+      plan_date TEXT NOT NULL,
+      slot TEXT NOT NULL,
+      title TEXT NOT NULL,
+      notes TEXT,
+      kcal REAL NOT NULL DEFAULT 0,
+      protein REAL NOT NULL DEFAULT 0,
+      fat REAL NOT NULL DEFAULT 0,
+      carbs REAL NOT NULL DEFAULT 0,
+      recipe_id TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM meal_settings WHERE id = ?", ["current"]);
+  if (!settings) {
+    await db.run("INSERT INTO meal_settings (id, kcal, protein, fat, carbs, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+      "current",
+      DEFAULT_MACRO_TARGETS.kcal,
+      DEFAULT_MACRO_TARGETS.protein,
+      DEFAULT_MACRO_TARGETS.fat,
+      DEFAULT_MACRO_TARGETS.carbs,
+      nowIso(),
+      "system"
+    ]);
+  }
+  await seedStarterPlan(db);
+  await seedHolidayMeals(db);
+}
+async function seedHolidayMeals(db) {
+  const at = nowIso();
+  const recipe = await db.queryOne("SELECT id FROM meal_recipes WHERE id = ?", ["recipe-ham-bone-soup"]);
+  if (!recipe) {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        "recipe-ham-bone-soup",
+        "Ham Bone Soup (Melissa Clark / NYT Cooking)",
+        20,
+        85,
+        8,
+        jsonParam(db, [
+          { name: "Meaty ham bone" },
+          { name: "Bacon" },
+          { name: "Carrots" },
+          { name: "Celery" },
+          { name: "Yellow onion" },
+          { name: "Garlic" },
+          { name: "Green cabbage" },
+          { name: "Cooked white beans" },
+          { name: "Kale" },
+          { name: "Bay leaf and thyme" },
+          { name: "Black pepper" },
+          { name: "Olive oil" },
+          { name: "Water or broth" },
+          { name: "Crusty sourdough bread, to serve" }
+        ]),
+        jsonParam(db, [
+          "Render the bacon until crisp.",
+          "Saut\xE9 the onion, carrots, celery, and garlic.",
+          "Add the ham bone, liquid, and herbs and simmer about 1 hour, until the meat is tender.",
+          "Shred the meat off the bone.",
+          "Stir in the cabbage, cooked beans, and kale and simmer until tender.",
+          "Season to taste and serve with crusty sourdough."
+        ]),
+        null,
+        at,
+        at
+      ]
+    );
+  }
+  const meals = [
+    { id: "meal-2026-12-29", date: "2026-12-29", title: "Ham Bone Soup (Melissa Clark / NYT Cooking)", recipeId: "recipe-ham-bone-soup" },
+    { id: "meal-2026-12-30", date: "2026-12-30", title: "Pizza and Salad", recipeId: null },
+    { id: "meal-2026-12-31", date: "2026-12-31", title: "White Chicken Chili", recipeId: null },
+    { id: "meal-2027-01-01", date: "2027-01-01", title: "Spaghetti", recipeId: null }
+  ];
+  for (const meal of meals) {
+    const dinner = await db.queryOne("SELECT id FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [meal.date, "dinner"]);
+    if (dinner) {
+      await db.run("UPDATE meal_plan_entries SET title = ?, notes = ?, recipe_id = ?, updated_at = ? WHERE id = ?", [
+        meal.title,
+        "Meal Plan Automation",
+        meal.recipeId,
+        at,
+        dinner.id
+      ]);
+      continue;
+    }
+    const existing = await db.queryOne("SELECT id FROM meal_plan_entries WHERE id = ?", [meal.id]);
+    if (existing) continue;
+    await db.run(
+      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+       VALUES (?, ?, 'dinner', ?, ?, 0, 0, 0, 0, ?, ?, ?)`,
+      [meal.id, meal.date, meal.title, "Meal Plan Automation", meal.recipeId, at, at]
+    );
+  }
+}
+async function readTargets(db) {
+  await ensureMeals(db);
+  const row = await db.queryOne("SELECT * FROM meal_settings WHERE id = ?", ["current"]);
+  if (!row) return DEFAULT_MACRO_TARGETS;
+  return {
+    kcal: Number(row.kcal),
+    protein: Number(row.protein),
+    fat: Number(row.fat),
+    carbs: Number(row.carbs)
+  };
+}
+async function listRecipes(db) {
+  await ensureMeals(db);
+  const rows = await db.query("SELECT * FROM meal_recipes WHERE deleted_at IS NULL ORDER BY title ASC");
+  return rows.map(recipeFromRow);
+}
+async function recipeById(db, id) {
+  if (!id) return null;
+  const row = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [id]);
+  return row ? recipeFromRow(row) : null;
+}
+async function mealFromRow(db, row) {
+  const recipeId = row.recipe_id == null || row.recipe_id === "" ? null : String(row.recipe_id);
+  return {
+    id: String(row.id),
+    date: String(row.plan_date),
+    slot: String(row.slot),
+    title: String(row.title),
+    notes: row.notes == null || row.notes === "" ? null : String(row.notes),
+    macros: {
+      kcal: Number(row.kcal),
+      protein: Number(row.protein),
+      fat: Number(row.fat),
+      carbs: Number(row.carbs)
+    },
+    recipeId,
+    recipe: await recipeById(db, recipeId),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+async function readDayPlan(db, date) {
+  await ensureMeals(db);
+  const rows = await db.query("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND deleted_at IS NULL", [date]);
+  const meals = [];
+  for (const slot of MEAL_SLOTS) {
+    const row = rows.find((item) => String(item.slot) === slot);
+    if (row) meals.push(await mealFromRow(db, row));
+  }
+  const extras = rows.filter((row) => !isMealSlot(String(row.slot)));
+  for (const row of extras) meals.push(await mealFromRow(db, row));
+  const totals = meals.reduce((sum, meal) => addMacros(sum, meal.macros), emptyMacros());
+  const targets = await readTargets(db);
+  return {
+    date,
+    meals,
+    totals,
+    targets,
+    copyText: formatMacroFactorCopy({
+      date,
+      targets,
+      meals: meals.map((meal) => ({ slot: meal.slot, title: meal.title, macros: meal.macros })),
+      totals
+    })
+  };
+}
+async function readMealPlan(db, date = todayInPt(), upcomingDays = 2) {
+  await ensureMeals(db);
+  const days = [];
+  for (let i = 0; i <= upcomingDays; i += 1) days.push(await readDayPlan(db, addDays4(date, i)));
+  return {
+    today: date,
+    targets: await readTargets(db),
+    days,
+    recipes: await listRecipes(db)
+  };
+}
+async function auditMeal(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "meals",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+async function saveTargets(db, actor, input) {
+  const targets = parseTargets(input);
+  if (!targets) return { error: "invalid_targets" };
+  await ensureMeals(db);
+  await db.run("UPDATE meal_settings SET kcal = ?, protein = ?, fat = ?, carbs = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+    targets.kcal,
+    targets.protein,
+    targets.fat,
+    targets.carbs,
+    nowIso(),
+    actorLabel(actor),
+    "current"
+  ]);
+  await auditMeal(db, actor, "configure", "meal_targets", "current", `${actorLabel(actor)} updated MacroFactor targets`, targets);
+  return targets;
+}
+async function upsertRecipe(db, actor, input, id) {
+  await ensureMeals(db);
+  const title = cleanText4(input.title, 80);
+  const ingredients = parseIngredients(input.ingredients);
+  const steps = parseSteps(input.steps);
+  if (!title) return { error: "title_required", status: 400 };
+  if (!ingredients) return { error: "invalid_ingredients", status: 400 };
+  if (!steps) return { error: "invalid_steps", status: 400 };
+  const recipeId = id ?? (typeof input.id === "string" && input.id.trim() ? input.id.trim() : uuid());
+  const existing = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [recipeId]);
+  const at = nowIso();
+  const prep = finite(input.prepMinutes ?? input.prep_minutes);
+  const cook = finite(input.cookMinutes ?? input.cook_minutes);
+  const servings = finite(input.servings);
+  const sourceUrl = cleanText4(input.sourceUrl ?? input.source_url, 240);
+  if (existing) {
+    await db.run(
+      "UPDATE meal_recipes SET title = ?, prep_minutes = ?, cook_minutes = ?, servings = ?, ingredients = ?, steps = ?, source_url = ?, updated_at = ? WHERE id = ?",
+      [title, prep, cook, servings, jsonParam(db, ingredients), jsonParam(db, steps), sourceUrl, at, recipeId]
+    );
+    await auditMeal(db, actor, "update", "meal_recipe", recipeId, `${actorLabel(actor)} updated recipe ${title}`);
+  } else {
+    await db.run(
+      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [recipeId, title, prep, cook, servings, jsonParam(db, ingredients), jsonParam(db, steps), sourceUrl, at, at]
+    );
+    await auditMeal(db, actor, "create", "meal_recipe", recipeId, `${actorLabel(actor)} saved recipe ${title}`);
+  }
+  return recipeFromRow(await db.queryOne("SELECT * FROM meal_recipes WHERE id = ?", [recipeId]));
+}
+async function upsertMeal(db, actor, input, id) {
+  await ensureMeals(db);
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
+  const slotValue = String(input.slot ?? "");
+  if (!isMealSlot(slotValue)) return { error: "invalid_slot", status: 400 };
+  const title = cleanText4(input.title, 80);
+  if (!title) return { error: "title_required", status: 400 };
+  let recipeId = typeof input.recipeId === "string" && input.recipeId.trim() ? input.recipeId.trim() : null;
+  if (input.recipe && typeof input.recipe === "object") {
+    const saved = await upsertRecipe(db, actor, input.recipe, recipeId ?? void 0);
+    if ("error" in saved) return saved;
+    recipeId = saved.id;
+  }
+  if (recipeId) {
+    const recipe = await recipeById(db, recipeId);
+    if (!recipe) return { error: "unknown_recipe", status: 400 };
+  }
+  const macros = macrosFrom(input);
+  const notes = cleanText4(input.notes, 200);
+  const at = nowIso();
+  const existingById = id ? await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ? AND deleted_at IS NULL", [id]) : void 0;
+  const existingBySlot = await db.queryOne("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [date, slotValue]);
+  const current = existingById ?? existingBySlot;
+  if (current) {
+    await db.run(
+      "UPDATE meal_plan_entries SET plan_date = ?, slot = ?, title = ?, notes = ?, kcal = ?, protein = ?, fat = ?, carbs = ?, recipe_id = ?, updated_at = ? WHERE id = ?",
+      [date, slotValue, title, notes, macros.kcal, macros.protein, macros.fat, macros.carbs, recipeId, at, String(current.id)]
+    );
+    await auditMeal(db, actor, "update", "meal_entry", String(current.id), `${actorLabel(actor)} updated ${slotValue} on ${date}`);
+    return mealFromRow(db, await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ?", [String(current.id)]));
+  }
+  const mealId = uuid();
+  await db.run(
+    `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [mealId, date, slotValue, title, notes, macros.kcal, macros.protein, macros.fat, macros.carbs, recipeId, at, at]
+  );
+  await auditMeal(db, actor, "create", "meal_entry", mealId, `${actorLabel(actor)} added ${slotValue} on ${date}`);
+  return mealFromRow(db, await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ?", [mealId]));
+}
+async function replaceDayMeals(db, actor, input) {
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
+  if (!Array.isArray(input.meals)) return { error: "meals_required", status: 400 };
+  for (const meal of input.meals) {
+    if (!meal || typeof meal !== "object") return { error: "invalid_meal", status: 400 };
+    const saved = await upsertMeal(db, actor, { ...meal, date });
+    if ("error" in saved) return saved;
+  }
+  return readDayPlan(db, date);
+}
+function pathOf4(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+function queryOf(req) {
+  return new URL(req.url || "/", "http://local").searchParams;
+}
+async function handleMeals(req, res, db) {
+  await ensureMeals(db);
+  const url = pathOf4(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS4);
+  if (!actor) return;
+  if (url === "/api/meals" && method === "GET") {
+    const date = queryOf(req).get("date") || todayInPt();
+    json(res, 200, await readMealPlan(db, date, 6));
+    return;
+  }
+  if (url === "/api/meals" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    if (Array.isArray(body.meals)) {
+      const day = await replaceDayMeals(db, actor, body);
+      if ("error" in day) {
+        json(res, day.status, { error: day.error });
+        return;
+      }
+      json(res, 200, day);
+      return;
+    }
+    const meal = await upsertMeal(db, actor, body);
+    if ("error" in meal) {
+      json(res, meal.status, { error: meal.error });
+      return;
+    }
+    json(res, 201, meal);
+    return;
+  }
+  if (url === "/api/meals/targets" && method === "GET") {
+    json(res, 200, await readTargets(db));
+    return;
+  }
+  if (url === "/api/meals/targets" && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await saveTargets(db, actor, body.targets ?? body);
+    if ("error" in saved) {
+      json(res, 400, saved);
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  if (url === "/api/meals/recipes" && method === "GET") {
+    json(res, 200, await listRecipes(db));
+    return;
+  }
+  if (url === "/api/meals/recipes" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertRecipe(db, actor, body);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 201, saved);
+    return;
+  }
+  const recipeMatch = url.match(/^\/api\/meals\/recipes\/([^/]+)$/);
+  if (recipeMatch && method === "GET") {
+    const recipe = await recipeById(db, recipeMatch[1]);
+    if (!recipe) json(res, 404, { error: "not_found" });
+    else json(res, 200, recipe);
+    return;
+  }
+  if (recipeMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertRecipe(db, actor, body, recipeMatch[1]);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  const mealMatch = url.match(/^\/api\/meals\/([^/]+)$/);
+  if (mealMatch && (method === "PATCH" || method === "PUT")) {
+    const body = parseJsonBody(raw);
+    if (!body) {
+      json(res, 400, { error: "invalid_json" });
+      return;
+    }
+    const saved = await upsertMeal(db, actor, body, mealMatch[1]);
+    if ("error" in saved) {
+      json(res, saved.status, { error: saved.error });
+      return;
+    }
+    json(res, 200, saved);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+var BOT_WRITERS4, HONEY_GARLIC_RECIPE_ID;
+var init_meals = __esm({
+  "backend/src/meals.ts"() {
+    init_meal_plan();
+    init_audit();
+    init_auth();
+    init_db();
+    init_module_auth();
+    init_util();
+    BOT_WRITERS4 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
+    HONEY_GARLIC_RECIPE_ID = "recipe-honey-garlic-chicken";
+  }
+});
+
+// backend/src/trips.ts
+function cleanText5(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function money2(value) {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
+}
+function addDays5(isoDate, days) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
+}
+function weekday(isoDate) {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+function ambitionFromRow(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    kind: String(row.kind),
+    notes: String(row.notes ?? ""),
+    targetCostUsd: row.target_cost_usd == null ? null : Number(row.target_cost_usd)
+  };
+}
+function itemFromRow2(row) {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    status: String(row.status),
+    startDate: row.start_date == null ? null : String(row.start_date),
+    endDate: row.end_date == null ? null : String(row.end_date),
+    costUsd: Number(row.cost_usd ?? 0),
+    ambitionId: row.ambition_id == null ? null : String(row.ambition_id),
+    calendarSyncStatus: String(row.calendar_sync_status ?? "not_started"),
+    notes: String(row.notes ?? ""),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at)
+  };
+}
+function suggestionFromRow(row, ambitions) {
+  const ambitionId = row.ambition_id == null ? null : String(row.ambition_id);
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    estimatedCostUsd: Number(row.estimated_cost_usd ?? 0),
+    startDate: String(row.start_date),
+    endDate: String(row.end_date),
+    windowLabel: String(row.window_label ?? ""),
+    ambitionId,
+    ambitionTitle: ambitions.find((item) => item.id === ambitionId)?.title ?? null,
+    availability: String(row.availability ?? "open"),
+    status: String(row.status ?? "queued"),
+    notes: String(row.notes ?? "")
+  };
+}
+async function audit4(db, actor, action, entityType, entityId, summary, after) {
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action,
+    entityType,
+    entityId,
+    moduleSlot: "vacation",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after,
+    summary
+  });
+}
+function overlaps(start, end, otherStart, otherEnd) {
+  if (!otherStart || !otherEnd) return false;
+  return start <= otherEnd && end >= otherStart;
+}
+function openWindows(today, horizonEnd, booked) {
+  const windows = [];
+  for (let cursor = today; cursor <= horizonEnd; cursor = addDays5(cursor, 1)) {
+    if (weekday(cursor) !== 6) continue;
+    const end = addDays5(cursor, 1);
+    if (end > horizonEnd) continue;
+    const conflict = booked.some((item) => (item.status === "booked" || item.status === "in_works") && overlaps(cursor, end, item.startDate, item.endDate));
+    if (conflict) continue;
+    const shiftAware = !isShiftDay(cursor) && !isShiftDay(end);
+    if (!shiftAware) continue;
+    windows.push({
+      startDate: cursor,
+      endDate: end,
+      label: `${cursor} to ${end} \xB7 open weekend`,
+      shiftAware: true
+    });
+  }
+  return windows;
+}
+async function financeTravel(db) {
+  const snapshot = await readFinance(db);
+  const travel = snapshot.groups.flatMap((group) => group.categories).find((category2) => category2.name === "Travel & Vacation");
+  return {
+    financeTravelPlanUsd: travel?.plan ?? 0,
+    financeTravelSpentUsd: travel?.actual ?? 0,
+    financeTravelRemainingUsd: travel?.remaining ?? 0,
+    financeMonth: snapshot.month
+  };
+}
+async function ensureTrips(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS trip_settings (
+      id TEXT PRIMARY KEY,
+      ambitions_year INTEGER NOT NULL,
+      annual_budget_usd REAL NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+    CREATE TABLE IF NOT EXISTS trip_ambitions (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      notes TEXT,
+      target_cost_usd REAL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS trip_items (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      status TEXT NOT NULL,
+      start_date TEXT,
+      end_date TEXT,
+      cost_usd REAL NOT NULL,
+      ambition_id TEXT,
+      calendar_sync_status TEXT NOT NULL,
+      notes TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS trip_suggestions (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      estimated_cost_usd REAL NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT NOT NULL,
+      window_label TEXT,
+      ambition_id TEXT,
+      availability TEXT NOT NULL,
+      status TEXT NOT NULL,
+      notes TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+  const settings = await db.queryOne("SELECT id FROM trip_settings WHERE id = ?", ["current"]);
+  const at = nowIso();
+  if (!settings) {
+    await db.run("INSERT INTO trip_settings (id, ambitions_year, annual_budget_usd, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)", [
+      "current",
+      2026,
+      8640,
+      at,
+      "system"
+    ]);
+  }
+  const ambitionCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_ambitions");
+  if (!ambitionCount || Number(ambitionCount.n) === 0) {
+    const ambitions = [
+      { title: "Spring family trip", kind: "family_trip", notes: "A few days away together.", cost: 1800 },
+      { title: "Monthly date night", kind: "date_night", notes: "Keep one easy night on the calendar.", cost: 120 },
+      { title: "Bucket-list day trip", kind: "bucket_list", notes: "One bigger experience this year.", cost: 400 }
+    ];
+    for (const ambition of ambitions) {
+      await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+        uuid(),
+        ambition.title,
+        ambition.kind,
+        ambition.notes,
+        ambition.cost,
+        at,
+        at
+      ]);
+    }
+  }
+  const itemCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_items");
+  if (!itemCount || Number(itemCount.n) === 0) {
+    const today = todayInPt();
+    await db.run(
+      `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+       VALUES (?, ?, 'booked', ?, ?, ?, NULL, 'synced', ?, ?, ?)`,
+      [uuid(), "Neighborhood lights walk", addDays5(today, 4), addDays5(today, 4), 0, "Already on the family calendar.", at, at]
+    );
+    await db.run(
+      `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+       VALUES (?, ?, 'in_works', ?, ?, ?, NULL, 'queued_for_calendar', ?, ?, ?)`,
+      [uuid(), "January date night", "2027-01-16", "2027-01-16", 90, "Holding the evening while Bruce is off shift.", at, at]
+    );
+  }
+  const suggestionCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_suggestions");
+  if (!suggestionCount || Number(suggestionCount.n) === 0) {
+    const ambitions = (await db.query("SELECT * FROM trip_ambitions")).map(ambitionFromRow);
+    const family = ambitions.find((item) => item.kind === "family_trip");
+    const dateNight = ambitions.find((item) => item.kind === "date_night");
+    await db.run(
+      `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', 'queued', ?, ?, ?)`,
+      [uuid(), "Coast weekend", 640, "2027-03-13", "2027-03-14", "Open March weekend", family?.id ?? null, "Fits the spring family trip ambition and remaining budget.", at, at]
+    );
+    await db.run(
+      `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', 'queued', ?, ?, ?)`,
+      [uuid(), "Sunday brunch date", 80, "2027-02-07", "2027-02-07", "Open Sunday after shift recovery", dateNight?.id ?? null, "Low-cost date night that stays inside the travel budget.", at, at]
+    );
+  }
+}
+async function readTrips(db) {
+  await ensureTrips(db);
+  const today = todayInPt();
+  const horizonEnd = addMonths(today, 6);
+  const settings = await db.queryOne("SELECT * FROM trip_settings WHERE id = ?", ["current"]);
+  const ambitions = (await db.query("SELECT * FROM trip_ambitions ORDER BY title ASC")).map(ambitionFromRow);
+  const items = (await db.query("SELECT * FROM trip_items ORDER BY start_date ASC")).map(itemFromRow2);
+  const suggestions = (await db.query("SELECT * FROM trip_suggestions WHERE status = 'queued' ORDER BY start_date ASC")).map((row) => suggestionFromRow(row, ambitions));
+  const active = items.filter((item) => item.status === "booked" || item.status === "in_works");
+  const windows = openWindows(today, horizonEnd, items);
+  const timeline = [];
+  for (let i = 0; i < 6; i += 1) {
+    const monthDate = addMonths(`${today.slice(0, 7)}-01`, i);
+    const month = monthDate.slice(0, 7);
+    timeline.push({
+      month,
+      label: monthLabel(monthDate),
+      items: active.filter((item) => (item.startDate ?? "").startsWith(month)),
+      openWindows: windows.filter((window) => window.startDate.startsWith(month)).slice(0, 3)
+    });
+  }
+  const finance = await financeTravel(db);
+  const committedUsd = active.reduce((sum, item) => sum + item.costUsd, 0);
+  const budget = {
+    ...budgetMath({
+      annualBudgetUsd: Number(settings?.annual_budget_usd ?? 8640),
+      committedUsd,
+      spentUsd: finance.financeTravelSpentUsd
+    }),
+    ...finance
+  };
+  const horizonStatus = items.some((item) => item.status === "booked") ? "booked" : items.some((item) => item.status === "in_works") ? "in_works" : "open";
+  return {
+    today,
+    horizonEnd,
+    horizonStatus,
+    timeline,
+    ambitions,
+    ambitionsYear: Number(settings?.ambitions_year ?? 2026),
+    budget,
+    booked: active,
+    suggestions
+  };
+}
+async function saveAmbitions(db, actor, input) {
+  await ensureTrips(db);
+  if (typeof input.annualBudgetUsd === "number" || typeof input.ambitionsYear === "number") {
+    const current = await db.queryOne("SELECT * FROM trip_settings WHERE id = ?", ["current"]);
+    await db.run("UPDATE trip_settings SET ambitions_year = ?, annual_budget_usd = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+      typeof input.ambitionsYear === "number" ? input.ambitionsYear : Number(current?.ambitions_year ?? 2026),
+      typeof input.annualBudgetUsd === "number" ? input.annualBudgetUsd : Number(current?.annual_budget_usd ?? 8640),
+      nowIso(),
+      actorLabel(actor),
+      "current"
+    ]);
+  }
+  if (Array.isArray(input.ambitions)) {
+    await db.run("DELETE FROM trip_ambitions");
+    const at = nowIso();
+    for (const raw of input.ambitions) {
+      if (!raw || typeof raw !== "object") continue;
+      const row = raw;
+      const title = cleanText5(row.title, 80);
+      if (!title) continue;
+      await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+        cleanText5(row.id, 40) || uuid(),
+        title,
+        cleanText5(row.kind, 40) || "experience",
+        cleanText5(row.notes, 240),
+        money2(row.targetCostUsd),
+        at,
+        at
+      ]);
+    }
+  }
+  await audit4(db, actor, "configure", "trip_settings", "current", `${actorLabel(actor)} updated yearly trip ambitions and budget`);
+  return readTrips(db);
+}
+async function createSuggestion(db, actor, input) {
+  await ensureTrips(db);
+  const title = cleanText5(input.title, 80);
+  const startDate = cleanText5(input.startDate, 10);
+  const endDate = cleanText5(input.endDate, 10) || startDate;
+  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: "title_and_date_required" };
+  const id = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)`,
+    [
+      id,
+      title,
+      money2(input.estimatedCostUsd ?? input.costUsd) ?? 0,
+      startDate,
+      endDate,
+      cleanText5(input.windowLabel, 80) || `${startDate} window`,
+      cleanText5(input.ambitionId, 40) || null,
+      cleanText5(input.availability, 20) || "open",
+      cleanText5(input.notes, 240),
+      at,
+      at
+    ]
+  );
+  const state = await readTrips(db);
+  const suggestion = state.suggestions.find((item) => item.id === id) ?? suggestionFromRow(await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]), state.ambitions);
+  await audit4(db, actor, "create", "trip_suggestion", id, `${actorLabel(actor)} queued trip suggestion ${title}`, suggestion);
+  return suggestion;
+}
+async function bookSuggestion(db, actor, id) {
+  await ensureTrips(db);
+  const row = await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]);
+  if (!row) return { error: "not_found", status: 404 };
+  if (String(row.status) !== "queued") return { error: "not_queued", status: 409 };
+  const itemId = uuid();
+  const at = nowIso();
+  await db.run(
+    `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
+     VALUES (?, ?, 'booked', ?, ?, ?, ?, 'queued_for_calendar', ?, ?, ?)`,
+    [itemId, String(row.title), String(row.start_date), String(row.end_date), Number(row.estimated_cost_usd ?? 0), row.ambition_id == null ? null : String(row.ambition_id), String(row.notes ?? ""), at, at]
+  );
+  await db.run("UPDATE trip_suggestions SET status = 'approved', updated_at = ? WHERE id = ?", [at, id]);
+  await ingestEvent(db, {
+    type: "trip.booked",
+    payload: {
+      tripId: itemId,
+      title: String(row.title),
+      startDate: String(row.start_date),
+      endDate: String(row.end_date),
+      costUsd: Number(row.estimated_cost_usd ?? 0),
+      calendar: "shared_family"
+    },
+    moduleSlot: "vacation",
+    tags: ["trip"],
+    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor
+  });
+  const item = itemFromRow2(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [itemId]));
+  await audit4(db, actor, "approve", "trip_item", itemId, `${actorLabel(actor)} approved and booked ${item.title}`, item);
+  return item;
+}
+async function confirmCalendar(db, actor, id, status) {
+  const current = await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]);
+  if (!current) return { error: "not_found", status: 404 };
+  await db.run("UPDATE trip_items SET calendar_sync_status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
+  const item = itemFromRow2(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]));
+  await audit4(db, actor, "update", "trip_item", id, `${actorLabel(actor)} updated calendar sync for ${item.title}`, item);
+  return item;
+}
+function pathOf5(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleTrips(req, res, db) {
+  await ensureTrips(db);
+  const url = pathOf5(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS5);
+  if (!actor) return;
+  if ((url === "/api/trips" || url === "/api/vacation") && method === "GET") {
+    json(res, 200, await readTrips(db));
+    return;
+  }
+  if ((url === "/api/trips/ambitions" || url === "/api/trips/budget") && method === "GET") {
+    const state = await readTrips(db);
+    json(res, 200, { ambitionsYear: state.ambitionsYear, ambitions: state.ambitions, budget: state.budget });
+    return;
+  }
+  if ((url === "/api/trips/ambitions" || url === "/api/trips/budget") && (method === "PUT" || method === "PATCH" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    json(res, 200, await saveAmbitions(db, actor, body));
+    return;
+  }
+  if (url === "/api/trips/availability" && method === "GET") {
+    const state = await readTrips(db);
+    json(res, 200, { today: state.today, horizonEnd: state.horizonEnd, timeline: state.timeline, horizonStatus: state.horizonStatus });
+    return;
+  }
+  if (url === "/api/trips/suggestions" && method === "GET") {
+    json(res, 200, (await readTrips(db)).suggestions);
+    return;
+  }
+  if (url === "/api/trips/suggestions" && method === "POST") {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const created = await createSuggestion(db, actor, body);
+    if ("error" in created) return json(res, 400, created);
+    json(res, 201, created);
+    return;
+  }
+  const bookMatch = url.match(/^\/api\/trips\/suggestions\/([^/]+)\/book$/);
+  if (bookMatch && method === "POST") {
+    const booked = await bookSuggestion(db, actor, bookMatch[1]);
+    if ("error" in booked) return json(res, booked.status, { error: booked.error });
+    json(res, 200, booked);
+    return;
+  }
+  const calendarMatch = url.match(/^\/api\/trips\/items\/([^/]+)\/calendar$/);
+  if (calendarMatch && method === "POST") {
+    const body = parseJsonBody(raw) ?? {};
+    const status = body.status === "synced" || body.status === "failed" || body.status === "queued_for_calendar" ? body.status : "synced";
+    const updated = await confirmCalendar(db, actor, calendarMatch[1], status);
+    if ("error" in updated) return json(res, updated.status, { error: updated.error });
+    json(res, 200, updated);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+var BOT_WRITERS5;
+var init_trips2 = __esm({
+  "backend/src/trips.ts"() {
+    init_trips();
+    init_audit();
+    init_auth();
+    init_finance();
+    init_hub();
+    init_module_auth();
+    init_util();
+    BOT_WRITERS5 = /* @__PURE__ */ new Set(["vacation-planner", "chief-bot", "summer-boss-bot", "cal"]);
+  }
+});
+
+// backend/src/family-calendar.ts
+function cleanText6(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+function dateOf3(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+function rangeOf(value) {
+  return value === "tomorrow" || value === "next3" || value === "week" || value === "horizon" ? value : "today";
+}
+async function ensureFamilyCalendar(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS calendar_events (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      start_date TEXT NOT NULL,
+      end_date TEXT,
+      start_time TEXT,
+      end_time TEXT,
+      notes TEXT,
+      source TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS calendar_shifts (
+      id TEXT PRIMARY KEY,
+      shift_date TEXT NOT NULL,
+      label TEXT NOT NULL,
+      start_time TEXT,
+      end_time TEXT,
+      updated_at TEXT NOT NULL
+    );
+  `);
+}
+function timeLabel(start, end) {
+  if (!start && !end) return null;
+  if (start && end) return `${start}\u2013${end}`;
+  return start || end;
+}
+async function readFamilyCalendar(db, range = "today") {
+  await ensureFamilyCalendar(db);
+  const today = todayInPt();
+  const dates = rangeDates(today, range);
+  const items = [];
+  const events = await db.query("SELECT * FROM calendar_events ORDER BY start_date ASC, start_time ASC");
+  for (const row of events) {
+    const start = String(row.start_date);
+    const end = row.end_date == null ? start : String(row.end_date);
+    if (!overlapsRange(start, end, dates)) continue;
+    items.push({
+      id: `event:${row.id}`,
+      date: dates.find((date) => date >= start && date <= end) ?? start,
+      endDate: end,
+      timeLabel: timeLabel(row.start_time == null ? null : String(row.start_time), row.end_time == null ? null : String(row.end_time)),
+      title: String(row.title),
+      category: "calendar",
+      detail: String(row.notes ?? "Google Calendar")
+    });
+  }
+  const syncedShifts = await db.query("SELECT * FROM calendar_shifts ORDER BY shift_date ASC");
+  const shiftDates = new Set(syncedShifts.map((row) => String(row.shift_date)));
+  for (const row of syncedShifts) {
+    const date = String(row.shift_date);
+    if (!dates.includes(date)) continue;
+    items.push({
+      id: `shift:${row.id}`,
+      date,
+      endDate: date,
+      timeLabel: timeLabel(row.start_time == null ? null : String(row.start_time), row.end_time == null ? null : String(row.end_time)),
+      title: String(row.label),
+      category: "shift",
+      detail: "Bruce shift"
+    });
+  }
+  if (syncedShifts.length === 0) {
+    for (const date of dates) {
+      if (!isShiftDay(date)) continue;
+      items.push({
+        id: `shift-pattern:${date}`,
+        date,
+        endDate: date,
+        timeLabel: "24-hour shift",
+        title: "Bruce 24-hour shift",
+        category: "shift",
+        detail: "Shift pattern until bots sync live blocks"
+      });
+    }
+  } else {
+    void shiftDates;
+  }
+  const meals = await readMealPlan(db, today, 6);
+  for (const day of meals.days) {
+    if (!dates.includes(day.date)) continue;
+    for (const meal of day.meals) {
+      items.push({
+        id: `meal:${meal.id}`,
+        date: day.date,
+        endDate: day.date,
+        timeLabel: meal.slot,
+        title: meal.title,
+        category: "meal",
+        detail: "Meal plan"
+      });
+    }
+  }
+  const maintenance = await readTodosMaintenance(db);
+  for (const todo of maintenance.todos) {
+    if (todo.status === "done" || todo.maintenanceBadge || !todo.dueDate) continue;
+    if (todo.snoozedUntil && todo.snoozedUntil > today) continue;
+    const overdue = todo.dueDate < today;
+    if (!dates.includes(todo.dueDate) && !(dates.includes(today) && overdue)) continue;
+    items.push({
+      id: `todo:${todo.id}`,
+      date: overdue ? today : todo.dueDate,
+      endDate: overdue ? today : todo.dueDate,
+      timeLabel: null,
+      title: todo.title,
+      category: "todo",
+      detail: overdue ? `Overdue to-do \xB7 was due ${todo.dueDate}` : `To-do \xB7 ${todo.ownerId}`
+    });
+  }
+  for (const item of maintenance.maintenance) {
+    if (item.status !== "active" || !dates.includes(item.nextDueDate)) continue;
+    items.push({
+      id: `maintenance:${item.id}`,
+      date: item.nextDueDate,
+      endDate: item.nextDueDate,
+      timeLabel: null,
+      title: `${item.assetName}: ${item.task}`,
+      category: "maintenance",
+      detail: `Due maintenance \xB7 ${item.assignedTo}`
+    });
+  }
+  const health = await readHealthcare(db);
+  const showOverdue = dates.includes(today);
+  for (const visit of health.visits) {
+    if (!visit.nextDueDate) continue;
+    const overdue = visit.nextDueDate < today;
+    if (!dates.includes(visit.nextDueDate) && !(showOverdue && overdue)) continue;
+    items.push({
+      id: `healthcare:${visit.id}`,
+      date: overdue ? today : visit.nextDueDate,
+      endDate: overdue ? today : visit.nextDueDate,
+      timeLabel: null,
+      title: `${visit.personName}: ${visit.title}`,
+      category: "healthcare",
+      detail: overdue ? `Overdue healthcare \xB7 was due ${visit.nextDueDate}` : "Healthcare appointment"
+    });
+  }
+  for (const vaccine of health.vaccines) {
+    if (vaccine.status === "completed" || !vaccine.plannedTargetDate) continue;
+    const overdue = vaccine.plannedTargetDate < today;
+    if (!dates.includes(vaccine.plannedTargetDate) && !(showOverdue && overdue)) continue;
+    items.push({
+      id: `vaccine:${vaccine.id}`,
+      date: overdue ? today : vaccine.plannedTargetDate,
+      endDate: overdue ? today : vaccine.plannedTargetDate,
+      timeLabel: null,
+      title: `${vaccine.personName}: ${vaccine.vaccine}`,
+      category: "healthcare",
+      detail: overdue ? `Overdue vaccine \xB7 was due ${vaccine.plannedTargetDate}` : "Planned vaccine dose"
+    });
+  }
+  const trips = await readTrips(db);
+  for (const trip of trips.booked) {
+    if (!overlapsRange(trip.startDate, trip.endDate, dates)) continue;
+    items.push({
+      id: `trip:${trip.id}`,
+      date: dates.find((date) => trip.startDate && trip.endDate && date >= trip.startDate && date <= trip.endDate) ?? trip.startDate ?? dates[0],
+      endDate: trip.endDate,
+      timeLabel: null,
+      title: trip.title,
+      category: "trip",
+      detail: trip.status === "booked" ? "Booked trip" : "Trip in the works"
+    });
+  }
+  const rank = { shift: 0, calendar: 1, meal: 2, todo: 3, maintenance: 4, trip: 5, healthcare: 6 };
+  const seen = /* @__PURE__ */ new Set();
+  const unique = items.filter((item) => {
+    const key = `${item.date}|${item.timeLabel ?? ""}|${item.title}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  unique.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? "").localeCompare(b.timeLabel ?? "") || a.title.localeCompare(b.title));
+  const focusDate = dates[0] ?? today;
+  return {
+    today,
+    range,
+    dates,
+    googleUrl: range === "week" ? googleCalendarWeekUrl(focusDate) : googleCalendarDayUrl(focusDate),
+    syncLabel: events.length === 0 ? "Google Calendar cache awaiting Boss Bot or Chief Bot sync" : null,
+    items: unique
+  };
+}
+async function syncCalendarEvents(db, actor, input) {
+  await ensureFamilyCalendar(db);
+  const events = Array.isArray(input.events) ? input.events : [];
+  if (input.replace === true) await db.run("DELETE FROM calendar_events");
+  const at = nowIso();
+  for (const raw of events) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw;
+    const title = cleanText6(row.title, 120);
+    const startDate = dateOf3(row.startDate ?? row.date);
+    if (!title || !startDate) continue;
+    const id = cleanText6(row.id, 80) || uuid();
+    const existing = await db.queryOne("SELECT id FROM calendar_events WHERE id = ?", [id]);
+    const values = [
+      title,
+      startDate,
+      dateOf3(row.endDate) ?? startDate,
+      cleanText6(row.startTime, 16) || null,
+      cleanText6(row.endTime, 16) || null,
+      cleanText6(row.notes, 240),
+      "google",
+      at,
+      id
+    ];
+    if (existing) {
+      await db.run(
+        "UPDATE calendar_events SET title = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?, notes = ?, source = ?, updated_at = ? WHERE id = ?",
+        values
+      );
+    } else {
+      await db.run(
+        "INSERT INTO calendar_events (title, start_date, end_date, start_time, end_time, notes, source, updated_at, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        values
+      );
+    }
+  }
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "update",
+    entityType: "calendar_cache",
+    entityId: "events",
+    via: actor.kind === "bot" ? "bot" : "web",
+    summary: `${actorLabel(actor)} synced Google Calendar events`
+  });
+  return readFamilyCalendar(db, rangeOf(typeof input.range === "string" ? input.range : null));
+}
+async function syncCalendarShifts(db, actor, input) {
+  await ensureFamilyCalendar(db);
+  const shifts = Array.isArray(input.shifts) ? input.shifts : [];
+  if (input.replace === true) await db.run("DELETE FROM calendar_shifts");
+  const at = nowIso();
+  for (const raw of shifts) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw;
+    const date = dateOf3(row.date ?? row.shiftDate);
+    if (!date) continue;
+    const id = cleanText6(row.id, 80) || `shift-${date}`;
+    const existing = await db.queryOne("SELECT id FROM calendar_shifts WHERE id = ?", [id]);
+    const values = [date, cleanText6(row.label, 80) || "Bruce 24-hour shift", cleanText6(row.startTime, 16) || null, cleanText6(row.endTime, 16) || null, at, id];
+    if (existing) {
+      await db.run("UPDATE calendar_shifts SET shift_date = ?, label = ?, start_time = ?, end_time = ?, updated_at = ? WHERE id = ?", values);
+    } else {
+      await db.run("INSERT INTO calendar_shifts (shift_date, label, start_time, end_time, updated_at, id) VALUES (?, ?, ?, ?, ?, ?)", values);
+    }
+  }
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "update",
+    entityType: "calendar_cache",
+    entityId: "shifts",
+    via: actor.kind === "bot" ? "bot" : "web",
+    summary: `${actorLabel(actor)} synced Bruce shift blocks`
+  });
+  return readFamilyCalendar(db, rangeOf(typeof input.range === "string" ? input.range : null));
+}
+function pathOf6(req) {
+  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
+}
+async function handleFamilyCalendar(req, res, db) {
+  await ensureFamilyCalendar(db);
+  const url = pathOf6(req).replace(/^\/api\/v1/, "/api");
+  const method = req.method || "GET";
+  const raw = method === "GET" ? "" : await readModuleBody(req);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS6);
+  if (!actor) return;
+  const query = new URL(req.url || "/", "http://local").searchParams;
+  if (url === "/api/calendar" && method === "GET") {
+    json(res, 200, await readFamilyCalendar(db, rangeOf(query.get("range"))));
+    return;
+  }
+  if ((url === "/api/calendar/events" || url === "/api/calendar/sync" || url === "/api/sync/calendar") && (method === "PUT" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const synced = await syncCalendarEvents(db, actor, body);
+    const { bumpLiveUpdated: bumpLiveUpdated2 } = await Promise.resolve().then(() => (init_live_snapshot2(), live_snapshot_exports));
+    await bumpLiveUpdated2(db);
+    json(res, 200, synced);
+    return;
+  }
+  if (url === "/api/calendar/shifts" && (method === "PUT" || method === "POST")) {
+    const body = parseJsonBody(raw);
+    if (!body) return json(res, 400, { error: "invalid_json" });
+    const synced = await syncCalendarShifts(db, actor, body);
+    const { bumpLiveUpdated: bumpLiveUpdated2 } = await Promise.resolve().then(() => (init_live_snapshot2(), live_snapshot_exports));
+    await bumpLiveUpdated2(db);
+    json(res, 200, synced);
+    return;
+  }
+  json(res, 404, { error: "not_found" });
+}
+var BOT_WRITERS6;
+var init_family_calendar2 = __esm({
+  "backend/src/family-calendar.ts"() {
+    init_family_calendar();
+    init_trips();
+    init_audit();
+    init_auth();
+    init_healthcare2();
+    init_maintenance2();
+    init_meals();
+    init_module_auth();
+    init_trips2();
+    init_util();
+    BOT_WRITERS6 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal"]);
+  }
+});
+
+// backend/src/live-snapshot.ts
+var live_snapshot_exports = {};
+__export(live_snapshot_exports, {
+  applyLiveSnapshot: () => applyLiveSnapshot,
+  bumpLiveUpdated: () => bumpLiveUpdated,
+  ensureLiveSnapshot: () => ensureLiveSnapshot,
+  handleLiveStatus: () => handleLiveStatus,
+  readLiveSnapshotFile: () => readLiveSnapshotFile,
+  readLiveStatus: () => readLiveStatus
+});
+function readLiveSnapshotFile() {
+  return SNAPSHOT;
+}
+async function ensureLiveSnapshot(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS live_snapshot_state (
+      id TEXT PRIMARY KEY,
+      file_updated_at TEXT NOT NULL,
+      display_updated_at TEXT NOT NULL,
+      goals TEXT NOT NULL,
+      applied_at TEXT NOT NULL
+    );
+  `);
+}
+async function writeState(db, fileUpdatedAt, displayUpdatedAt, goals) {
+  const existing = await db.queryOne("SELECT id FROM live_snapshot_state WHERE id = ?", ["current"]);
+  const at = nowIso();
+  if (existing) {
+    await db.run(
+      "UPDATE live_snapshot_state SET file_updated_at = ?, display_updated_at = ?, goals = ?, applied_at = ? WHERE id = ?",
+      [fileUpdatedAt, displayUpdatedAt, jsonParam(db, goals), at, "current"]
+    );
+    return;
+  }
+  await db.run(
+    "INSERT INTO live_snapshot_state (id, file_updated_at, display_updated_at, goals, applied_at) VALUES (?, ?, ?, ?, ?)",
+    ["current", fileUpdatedAt, displayUpdatedAt, jsonParam(db, goals), at]
+  );
+}
+async function applyCalendar(db, snapshot) {
+  await ensureFamilyCalendar(db);
+  const at = nowIso();
+  for (const event of snapshot.calendar.events) {
+    const existing = await db.queryOne("SELECT id FROM calendar_events WHERE id = ?", [event.id]);
+    const values = [event.title, event.date, event.date, event.startTime, event.endTime, event.notes ?? "", "snapshot", at, event.id];
+    if (existing) {
+      await db.run(
+        "UPDATE calendar_events SET title = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?, notes = ?, source = ?, updated_at = ? WHERE id = ?",
+        values
+      );
+    } else {
+      await db.run(
+        "INSERT INTO calendar_events (title, start_date, end_date, start_time, end_time, notes, source, updated_at, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        values
+      );
+    }
+  }
+  for (const shift of snapshot.calendar.shifts) {
+    const existing = await db.queryOne("SELECT id FROM calendar_shifts WHERE id = ?", [shift.id]);
+    const values = [shift.date, shift.label, shift.startTime, shift.endTime, at, shift.id];
+    if (existing) {
+      await db.run("UPDATE calendar_shifts SET shift_date = ?, label = ?, start_time = ?, end_time = ?, updated_at = ? WHERE id = ?", values);
+    } else {
+      await db.run("INSERT INTO calendar_shifts (shift_date, label, start_time, end_time, updated_at, id) VALUES (?, ?, ?, ?, ?, ?)", values);
+    }
+  }
+}
+async function applyMeals(db, snapshot) {
+  await ensureMeals(db);
+  const at = nowIso();
+  for (const recipe of snapshot.meals.recipes) {
+    const existing = await db.queryOne("SELECT id FROM meal_recipes WHERE id = ?", [recipe.id]);
+    const values = [
+      recipe.title,
+      recipe.prepMinutes,
+      recipe.cookMinutes,
+      recipe.servings,
+      jsonParam(db, recipe.ingredients),
+      jsonParam(db, recipe.steps),
+      recipe.sourceUrl,
+      at,
+      recipe.id
+    ];
+    if (existing) {
+      await db.run(
+        "UPDATE meal_recipes SET title = ?, prep_minutes = ?, cook_minutes = ?, servings = ?, ingredients = ?, steps = ?, source_url = ?, updated_at = ? WHERE id = ?",
+        values
+      );
+    } else {
+      await db.run(
+        `INSERT INTO meal_recipes (title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at, id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [recipe.title, recipe.prepMinutes, recipe.cookMinutes, recipe.servings, jsonParam(db, recipe.ingredients), jsonParam(db, recipe.steps), recipe.sourceUrl, at, at, recipe.id]
+      );
+    }
+  }
+  for (const meal of snapshot.meals.entries) {
+    const existing = await db.queryOne("SELECT id FROM meal_plan_entries WHERE id = ?", [meal.id]);
+    if (existing) {
+      await db.run(
+        "UPDATE meal_plan_entries SET plan_date = ?, slot = ?, title = ?, notes = ?, recipe_id = ?, updated_at = ?, deleted_at = NULL WHERE id = ?",
+        [meal.date, meal.slot, meal.title, meal.notes, meal.recipeId, at, meal.id]
+      );
+      continue;
+    }
+    const dinner = await db.queryOne(
+      "SELECT id FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL",
+      [meal.date, meal.slot]
+    );
+    if (dinner) {
+      await db.run("UPDATE meal_plan_entries SET title = ?, notes = ?, recipe_id = ?, updated_at = ? WHERE id = ?", [
+        meal.title,
+        meal.notes,
+        meal.recipeId,
+        at,
+        dinner.id
+      ]);
+      continue;
+    }
+    await db.run(
+      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, 0, 0, 0, 0, ?, ?, ?)`,
+      [meal.id, meal.date, meal.slot, meal.title, meal.notes, meal.recipeId, at, at]
+    );
+  }
+}
+async function applyMoney(db, snapshot) {
+  await ensureFinance(db);
+  const parsed = parseFinanceSnapshot(snapshot.money);
+  if (!parsed) return;
+  const next = {
+    ...parsed,
+    accounts: snapshot.money.accounts,
+    updatedAt: snapshot.updatedAt,
+    updatedBy: "snapshot"
+  };
+  await db.run("UPDATE finance_snapshots SET month = ?, payload = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+    next.month,
+    jsonParam(db, next),
+    next.updatedAt,
+    next.updatedBy,
+    "current"
+  ]);
+}
+async function applyLiveSnapshot(db, snapshot = SNAPSHOT) {
+  await ensureLiveSnapshot(db);
+  const current = await db.queryOne("SELECT file_updated_at FROM live_snapshot_state WHERE id = ?", ["current"]);
+  if (current && current.file_updated_at >= snapshot.updatedAt) return false;
+  await applyCalendar(db, snapshot);
+  await applyMeals(db, snapshot);
+  await applyMoney(db, snapshot);
+  await writeState(db, snapshot.updatedAt, snapshot.updatedAt, snapshot.money.goals ?? []);
+  return true;
+}
+async function bumpLiveUpdated(db) {
+  await ensureLiveSnapshot(db);
+  const current = await db.queryOne("SELECT file_updated_at, goals FROM live_snapshot_state WHERE id = ?", ["current"]);
+  const at = nowIso();
+  if (!current) {
+    await writeState(db, SNAPSHOT.updatedAt, at, SNAPSHOT.money.goals ?? []);
+    return;
+  }
+  await db.run("UPDATE live_snapshot_state SET display_updated_at = ?, applied_at = ? WHERE id = ?", [at, at, "current"]);
+}
+async function readLiveStatus(db) {
+  await applyLiveSnapshot(db);
+  const row = await db.queryOne("SELECT display_updated_at, goals FROM live_snapshot_state WHERE id = ?", ["current"]);
+  return {
+    updatedAt: row?.display_updated_at ?? SNAPSHOT.updatedAt,
+    goals: parseJson(row?.goals, SNAPSHOT.money.goals ?? [])
+  };
+}
+async function handleLiveStatus(req, res, db) {
+  const person = await requireMember(req, res);
+  if (!person) return;
+  json(res, 200, await readLiveStatus(db));
+}
+var SNAPSHOT;
+var init_live_snapshot2 = __esm({
+  "backend/src/live-snapshot.ts"() {
+    init_live_snapshot();
+    init_auth();
+    init_db();
+    init_family_calendar2();
+    init_finance();
+    init_meals();
+    init_util();
+    SNAPSHOT = live_snapshot_default;
+  }
+});
+
+// backend/src/finance.ts
+function finite2(value) {
+  return typeof value === "number" && Number.isFinite(value) && Math.abs(value) < 1e9 ? value : null;
+}
+function category(value) {
+  if (!value || typeof value !== "object") return null;
+  const row = value;
+  const name = typeof row.name === "string" ? row.name.trim() : "";
+  const actual = finite2(row.actual);
+  const plan = finite2(row.plan);
+  const remaining = finite2(row.remaining);
+  if (!name || name.length > 80 || actual == null || plan == null || remaining == null) return null;
+  const next = { name, actual, plan, remaining, watch: row.watch === true };
+  const rollover = row.rollover == null ? void 0 : finite2(row.rollover);
+  const available = row.available == null ? void 0 : finite2(row.available);
+  if (row.rollover != null && rollover == null) return null;
+  if (row.available != null && available == null) return null;
+  if (rollover != null) next.rollover = rollover;
+  if (available != null) next.available = available;
+  return next;
+}
+function parseFinanceSnapshot(value) {
+  if (!value || typeof value !== "object") return null;
+  const body = value;
+  if (!/^\d{4}-\d{2}$/.test(String(body.month ?? ""))) return null;
+  if (typeof body.monthLabel !== "string" || body.monthLabel.length > 40) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.asOf ?? ""))) return null;
+  const day = finite2(body.day);
+  const daysInMonth = finite2(body.daysInMonth);
+  if (day == null || daysInMonth == null || day < 1 || day > 31 || daysInMonth < 28 || daysInMonth > 31 || day > daysInMonth) return null;
+  if (!Array.isArray(body.groups) || body.groups.length !== 2) return null;
+  const groups = [];
+  for (const groupValue of body.groups) {
+    if (!groupValue || typeof groupValue !== "object") return null;
+    const group = groupValue;
+    if (group.id !== "fixed" && group.id !== "guilt-free") return null;
+    if (typeof group.title !== "string" || group.title.length > 40) return null;
+    const actual = finite2(group.actual);
+    const plan = finite2(group.plan);
+    const remaining = finite2(group.remaining);
+    if (actual == null || plan == null || remaining == null) return null;
+    if (group.status !== "under" && group.status !== "over") return null;
+    if (!Array.isArray(group.categories) || group.categories.length > 40) return null;
+    const categories = group.categories.map(category);
+    if (categories.some((item) => item == null)) return null;
+    const next = {
+      id: group.id,
+      title: group.title,
+      actual,
+      plan,
+      remaining,
+      status: group.status,
+      categories
+    };
+    const rollover = group.rollover == null ? void 0 : finite2(group.rollover);
+    const available = group.available == null ? void 0 : finite2(group.available);
+    if (group.rollover != null && rollover == null) return null;
+    if (group.available != null && available == null) return null;
+    if (rollover != null) next.rollover = rollover;
+    if (available != null) next.available = available;
+    groups.push(next);
+  }
+  if (groups[0]?.id !== "fixed" || groups[1]?.id !== "guilt-free") return null;
+  const card = body.creditCard;
+  if (!card || typeof card !== "object") return null;
+  const credit = card;
+  const balance = finite2(credit.balance);
+  if (balance == null || typeof credit.account !== "string" || credit.account.length > 80 || typeof credit.mask !== "string" || !/^\d{4}$/.test(credit.mask) || typeof credit.institution !== "string" || credit.institution.length > 80 || typeof credit.ownership !== "string" || credit.ownership.length > 40 || typeof credit.lastSyncedAt !== "string" || Number.isNaN(Date.parse(credit.lastSyncedAt))) {
+    return null;
+  }
+  return {
+    month: String(body.month),
+    monthLabel: body.monthLabel,
+    asOf: String(body.asOf),
+    day,
+    daysInMonth,
+    source: "monarch",
+    groups,
+    creditCard: {
+      account: credit.account,
+      mask: credit.mask,
+      institution: credit.institution,
+      ownership: credit.ownership,
+      balance,
+      lastSyncedAt: credit.lastSyncedAt
+    },
+    updatedAt: nowIso(),
+    updatedBy: "pending"
+  };
+}
+async function ensureFinance(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS finance_snapshots (
+      id TEXT PRIMARY KEY,
+      month TEXT NOT NULL,
+      payload TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      updated_by TEXT
+    );
+  `);
+  const existing = await db.queryOne("SELECT payload FROM finance_snapshots WHERE id = ?", ["current"]);
+  if (existing) {
+    const current = parseJson(existing.payload, {});
+    if (!current.asOf || current.asOf < "2026-12-29") {
+      await db.run("UPDATE finance_snapshots SET month = ?, payload = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
+        DECEMBER_2026_SNAPSHOT.month,
+        jsonParam(db, DECEMBER_2026_SNAPSHOT),
+        DECEMBER_2026_SNAPSHOT.updatedAt,
+        DECEMBER_2026_SNAPSHOT.updatedBy,
+        "current"
+      ]);
+    }
+    return;
+  }
+  await db.run("INSERT INTO finance_snapshots (id, month, payload, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)", [
+    "current",
+    DECEMBER_2026_SNAPSHOT.month,
+    jsonParam(db, DECEMBER_2026_SNAPSHOT),
+    DECEMBER_2026_SNAPSHOT.updatedAt,
+    DECEMBER_2026_SNAPSHOT.updatedBy
+  ]);
+}
+async function readFinance(db) {
+  await ensureFinance(db);
+  const row = await db.queryOne("SELECT payload FROM finance_snapshots WHERE id = ?", ["current"]);
+  return parseJson(row?.payload, DECEMBER_2026_SNAPSHOT);
+}
+async function saveFinance(db, snapshot, updatedBy) {
+  const next = { ...snapshot, updatedAt: nowIso(), updatedBy };
+  await db.run(
+    "UPDATE finance_snapshots SET month = ?, payload = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+    [next.month, jsonParam(db, next), next.updatedAt, updatedBy, "current"]
+  );
+  return next;
+}
+function headerMap2(req) {
+  const out = {};
+  for (const [key, value] of Object.entries(req.headers)) {
+    out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
+  }
+  return out;
+}
+async function handleFinance(req, res, db) {
+  await ensureFinance(db);
+  if (req.method === "GET") {
+    const person = await requireMember(req, res);
+    if (!person) return;
+    json(res, 200, await readFinance(db));
+    return;
+  }
+  if (req.method !== "POST") {
+    json(res, 405, { error: "method_not_allowed" });
+    return;
+  }
+  const raw = (await readRaw(req)).toString("utf8");
+  const headers = headerMap2(req);
+  let updatedBy = "";
+  let actor = null;
+  if (headers["x-opsal-bot-id"]) {
+    const verified = await verifyBotRequest(db, headers, raw);
+    if ("error" in verified) {
+      json(res, verified.status, { error: verified.error });
+      return;
+    }
+    if (!BOT_WRITERS7.has(verified.botId)) {
+      json(res, 403, { error: "forbidden" });
+      return;
+    }
+    updatedBy = verified.botId;
+    actor = { kind: "bot", botId: verified.botId };
+  } else {
+    const person = await verifiedMember(req) ?? await requireMember(req, res);
+    if (!person) return;
+    updatedBy = person;
+    actor = { kind: "person", personId: person };
+  }
+  let parsed;
+  try {
+    parsed = raw ? JSON.parse(raw) : {};
+  } catch {
+    json(res, 400, { error: "invalid_snapshot" });
+    return;
+  }
+  const snapshot = parseFinanceSnapshot(parsed);
+  if (!snapshot) {
+    json(res, 400, { error: "invalid_snapshot" });
+    return;
+  }
+  const saved = await saveFinance(db, snapshot, updatedBy);
+  const { bumpLiveUpdated: bumpLiveUpdated2 } = await Promise.resolve().then(() => (init_live_snapshot2(), live_snapshot_exports));
+  await bumpLiveUpdated2(db);
+  await writeAudit(db, {
+    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
+    action: "update",
+    entityType: "finance_snapshot",
+    entityId: saved.month,
+    moduleSlot: "finance",
+    via: actor.kind === "bot" ? "bot" : "web",
+    after: { month: saved.month, updatedBy },
+    summary: `Updated the ${saved.monthLabel} money snapshot`
+  });
+  json(res, 200, saved);
+}
+var BOT_WRITERS7, DECEMBER_2026_SNAPSHOT;
+var init_finance = __esm({
+  "backend/src/finance.ts"() {
+    init_audit();
+    init_auth();
+    init_db();
+    init_hub();
+    init_util();
+    BOT_WRITERS7 = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot"]);
+    DECEMBER_2026_SNAPSHOT = {
+      month: "2026-12",
+      monthLabel: "December 2026",
+      asOf: "2026-12-29",
+      day: 29,
+      daysInMonth: 31,
+      source: "monarch",
+      groups: [
+        {
+          id: "fixed",
+          title: "Fixed Costs",
+          actual: 5908.41,
+          plan: 6743,
+          rollover: -440.13,
+          available: 6301.87,
+          remaining: 834.59,
+          status: "under",
+          categories: [
+            { name: "Housing", actual: 2478.71, plan: 2478, remaining: -0.71 },
+            { name: "Groceries", actual: 1655.94, plan: 1200, remaining: -455.94, watch: true },
+            { name: "Down To Earth", actual: 935, plan: 720, remaining: -215, watch: true },
+            { name: "Utilities", actual: 297.49, plan: 720, rollover: -272.16, available: 447.84, remaining: 150.35 },
+            { name: "Transportation", actual: 191.92, plan: 400, remaining: 208.08 },
+            { name: "Rental expense (garbage)", actual: 50.7, plan: 0, remaining: -50.7 },
+            { name: "Rental Maintenance", actual: 38.97, plan: 0, remaining: -38.97 },
+            { name: "Miscellaneous", actual: 11.98, plan: 140, remaining: 128.02 },
+            { name: "Clothing", actual: 0, plan: 80, remaining: 80 },
+            { name: "Phone", actual: 0, plan: 94, remaining: 94 },
+            { name: "Subscriptions", actual: -31.21, plan: 200, rollover: -167.97, available: 32.03, remaining: 63.24 },
+            { name: "Insurance", actual: -677.91, plan: 710, remaining: 1387.91 }
+          ]
+        },
+        {
+          id: "guilt-free",
+          title: "Guilt-Free Spending",
+          actual: 877.99,
+          plan: 2210,
+          remaining: 1332.01,
+          status: "under",
+          categories: [
+            { name: "Shopping", actual: 524.34, plan: 920, remaining: 395.66 },
+            { name: "Dining Out", actual: 202.66, plan: 350, remaining: 147.34 },
+            { name: "Personal AI subscriptions", actual: 90, plan: 0, remaining: -90 },
+            { name: "Extracurricular", actual: 60.99, plan: 0, remaining: -60.99 },
+            { name: "Travel & Vacation", actual: 0, plan: 720, remaining: 720 },
+            { name: "Other", actual: 0, plan: 220, remaining: 220 }
+          ]
+        }
+      ],
+      creditCard: {
+        account: "Costco Anywhere Visa\xAE Card by Citi",
+        mask: "2713",
+        institution: "Citibank Online",
+        ownership: "Joint",
+        balance: 6312.46,
+        lastSyncedAt: "2026-12-29T00:00:00Z"
+      },
+      accounts: [
+        { id: "checking", name: "Main Checking", mask: "7780", institution: "First Tech", balance: 5336.07 },
+        { id: "savings", name: "Main Savings", mask: "7723", institution: "First Tech", balance: 5 },
+        { id: "rental", name: "Rental Account", mask: "1782", institution: "First Tech", balance: 6360.48 },
+        { id: "visa", name: "Credit Card", mask: "2713", institution: "Citi", balance: 6312.46 }
+      ],
+      updatedAt: "2026-12-29T00:00:00Z",
+      updatedBy: "monarch"
+    };
+  }
+});
+
 // server/hosted-api.ts
 import { Readable } from "node:stream";
 
@@ -4004,280 +7377,7 @@ async function publishBrief(db, briefDate) {
 // backend/src/api.ts
 init_db();
 init_buysell2();
-
-// backend/src/finance.ts
-init_audit();
-init_auth();
-init_db();
-init_hub();
-init_util();
-var BOT_WRITERS2 = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot"]);
-var DECEMBER_2026_SNAPSHOT = {
-  month: "2026-12",
-  monthLabel: "December 2026",
-  asOf: "2026-12-29",
-  day: 29,
-  daysInMonth: 31,
-  source: "monarch",
-  groups: [
-    {
-      id: "fixed",
-      title: "Fixed Costs",
-      actual: 5908.41,
-      plan: 6743,
-      rollover: -440.13,
-      available: 6301.87,
-      remaining: 834.59,
-      status: "under",
-      categories: [
-        { name: "Housing", actual: 2478.71, plan: 2478, remaining: -0.71 },
-        { name: "Groceries", actual: 1655.94, plan: 1200, remaining: -455.94, watch: true },
-        { name: "Down To Earth", actual: 935, plan: 720, remaining: -215, watch: true },
-        { name: "Utilities", actual: 297.49, plan: 720, rollover: -272.16, available: 447.84, remaining: 150.35 },
-        { name: "Transportation", actual: 191.92, plan: 400, remaining: 208.08 },
-        { name: "Rental expense (garbage)", actual: 50.7, plan: 0, remaining: -50.7 },
-        { name: "Rental Maintenance", actual: 38.97, plan: 0, remaining: -38.97 },
-        { name: "Miscellaneous", actual: 11.98, plan: 140, remaining: 128.02 },
-        { name: "Clothing", actual: 0, plan: 80, remaining: 80 },
-        { name: "Phone", actual: 0, plan: 94, remaining: 94 },
-        { name: "Subscriptions", actual: -31.21, plan: 200, rollover: -167.97, available: 32.03, remaining: 63.24 },
-        { name: "Insurance", actual: -677.91, plan: 710, remaining: 1387.91 }
-      ]
-    },
-    {
-      id: "guilt-free",
-      title: "Guilt-Free Spending",
-      actual: 877.99,
-      plan: 2210,
-      remaining: 1332.01,
-      status: "under",
-      categories: [
-        { name: "Shopping", actual: 524.34, plan: 920, remaining: 395.66 },
-        { name: "Dining Out", actual: 202.66, plan: 350, remaining: 147.34 },
-        { name: "Personal AI subscriptions", actual: 90, plan: 0, remaining: -90 },
-        { name: "Extracurricular", actual: 60.99, plan: 0, remaining: -60.99 },
-        { name: "Travel & Vacation", actual: 0, plan: 720, remaining: 720 },
-        { name: "Other", actual: 0, plan: 220, remaining: 220 }
-      ]
-    }
-  ],
-  creditCard: {
-    account: "Costco Anywhere Visa\xAE Card by Citi",
-    mask: "2713",
-    institution: "Citibank Online",
-    ownership: "Joint",
-    balance: 6312.46,
-    lastSyncedAt: "2026-12-29T00:00:00Z"
-  },
-  accounts: [
-    { id: "checking", name: "Main Checking", mask: "7780", institution: "First Tech", balance: 5336.07 },
-    { id: "savings", name: "Main Savings", mask: "7723", institution: "First Tech", balance: 5 },
-    { id: "rental", name: "Rental Account", mask: "1782", institution: "First Tech", balance: 6360.48 },
-    { id: "visa", name: "Credit Card", mask: "2713", institution: "Citi", balance: 6312.46 }
-  ],
-  updatedAt: "2026-12-29T00:00:00Z",
-  updatedBy: "monarch"
-};
-function finite(value) {
-  return typeof value === "number" && Number.isFinite(value) && Math.abs(value) < 1e9 ? value : null;
-}
-function category(value) {
-  if (!value || typeof value !== "object") return null;
-  const row = value;
-  const name = typeof row.name === "string" ? row.name.trim() : "";
-  const actual = finite(row.actual);
-  const plan = finite(row.plan);
-  const remaining = finite(row.remaining);
-  if (!name || name.length > 80 || actual == null || plan == null || remaining == null) return null;
-  const next = { name, actual, plan, remaining, watch: row.watch === true };
-  const rollover = row.rollover == null ? void 0 : finite(row.rollover);
-  const available = row.available == null ? void 0 : finite(row.available);
-  if (row.rollover != null && rollover == null) return null;
-  if (row.available != null && available == null) return null;
-  if (rollover != null) next.rollover = rollover;
-  if (available != null) next.available = available;
-  return next;
-}
-function parseFinanceSnapshot(value) {
-  if (!value || typeof value !== "object") return null;
-  const body = value;
-  if (!/^\d{4}-\d{2}$/.test(String(body.month ?? ""))) return null;
-  if (typeof body.monthLabel !== "string" || body.monthLabel.length > 40) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.asOf ?? ""))) return null;
-  const day = finite(body.day);
-  const daysInMonth = finite(body.daysInMonth);
-  if (day == null || daysInMonth == null || day < 1 || day > 31 || daysInMonth < 28 || daysInMonth > 31 || day > daysInMonth) return null;
-  if (!Array.isArray(body.groups) || body.groups.length !== 2) return null;
-  const groups = [];
-  for (const groupValue of body.groups) {
-    if (!groupValue || typeof groupValue !== "object") return null;
-    const group = groupValue;
-    if (group.id !== "fixed" && group.id !== "guilt-free") return null;
-    if (typeof group.title !== "string" || group.title.length > 40) return null;
-    const actual = finite(group.actual);
-    const plan = finite(group.plan);
-    const remaining = finite(group.remaining);
-    if (actual == null || plan == null || remaining == null) return null;
-    if (group.status !== "under" && group.status !== "over") return null;
-    if (!Array.isArray(group.categories) || group.categories.length > 40) return null;
-    const categories = group.categories.map(category);
-    if (categories.some((item) => item == null)) return null;
-    const next = {
-      id: group.id,
-      title: group.title,
-      actual,
-      plan,
-      remaining,
-      status: group.status,
-      categories
-    };
-    const rollover = group.rollover == null ? void 0 : finite(group.rollover);
-    const available = group.available == null ? void 0 : finite(group.available);
-    if (group.rollover != null && rollover == null) return null;
-    if (group.available != null && available == null) return null;
-    if (rollover != null) next.rollover = rollover;
-    if (available != null) next.available = available;
-    groups.push(next);
-  }
-  if (groups[0]?.id !== "fixed" || groups[1]?.id !== "guilt-free") return null;
-  const card = body.creditCard;
-  if (!card || typeof card !== "object") return null;
-  const credit = card;
-  const balance = finite(credit.balance);
-  if (balance == null || typeof credit.account !== "string" || credit.account.length > 80 || typeof credit.mask !== "string" || !/^\d{4}$/.test(credit.mask) || typeof credit.institution !== "string" || credit.institution.length > 80 || typeof credit.ownership !== "string" || credit.ownership.length > 40 || typeof credit.lastSyncedAt !== "string" || Number.isNaN(Date.parse(credit.lastSyncedAt))) {
-    return null;
-  }
-  return {
-    month: String(body.month),
-    monthLabel: body.monthLabel,
-    asOf: String(body.asOf),
-    day,
-    daysInMonth,
-    source: "monarch",
-    groups,
-    creditCard: {
-      account: credit.account,
-      mask: credit.mask,
-      institution: credit.institution,
-      ownership: credit.ownership,
-      balance,
-      lastSyncedAt: credit.lastSyncedAt
-    },
-    updatedAt: nowIso(),
-    updatedBy: "pending"
-  };
-}
-async function ensureFinance(db) {
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS finance_snapshots (
-      id TEXT PRIMARY KEY,
-      month TEXT NOT NULL,
-      payload TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      updated_by TEXT
-    );
-  `);
-  const existing = await db.queryOne("SELECT payload FROM finance_snapshots WHERE id = ?", ["current"]);
-  if (existing) {
-    const current = parseJson(existing.payload, {});
-    if (!current.asOf || current.asOf < "2026-12-29") {
-      await db.run("UPDATE finance_snapshots SET month = ?, payload = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
-        DECEMBER_2026_SNAPSHOT.month,
-        jsonParam(db, DECEMBER_2026_SNAPSHOT),
-        DECEMBER_2026_SNAPSHOT.updatedAt,
-        DECEMBER_2026_SNAPSHOT.updatedBy,
-        "current"
-      ]);
-    }
-    return;
-  }
-  await db.run("INSERT INTO finance_snapshots (id, month, payload, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)", [
-    "current",
-    DECEMBER_2026_SNAPSHOT.month,
-    jsonParam(db, DECEMBER_2026_SNAPSHOT),
-    DECEMBER_2026_SNAPSHOT.updatedAt,
-    DECEMBER_2026_SNAPSHOT.updatedBy
-  ]);
-}
-async function readFinance(db) {
-  await ensureFinance(db);
-  const row = await db.queryOne("SELECT payload FROM finance_snapshots WHERE id = ?", ["current"]);
-  return parseJson(row?.payload, DECEMBER_2026_SNAPSHOT);
-}
-async function saveFinance(db, snapshot, updatedBy) {
-  const next = { ...snapshot, updatedAt: nowIso(), updatedBy };
-  await db.run(
-    "UPDATE finance_snapshots SET month = ?, payload = ?, updated_at = ?, updated_by = ? WHERE id = ?",
-    [next.month, jsonParam(db, next), next.updatedAt, updatedBy, "current"]
-  );
-  return next;
-}
-function headerMap2(req) {
-  const out = {};
-  for (const [key, value] of Object.entries(req.headers)) {
-    out[key.toLowerCase()] = Array.isArray(value) ? value[0] : value;
-  }
-  return out;
-}
-async function handleFinance(req, res, db) {
-  await ensureFinance(db);
-  if (req.method === "GET") {
-    const person = await requireMember(req, res);
-    if (!person) return;
-    json(res, 200, await readFinance(db));
-    return;
-  }
-  if (req.method !== "POST") {
-    json(res, 405, { error: "method_not_allowed" });
-    return;
-  }
-  const raw = (await readRaw(req)).toString("utf8");
-  const headers = headerMap2(req);
-  let updatedBy = "";
-  let actor = null;
-  if (headers["x-opsal-bot-id"]) {
-    const verified = await verifyBotRequest(db, headers, raw);
-    if ("error" in verified) {
-      json(res, verified.status, { error: verified.error });
-      return;
-    }
-    if (!BOT_WRITERS2.has(verified.botId)) {
-      json(res, 403, { error: "forbidden" });
-      return;
-    }
-    updatedBy = verified.botId;
-    actor = { kind: "bot", botId: verified.botId };
-  } else {
-    const person = await verifiedMember(req) ?? await requireMember(req, res);
-    if (!person) return;
-    updatedBy = person;
-    actor = { kind: "person", personId: person };
-  }
-  let parsed;
-  try {
-    parsed = raw ? JSON.parse(raw) : {};
-  } catch {
-    json(res, 400, { error: "invalid_snapshot" });
-    return;
-  }
-  const snapshot = parseFinanceSnapshot(parsed);
-  if (!snapshot) {
-    json(res, 400, { error: "invalid_snapshot" });
-    return;
-  }
-  const saved = await saveFinance(db, snapshot, updatedBy);
-  await writeAudit(db, {
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
-    action: "update",
-    entityType: "finance_snapshot",
-    entityId: saved.month,
-    moduleSlot: "finance",
-    via: actor.kind === "bot" ? "bot" : "web",
-    after: { month: saved.month, updatedBy },
-    summary: `Updated the ${saved.monthLabel} money snapshot`
-  });
-  json(res, 200, saved);
-}
+init_finance();
 
 // shared/freedom.ts
 var EXAMPLE_FREEDOM_SNAPSHOT = {
@@ -4326,14 +7426,14 @@ init_auth();
 init_db();
 init_module_auth();
 init_util();
-var BOT_WRITERS3 = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot", "summer-boss-bot"]);
-function finite2(value) {
+var BOT_WRITERS8 = /* @__PURE__ */ new Set(["ramit-bot", "chief-bot", "summer-boss-bot"]);
+function finite3(value) {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
   return null;
 }
-function money2(value, fallback) {
-  const next = finite2(value);
+function money3(value, fallback) {
+  const next = finite3(value);
   return next == null || next < 0 ? fallback : next;
 }
 function sourceOf(value, fallback) {
@@ -4342,24 +7442,24 @@ function sourceOf(value, fallback) {
 function parseFreedomSnapshot(input, current = EXAMPLE_FREEDOM_SNAPSHOT) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const row = input;
-  const retirementAge = finite2(row.retirementAge) ?? current.retirementAge;
-  const yearsRemaining = finite2(row.yearsRemaining) ?? current.yearsRemaining;
-  const currentYear = finite2(row.currentYear) ?? current.currentYear;
-  const drawdownShare = finite2(row.drawdownShare) ?? current.drawdownShare;
+  const retirementAge = finite3(row.retirementAge) ?? current.retirementAge;
+  const yearsRemaining = finite3(row.yearsRemaining) ?? current.yearsRemaining;
+  const currentYear = finite3(row.currentYear) ?? current.currentYear;
+  const drawdownShare = finite3(row.drawdownShare) ?? current.drawdownShare;
   if (retirementAge <= 0 || yearsRemaining < 0 || currentYear < 2e3 || drawdownShare < 0) return null;
   return {
     source: sourceOf(row.source, current.source),
     asOf: typeof row.asOf === "string" && row.asOf.trim() ? row.asOf.trim().slice(0, 32) : current.asOf,
-    investmentsAndAssetsUsd: money2(row.investmentsAndAssetsUsd, current.investmentsAndAssetsUsd),
-    pensionCapitalEquivalentUsd: money2(row.pensionCapitalEquivalentUsd, current.pensionCapitalEquivalentUsd),
-    coastFiTargetUsd: money2(row.coastFiTargetUsd, current.coastFiTargetUsd),
-    fullFiTargetUsd: money2(row.fullFiTargetUsd, current.fullFiTargetUsd),
-    tenYearTargetUsd: money2(row.tenYearTargetUsd, current.tenYearTargetUsd),
+    investmentsAndAssetsUsd: money3(row.investmentsAndAssetsUsd, current.investmentsAndAssetsUsd),
+    pensionCapitalEquivalentUsd: money3(row.pensionCapitalEquivalentUsd, current.pensionCapitalEquivalentUsd),
+    coastFiTargetUsd: money3(row.coastFiTargetUsd, current.coastFiTargetUsd),
+    fullFiTargetUsd: money3(row.fullFiTargetUsd, current.fullFiTargetUsd),
+    tenYearTargetUsd: money3(row.tenYearTargetUsd, current.tenYearTargetUsd),
     retirementAge,
     yearsRemaining,
     spouseAlreadyRetired: typeof row.spouseAlreadyRetired === "boolean" ? row.spouseAlreadyRetired : current.spouseAlreadyRetired,
     currentYear,
-    yearlyTargetUsd: money2(row.yearlyTargetUsd, current.yearlyTargetUsd),
+    yearlyTargetUsd: money3(row.yearlyTargetUsd, current.yearlyTargetUsd),
     drawdownShare: Math.min(1, drawdownShare),
     notes: typeof row.notes === "string" ? row.notes.trim().slice(0, 280) : current.notes,
     updatedAt: current.updatedAt,
@@ -4421,15 +7521,15 @@ async function saveFreedom(db, actor, input) {
   });
   return freedomPicture(saved);
 }
-function pathOf2(req) {
+function pathOf7(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 async function handleFreedom(req, res, db) {
   await ensureFreedom(db);
-  const url = pathOf2(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf7(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS3);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS8);
   if (!actor) return;
   if ((url === "/api/freedom" || url === "/api/retirement") && method === "GET") {
     json(res, 200, await readFreedom(db));
@@ -4513,11 +7613,11 @@ init_audit();
 init_auth();
 init_module_auth();
 init_util();
-var BOT_WRITERS4 = /* @__PURE__ */ new Set(["summer-boss-bot", "chief-bot", "meal-bot", "cal"]);
+var BOT_WRITERS9 = /* @__PURE__ */ new Set(["summer-boss-bot", "chief-bot", "meal-bot", "cal"]);
 function asBool2(value) {
   return value === true || value === 1 || value === "1" || value === "t" || value === "true";
 }
-function itemFromRow2(row) {
+function itemFromRow3(row) {
   return {
     id: String(row.id),
     name: String(row.name),
@@ -4530,7 +7630,7 @@ function itemFromRow2(row) {
     createdBy: row.created_by == null ? null : String(row.created_by)
   };
 }
-function cleanText2(value, max) {
+function cleanText7(value, max) {
   if (value == null) return null;
   if (typeof value !== "string") return null;
   const trimmed2 = value.trim();
@@ -4576,7 +7676,7 @@ async function readGroceryList(db) {
   const prefRows = await db.query("SELECT * FROM grocery_store_prefs");
   const prefs = new Map(prefRows.map((row) => [String(row.store_id), row]));
   const itemRows = await db.query("SELECT * FROM grocery_items WHERE deleted_at IS NULL ORDER BY checked ASC, created_at ASC");
-  const items = itemRows.map(itemFromRow2).filter((item) => item.storeId === "" || groceryStore(item.storeId));
+  const items = itemRows.map(itemFromRow3).filter((item) => item.storeId === "" || groceryStore(item.storeId));
   const groups = GROCERY_STORES.map((store) => {
     const pref = prefs.get(store.id);
     const storeItems = items.filter((item) => item.storeId === store.id);
@@ -4603,7 +7703,7 @@ async function readGroceryList(db) {
     checkedCount: items.filter((item) => item.checked).length
   };
 }
-async function audit2(db, actor, action, entityId, summary, after, before) {
+async function audit5(db, actor, action, entityId, summary, after, before) {
   await writeAudit(db, {
     actor: actor.kind === "person" ? personActor(actor.personId) : actor,
     action,
@@ -4618,7 +7718,7 @@ async function audit2(db, actor, action, entityId, summary, after, before) {
 }
 async function addGroceryItem(db, actor, input) {
   await ensureGroceries(db);
-  const name = cleanText2(input.name, 80);
+  const name = cleanText7(input.name, 80);
   const requestedStore = input.storeId ?? input.store;
   const storeId = requestedStore == null || requestedStore === "" ? "" : resolveStoreId(requestedStore);
   if (!name) return { error: "name_required" };
@@ -4628,24 +7728,24 @@ async function addGroceryItem(db, actor, input) {
   await db.run(
     `INSERT INTO grocery_items (id, name, quantity, note, store_id, checked, created_at, updated_at, created_by)
      VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)`,
-    [id, name, cleanText2(input.quantity, 40), cleanText2(input.note, 160), storeId, at, at, actorLabel(actor)]
+    [id, name, cleanText7(input.quantity, 40), cleanText7(input.note, 160), storeId, at, at, actorLabel(actor)]
   );
-  const item = itemFromRow2(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
-  await audit2(db, actor, "create", id, `${actorLabel(actor)} added ${item.name}${storeId ? ` to ${groceryStore(storeId)?.name}` : ""}`, item);
+  const item = itemFromRow3(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
+  await audit5(db, actor, "create", id, `${actorLabel(actor)} added ${item.name}${storeId ? ` to ${groceryStore(storeId)?.name}` : ""}`, item);
   return item;
 }
 async function updateGroceryItem(db, actor, id, input) {
   await ensureGroceries(db);
   const current = await db.queryOne("SELECT * FROM grocery_items WHERE id = ? AND deleted_at IS NULL", [id]);
   if (!current) return { error: "not_found", status: 404 };
-  const before = itemFromRow2(current);
-  const name = input.name == null ? before.name : cleanText2(input.name, 80);
+  const before = itemFromRow3(current);
+  const name = input.name == null ? before.name : cleanText7(input.name, 80);
   if (!name) return { error: "name_required", status: 400 };
   const requestedStore = input.storeId ?? input.store;
   const storeId = input.storeId == null && input.store == null ? before.storeId : requestedStore === "" || requestedStore == null ? "" : resolveStoreId(requestedStore);
   if (storeId == null) return { error: "unknown_store", status: 400 };
-  const quantity = input.quantity === void 0 ? before.quantity : cleanText2(input.quantity, 40);
-  const note = input.note === void 0 ? before.note : cleanText2(input.note, 160);
+  const quantity = input.quantity === void 0 ? before.quantity : cleanText7(input.quantity, 40);
+  const note = input.note === void 0 ? before.note : cleanText7(input.note, 160);
   const checked = input.checked === void 0 ? before.checked : Boolean(input.checked);
   const at = nowIso();
   await db.run("UPDATE grocery_items SET name = ?, quantity = ?, note = ?, store_id = ?, checked = ?, updated_at = ? WHERE id = ?", [
@@ -4657,9 +7757,9 @@ async function updateGroceryItem(db, actor, id, input) {
     at,
     id
   ]);
-  const item = itemFromRow2(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
+  const item = itemFromRow3(await db.queryOne("SELECT * FROM grocery_items WHERE id = ?", [id]));
   const action = checked && !before.checked ? "complete" : "update";
-  await audit2(db, actor, action, id, `${actorLabel(actor)} updated ${item.name}`, item, before);
+  await audit5(db, actor, action, id, `${actorLabel(actor)} updated ${item.name}`, item, before);
   return item;
 }
 async function deleteGroceryItem(db, actor, id) {
@@ -4667,7 +7767,7 @@ async function deleteGroceryItem(db, actor, id) {
   const current = await db.queryOne("SELECT * FROM grocery_items WHERE id = ? AND deleted_at IS NULL", [id]);
   if (!current) return { error: "not_found", status: 404 };
   await db.run("UPDATE grocery_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [nowIso(), nowIso(), id]);
-  await audit2(db, actor, "delete", id, `${actorLabel(actor)} deleted ${String(current.name)}`, null, itemFromRow2(current));
+  await audit5(db, actor, "delete", id, `${actorLabel(actor)} deleted ${String(current.name)}`, null, itemFromRow3(current));
   return { ok: true };
 }
 async function clearCheckedGroceries(db, actor) {
@@ -4678,7 +7778,7 @@ async function clearCheckedGroceries(db, actor) {
     await db.run("UPDATE grocery_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [at, at, String(row.id)]);
   }
   if (rows.length) {
-    await audit2(db, actor, "delete", "checked", `${actorLabel(actor)} cleared ${rows.length} checked grocery item${rows.length === 1 ? "" : "s"}`, {
+    await audit5(db, actor, "delete", "checked", `${actorLabel(actor)} cleared ${rows.length} checked grocery item${rows.length === 1 ? "" : "s"}`, {
       cleared: rows.length
     });
   }
@@ -4710,15 +7810,15 @@ async function setStoreFulfillment(db, actor, storeValue, fulfillmentValue) {
   const list = await readGroceryList(db);
   return list.stores.find((store) => store.id === storeId);
 }
-function pathOf3(req) {
+function pathOf8(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 async function handleGroceries(req, res, db) {
   await ensureGroceries(db);
-  const url = pathOf3(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf8(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS4);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS9);
   if (!actor) return;
   if ((url === "/api/groceries" || url === "/api/groceries/items") && method === "GET") {
     json(res, 200, await readGroceryList(db));
@@ -4788,515 +7888,8 @@ async function handleGroceries(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
-// shared/healthcare.ts
-function addDays(isoDate, days) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}
-function careStatus(nextDueDate2, today, leadDays = 30) {
-  if (!nextDueDate2) return "due_soon";
-  if (nextDueDate2 < today) return "overdue";
-  if (nextDueDate2 <= addDays(today, leadDays)) return "due_soon";
-  return "up_to_date";
-}
-
-// backend/src/healthcare.ts
-init_audit();
-init_auth();
-init_module_auth();
-init_util();
-var BOT_WRITERS5 = /* @__PURE__ */ new Set(["healthcare", "chief-bot", "summer-boss-bot"]);
-var TEMPLATE_LABEL = "Template / Awaiting records";
-function cleanText3(value, max) {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
-function dateOf(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
-}
-function roleOf(value) {
-  return value === "parent" ? "parent" : "child";
-}
-function visitKindOf(value) {
-  return value === "well_child" || value === "physical" || value === "dental" || value === "vision" || value === "follow_up" ? value : "follow_up";
-}
-function vaccineStatusOf(value) {
-  return value === "completed" || value === "deferred" || value === "planned" ? value : "planned";
-}
-async function audit3(db, actor, action, entityType, entityId, summary, after) {
-  await writeAudit(db, {
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
-    action,
-    entityType,
-    entityId,
-    moduleSlot: "healthcare",
-    via: actor.kind === "bot" ? "bot" : "web",
-    after,
-    summary
-  });
-}
-function profileFromRow(row) {
-  return {
-    id: String(row.id),
-    displayName: String(row.display_name),
-    role: roleOf(row.role),
-    ageLabel: String(row.age_label ?? ""),
-    pcp: String(row.pcp ?? ""),
-    clinic: String(row.clinic ?? ""),
-    contact: String(row.contact ?? ""),
-    insuranceId: String(row.insurance_id ?? ""),
-    insuranceNotes: String(row.insurance_notes ?? ""),
-    allergies: String(row.allergies ?? ""),
-    notes: String(row.notes ?? ""),
-    driveDocUrl: String(row.drive_doc_url ?? ""),
-    template: Number(row.template) === 1 || row.template === true
-  };
-}
-async function ensureHealthcare(db) {
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS health_settings (
-      id TEXT PRIMARY KEY,
-      drive_folder_url TEXT,
-      drive_folder_label TEXT,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS health_profiles (
-      id TEXT PRIMARY KEY,
-      display_name TEXT NOT NULL,
-      role TEXT NOT NULL,
-      age_label TEXT,
-      pcp TEXT,
-      clinic TEXT,
-      contact TEXT,
-      insurance_id TEXT,
-      insurance_notes TEXT,
-      allergies TEXT,
-      notes TEXT,
-      drive_doc_url TEXT,
-      template INTEGER NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS health_visits (
-      id TEXT PRIMARY KEY,
-      person_id TEXT NOT NULL,
-      kind TEXT NOT NULL,
-      title TEXT NOT NULL,
-      last_visit TEXT,
-      next_due_date TEXT,
-      notes TEXT,
-      template INTEGER NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS health_vaccines (
-      id TEXT PRIMARY KEY,
-      person_id TEXT NOT NULL,
-      vaccine TEXT NOT NULL,
-      dose TEXT,
-      completed_date TEXT,
-      planned_target_date TEXT,
-      spacing_window TEXT,
-      clinic TEXT,
-      notes TEXT,
-      status TEXT NOT NULL,
-      template INTEGER NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS health_insurance_rows (
-      id TEXT PRIMARY KEY,
-      category TEXT NOT NULL,
-      regence TEXT,
-      kaiser TEXT,
-      notes TEXT,
-      template INTEGER NOT NULL,
-      sort_order INTEGER NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS health_checklist (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      done INTEGER NOT NULL,
-      template INTEGER NOT NULL,
-      sort_order INTEGER NOT NULL
-    );
-  `);
-  const settings = await db.queryOne("SELECT id FROM health_settings WHERE id = ?", ["current"]);
-  const at = nowIso();
-  if (!settings) {
-    await db.run("INSERT INTO health_settings (id, drive_folder_url, drive_folder_label, updated_at) VALUES (?, ?, ?, ?)", [
-      "current",
-      "",
-      "Family Healthcare folder \xB7 awaiting link",
-      at
-    ]);
-  }
-  const profileCount = await db.queryOne("SELECT COUNT(*) as n FROM health_profiles");
-  if (!profileCount || Number(profileCount.n) === 0) {
-    const profiles = [
-      { id: "summer", name: "Summer", role: "parent", age: "Parent" },
-      { id: "bruce", name: "Bruce", role: "parent", age: "Parent" },
-      { id: "son", name: "Son", role: "child", age: "8" },
-      { id: "child-cameron", name: "Cameron", role: "child", age: "4" },
-      { id: "child-luke", name: "Luke", role: "child", age: "2.5" },
-      { id: "child-abigail", name: "Abigail", role: "child", age: "6 mo" }
-    ];
-    for (const profile of profiles) {
-      await db.run(
-        `INSERT INTO health_profiles (id, display_name, role, age_label, pcp, clinic, contact, insurance_id, insurance_notes, allergies, notes, drive_doc_url, template, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
-        [
-          profile.id,
-          profile.name,
-          profile.role,
-          profile.age,
-          "Template PCP",
-          "Template clinic",
-          "Awaiting contact",
-          "Awaiting insurance ID",
-          TEMPLATE_LABEL,
-          "Awaiting allergy notes",
-          TEMPLATE_LABEL,
-          "",
-          at
-        ]
-      );
-    }
-  }
-  const visitCount = await db.queryOne("SELECT COUNT(*) as n FROM health_visits");
-  if (!visitCount || Number(visitCount.n) === 0) {
-    const today = todayInPt();
-    const people = (await db.query("SELECT id, role FROM health_profiles")).map((row) => ({ id: String(row.id), role: String(row.role) }));
-    for (const person of people) {
-      const kinds = person.role === "child" ? [
-        { kind: "well_child", title: "Well-child visit", next: addDays(today, 20) },
-        { kind: "dental", title: "Dental visit", next: addDays(today, 80) },
-        { kind: "vision", title: "Vision visit", next: addDays(today, -10) }
-      ] : [
-        { kind: "physical", title: "Annual physical", next: addDays(today, 45) },
-        { kind: "dental", title: "Dental visit", next: addDays(today, 12) },
-        { kind: "vision", title: "Vision visit", next: addDays(today, 120) },
-        { kind: "follow_up", title: "Preventative PCP follow-up", next: addDays(today, 60) }
-      ];
-      for (const visit of kinds) {
-        await db.run(
-          `INSERT INTO health_visits (id, person_id, kind, title, last_visit, next_due_date, notes, template, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)`,
-          [uuid(), person.id, visit.kind, visit.title, addDays(today, -300), visit.next, TEMPLATE_LABEL, at]
-        );
-      }
-    }
-  }
-  const vaccineCount = await db.queryOne("SELECT COUNT(*) as n FROM health_vaccines");
-  if (!vaccineCount || Number(vaccineCount.n) === 0) {
-    const kids = (await db.query("SELECT id FROM health_profiles WHERE role = 'child'")).map((row) => String(row.id));
-    const today = todayInPt();
-    for (const kid of kids) {
-      await db.run(
-        `INSERT INTO health_vaccines (id, person_id, vaccine, dose, completed_date, planned_target_date, spacing_window, clinic, notes, status, template, updated_at)
-         VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, 'planned', 1, ?)`,
-        [uuid(), kid, "Custom planned dose", "Next spaced dose", addDays(today, 40), "Keep the family spacing window", "Template clinic", TEMPLATE_LABEL, at]
-      );
-    }
-  }
-  const insuranceCount = await db.queryOne("SELECT COUNT(*) as n FROM health_insurance_rows");
-  if (!insuranceCount || Number(insuranceCount.n) === 0) {
-    const rows = [
-      ["Monthly premiums", "Awaiting Regence premium", "Awaiting Kaiser premium"],
-      ["Deductibles / OOP max", "Awaiting Regence deductible and OOP max", "Awaiting Kaiser deductible and OOP max"],
-      ["PCP / pediatrician continuity", "Current clinicians stay listed here", "Check whether current clinicians stay in network"],
-      ["Urgent care / ER access", "Awaiting Regence access notes", "Awaiting Kaiser access notes"],
-      ["Pros", "Awaiting Regence pros", "Awaiting Kaiser pros"],
-      ["Cons", "Awaiting Regence cons", "Awaiting Kaiser cons"],
-      ["Open questions", "Questions for the Healthcare Bot", "Questions for the Healthcare Bot"]
-    ];
-    for (const [index, row] of rows.entries()) {
-      await db.run("INSERT INTO health_insurance_rows (id, category, regence, kaiser, notes, template, sort_order) VALUES (?, ?, ?, ?, ?, 1, ?)", [
-        uuid(),
-        row[0],
-        row[1],
-        row[2],
-        TEMPLATE_LABEL,
-        index
-      ]);
-    }
-  }
-  const checklistCount = await db.queryOne("SELECT COUNT(*) as n FROM health_checklist");
-  if (!checklistCount || Number(checklistCount.n) === 0) {
-    const items = [
-      "Confirm current PCP and pediatrician continuity",
-      "Compare monthly premiums and OOP max",
-      "Map urgent care and ER access",
-      "List open questions for the Healthcare Bot",
-      "Decide a transition window over the next year"
-    ];
-    for (const [index, title] of items.entries()) {
-      await db.run("INSERT INTO health_checklist (id, title, done, template, sort_order) VALUES (?, ?, 0, 1, ?)", [uuid(), title, index]);
-    }
-  }
-}
-async function readHealthcare(db) {
-  await ensureHealthcare(db);
-  const today = todayInPt();
-  const settings = await db.queryOne("SELECT * FROM health_settings WHERE id = ?", ["current"]);
-  const profiles = (await db.query("SELECT * FROM health_profiles")).map(profileFromRow).sort((a, b) => {
-    const order = ["summer", "bruce", "son", "child-cameron", "child-luke", "child-abigail"];
-    return order.indexOf(a.id) - order.indexOf(b.id);
-  });
-  const names = new Map(profiles.map((profile) => [profile.id, profile.displayName]));
-  const visits = (await db.query("SELECT * FROM health_visits ORDER BY next_due_date ASC")).map((row) => ({
-    id: String(row.id),
-    personId: String(row.person_id),
-    personName: names.get(String(row.person_id)) ?? String(row.person_id),
-    kind: visitKindOf(row.kind),
-    title: String(row.title),
-    lastVisit: row.last_visit == null ? null : String(row.last_visit),
-    nextDueDate: row.next_due_date == null ? null : String(row.next_due_date),
-    status: careStatus(row.next_due_date == null ? null : String(row.next_due_date), today),
-    notes: String(row.notes ?? ""),
-    template: Number(row.template) === 1 || row.template === true
-  }));
-  const vaccines = (await db.query("SELECT * FROM health_vaccines ORDER BY person_id ASC, planned_target_date ASC")).map((row) => ({
-    id: String(row.id),
-    personId: String(row.person_id),
-    personName: names.get(String(row.person_id)) ?? String(row.person_id),
-    vaccine: String(row.vaccine),
-    dose: String(row.dose ?? ""),
-    completedDate: row.completed_date == null ? null : String(row.completed_date),
-    plannedTargetDate: row.planned_target_date == null ? null : String(row.planned_target_date),
-    spacingWindow: String(row.spacing_window ?? ""),
-    clinic: String(row.clinic ?? ""),
-    notes: String(row.notes ?? ""),
-    status: vaccineStatusOf(row.status),
-    template: Number(row.template) === 1 || row.template === true
-  }));
-  const insurance = (await db.query("SELECT * FROM health_insurance_rows ORDER BY sort_order ASC")).map((row) => ({
-    id: String(row.id),
-    category: String(row.category),
-    regence: String(row.regence ?? ""),
-    kaiser: String(row.kaiser ?? ""),
-    notes: String(row.notes ?? ""),
-    template: Number(row.template) === 1 || row.template === true
-  }));
-  const checklist = (await db.query("SELECT * FROM health_checklist ORDER BY sort_order ASC")).map((row) => ({
-    id: String(row.id),
-    title: String(row.title),
-    done: Number(row.done) === 1 || row.done === true,
-    template: Number(row.template) === 1 || row.template === true
-  }));
-  return {
-    today,
-    driveFolderUrl: String(settings?.drive_folder_url ?? ""),
-    driveFolderLabel: String(settings?.drive_folder_label ?? "Family Healthcare folder"),
-    profiles,
-    visits,
-    vaccines,
-    insurance,
-    checklist,
-    templateLabel: TEMPLATE_LABEL
-  };
-}
-async function saveDrive(db, actor, input) {
-  await ensureHealthcare(db);
-  await db.run("UPDATE health_settings SET drive_folder_url = ?, drive_folder_label = ?, updated_at = ? WHERE id = ?", [
-    cleanText3(input.driveFolderUrl, 300),
-    cleanText3(input.driveFolderLabel, 80) || "Family Healthcare folder",
-    nowIso(),
-    "current"
-  ]);
-  await audit3(db, actor, "configure", "health_settings", "current", `${actorLabel(actor)} updated the Family Healthcare Drive folder`);
-  return readHealthcare(db);
-}
-async function patchProfile(db, actor, id, input) {
-  const current = await db.queryOne("SELECT * FROM health_profiles WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  const profile = profileFromRow(current);
-  await db.run(
-    `UPDATE health_profiles SET display_name = ?, age_label = ?, pcp = ?, clinic = ?, contact = ?, insurance_id = ?, insurance_notes = ?, allergies = ?, notes = ?, drive_doc_url = ?, template = ?, updated_at = ? WHERE id = ?`,
-    [
-      cleanText3(input.displayName, 40) || profile.displayName,
-      cleanText3(input.ageLabel, 20) || profile.ageLabel,
-      input.pcp != null ? cleanText3(input.pcp, 80) : profile.pcp,
-      input.clinic != null ? cleanText3(input.clinic, 80) : profile.clinic,
-      input.contact != null ? cleanText3(input.contact, 80) : profile.contact,
-      input.insuranceId != null ? cleanText3(input.insuranceId, 40) : profile.insuranceId,
-      input.insuranceNotes != null ? cleanText3(input.insuranceNotes, 160) : profile.insuranceNotes,
-      input.allergies != null ? cleanText3(input.allergies, 160) : profile.allergies,
-      input.notes != null ? cleanText3(input.notes, 240) : profile.notes,
-      input.driveDocUrl != null ? cleanText3(input.driveDocUrl, 300) : profile.driveDocUrl,
-      input.template === false ? 0 : profile.template ? 1 : 0,
-      nowIso(),
-      id
-    ]
-  );
-  const updated = profileFromRow(await db.queryOne("SELECT * FROM health_profiles WHERE id = ?", [id]));
-  await audit3(db, actor, "update", "health_profile", id, `${actorLabel(actor)} updated a health profile`, { id });
-  return updated;
-}
-async function logVisit(db, actor, id, input) {
-  const current = await db.queryOne("SELECT * FROM health_visits WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  const today = todayInPt();
-  const lastVisit = dateOf(input.lastVisit) ?? today;
-  const nextDue = dateOf(input.nextDueDate) ?? addDays(lastVisit, 365);
-  await db.run("UPDATE health_visits SET last_visit = ?, next_due_date = ?, notes = ?, template = 0, updated_at = ? WHERE id = ?", [
-    lastVisit,
-    nextDue,
-    cleanText3(input.notes, 240) || String(current.notes ?? ""),
-    nowIso(),
-    id
-  ]);
-  await audit3(db, actor, "complete", "health_visit", id, `${actorLabel(actor)} logged a preventative visit`);
-  const state = await readHealthcare(db);
-  return state.visits.find((visit) => visit.id === id);
-}
-async function createVaccine(db, actor, input) {
-  const personId = cleanText3(input.personId, 40);
-  const vaccine = cleanText3(input.vaccine, 80);
-  if (!personId || !vaccine) return { error: "person_and_vaccine_required" };
-  const id = uuid();
-  await db.run(
-    `INSERT INTO health_vaccines (id, person_id, vaccine, dose, completed_date, planned_target_date, spacing_window, clinic, notes, status, template, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,
-    [
-      id,
-      personId,
-      vaccine,
-      cleanText3(input.dose, 40),
-      dateOf(input.completedDate),
-      dateOf(input.plannedTargetDate),
-      cleanText3(input.spacingWindow, 80),
-      cleanText3(input.clinic, 80),
-      cleanText3(input.notes, 240),
-      vaccineStatusOf(input.status),
-      nowIso()
-    ]
-  );
-  await audit3(db, actor, "create", "health_vaccine", id, `${actorLabel(actor)} added a custom vaccine plan item`);
-  return (await readHealthcare(db)).vaccines.find((item) => item.id === id);
-}
-async function patchVaccine(db, actor, id, input) {
-  const current = await db.queryOne("SELECT * FROM health_vaccines WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  await db.run(
-    `UPDATE health_vaccines SET vaccine = ?, dose = ?, completed_date = ?, planned_target_date = ?, spacing_window = ?, clinic = ?, notes = ?, status = ?, template = 0, updated_at = ? WHERE id = ?`,
-    [
-      cleanText3(input.vaccine, 80) || String(current.vaccine),
-      input.dose != null ? cleanText3(input.dose, 40) : String(current.dose ?? ""),
-      input.completedDate !== void 0 ? dateOf(input.completedDate) : current.completed_date == null ? null : String(current.completed_date),
-      input.plannedTargetDate !== void 0 ? dateOf(input.plannedTargetDate) : current.planned_target_date == null ? null : String(current.planned_target_date),
-      input.spacingWindow != null ? cleanText3(input.spacingWindow, 80) : String(current.spacing_window ?? ""),
-      input.clinic != null ? cleanText3(input.clinic, 80) : String(current.clinic ?? ""),
-      input.notes != null ? cleanText3(input.notes, 240) : String(current.notes ?? ""),
-      input.status != null ? vaccineStatusOf(input.status) : vaccineStatusOf(current.status),
-      nowIso(),
-      id
-    ]
-  );
-  await audit3(db, actor, "update", "health_vaccine", id, `${actorLabel(actor)} updated a custom vaccine plan item`);
-  return (await readHealthcare(db)).vaccines.find((item) => item.id === id);
-}
-async function patchInsurance(db, actor, id, input) {
-  const current = await db.queryOne("SELECT * FROM health_insurance_rows WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  await db.run("UPDATE health_insurance_rows SET regence = ?, kaiser = ?, notes = ?, template = 0 WHERE id = ?", [
-    input.regence != null ? cleanText3(input.regence, 200) : String(current.regence ?? ""),
-    input.kaiser != null ? cleanText3(input.kaiser, 200) : String(current.kaiser ?? ""),
-    input.notes != null ? cleanText3(input.notes, 200) : String(current.notes ?? ""),
-    id
-  ]);
-  await audit3(db, actor, "update", "health_insurance", id, `${actorLabel(actor)} updated an insurance comparison row`);
-  return (await readHealthcare(db)).insurance.find((item) => item.id === id);
-}
-async function toggleChecklist(db, actor, id) {
-  const current = await db.queryOne("SELECT * FROM health_checklist WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  const done = !(Number(current.done) === 1 || current.done === true);
-  await db.run("UPDATE health_checklist SET done = ?, template = 0 WHERE id = ?", [done ? 1 : 0, id]);
-  await audit3(db, actor, "update", "health_checklist", id, `${actorLabel(actor)} updated the insurance transition checklist`);
-  return { id, done };
-}
-function pathOf4(req) {
-  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
-}
-async function handleHealthcare(req, res, db) {
-  await ensureHealthcare(db);
-  const url = pathOf4(req).replace(/^\/api\/v1/, "/api");
-  const method = req.method || "GET";
-  const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS5);
-  if (!actor) return;
-  if (url === "/api/healthcare" && method === "GET") {
-    json(res, 200, await readHealthcare(db));
-    return;
-  }
-  if ((url === "/api/healthcare/drive" || url === "/api/healthcare/folder") && (method === "PUT" || method === "PATCH" || method === "POST")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    json(res, 200, await saveDrive(db, actor, body));
-    return;
-  }
-  const profileMatch = url.match(/^\/api\/healthcare\/profiles\/([^/]+)$/);
-  if (profileMatch && (method === "PATCH" || method === "PUT")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const updated = await patchProfile(db, actor, profileMatch[1], body);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  if (url === "/api/healthcare/visits" && method === "GET") {
-    json(res, 200, (await readHealthcare(db)).visits);
-    return;
-  }
-  const visitMatch = url.match(/^\/api\/healthcare\/visits\/([^/]+)\/log$/);
-  if (visitMatch && method === "POST") {
-    const body = parseJsonBody(raw) ?? {};
-    const updated = await logVisit(db, actor, visitMatch[1], body);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  if (url === "/api/healthcare/vaccines" && method === "GET") {
-    json(res, 200, (await readHealthcare(db)).vaccines);
-    return;
-  }
-  if (url === "/api/healthcare/vaccines" && method === "POST") {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const created = await createVaccine(db, actor, body);
-    if ("error" in created) return json(res, 400, created);
-    json(res, 201, created);
-    return;
-  }
-  const vaccineMatch = url.match(/^\/api\/healthcare\/vaccines\/([^/]+)$/);
-  if (vaccineMatch && (method === "PATCH" || method === "PUT")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const updated = await patchVaccine(db, actor, vaccineMatch[1], body);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  if (url === "/api/healthcare/insurance" && method === "GET") {
-    const state = await readHealthcare(db);
-    json(res, 200, { insurance: state.insurance, checklist: state.checklist });
-    return;
-  }
-  const insuranceMatch = url.match(/^\/api\/healthcare\/insurance\/([^/]+)$/);
-  if (insuranceMatch && (method === "PATCH" || method === "PUT")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const updated = await patchInsurance(db, actor, insuranceMatch[1], body);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  const checkMatch = url.match(/^\/api\/healthcare\/checklist\/([^/]+)$/);
-  if (checkMatch && method === "POST") {
-    const updated = await toggleChecklist(db, actor, checkMatch[1]);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  json(res, 404, { error: "not_found" });
-}
+// backend/src/api.ts
+init_healthcare2();
 
 // shared/homeschool.ts
 var HOMESCHOOL_KIDS = ["son", "cameron"];
@@ -5450,8 +8043,8 @@ ${xrefStart}
 
 // backend/src/homeschool.ts
 init_util();
-var BOT_WRITERS6 = /* @__PURE__ */ new Set(["homeschool-bot", "summer-boss-bot", "chief-bot"]);
-function cleanText4(value, max) {
+var BOT_WRITERS10 = /* @__PURE__ */ new Set(["homeschool-bot", "summer-boss-bot", "chief-bot"]);
+function cleanText8(value, max) {
   if (typeof value !== "string") return "";
   return value.trim().slice(0, max);
 }
@@ -5465,10 +8058,10 @@ function parseTasks(value, fallback) {
     }
     if (!item || typeof item !== "object") continue;
     const row = item;
-    const label = cleanText4(row.label ?? row.title, 120);
+    const label = cleanText8(row.label ?? row.title, 120);
     if (!label) continue;
     const minutes = typeof row.minutes === "number" && Number.isFinite(row.minutes) ? row.minutes : void 0;
-    tasks.push({ id: cleanText4(row.id, 40) || uuid(), label, minutes });
+    tasks.push({ id: cleanText8(row.id, 40) || uuid(), label, minutes });
   }
   return tasks.length ? tasks : fallback;
 }
@@ -5684,7 +8277,7 @@ async function readStudio(db, date = todayInPt()) {
     }
   };
 }
-async function audit4(db, actor, action, entityType, entityId, summary, after) {
+async function audit6(db, actor, action, entityType, entityId, summary, after) {
   await writeAudit(db, {
     actor: actor.kind === "person" ? personActor(actor.personId) : actor,
     action,
@@ -5705,13 +8298,13 @@ async function upsertSheet(db, actor, input) {
   const content = {
     kidId: kidRaw,
     date,
-    title: cleanText4(input.title, 80) || fallback.title,
+    title: cleanText8(input.title, 80) || fallback.title,
     durationMinutes: typeof input.durationMinutes === "number" ? input.durationMinutes : fallback.durationMinutes,
-    letterOfTheDay: cleanText4(input.letterOfTheDay, 2) || fallback.letterOfTheDay,
+    letterOfTheDay: cleanText8(input.letterOfTheDay, 2) || fallback.letterOfTheDay,
     checklist: parseTasks(input.checklist, fallback.checklist),
-    workspacePrompt: cleanText4(input.workspacePrompt, 240) || fallback.workspacePrompt,
+    workspacePrompt: cleanText8(input.workspacePrompt, 240) || fallback.workspacePrompt,
     bonusExercises: kidRaw === "cameron" ? parseTasks(input.bonusExercises, fallback.bonusExercises) : parseTasks(input.bonusExercises, []),
-    sourceNote: cleanText4(input.sourceNote ?? input.sourceUrl, 240) || fallback.sourceNote
+    sourceNote: cleanText8(input.sourceNote ?? input.sourceUrl, 240) || fallback.sourceNote
   };
   if (kidRaw === "cameron" && content.bonusExercises.length === 0) content.bonusExercises = fallback.bonusExercises;
   const existing = await db.queryOne("SELECT * FROM homeschool_sheets WHERE sheet_date = ? AND kid_id = ?", [date, kidRaw]);
@@ -5725,7 +8318,7 @@ async function upsertSheet(db, actor, input) {
       at,
       String(existing.id)
     ]);
-    await audit4(db, actor, "update", "homeschool_sheet", String(existing.id), `${actorLabel(actor)} updated ${kidProfile(kidRaw).name}'s sheet for ${date}`);
+    await audit6(db, actor, "update", "homeschool_sheet", String(existing.id), `${actorLabel(actor)} updated ${kidProfile(kidRaw).name}'s sheet for ${date}`);
     return sheetFromRow(await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [String(existing.id)]));
   }
   const id = uuid();
@@ -5734,25 +8327,25 @@ async function upsertSheet(db, actor, input) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [id, date, kidRaw, content.title, jsonParam(db, content), source, at, at]
   );
-  await audit4(db, actor, "create", "homeschool_sheet", id, `${actorLabel(actor)} stored ${kidProfile(kidRaw).name}'s sheet for ${date}`);
+  await audit6(db, actor, "create", "homeschool_sheet", id, `${actorLabel(actor)} stored ${kidProfile(kidRaw).name}'s sheet for ${date}`);
   return sheetFromRow(await db.queryOne("SELECT * FROM homeschool_sheets WHERE id = ?", [id]));
 }
 async function saveSettings(db, actor, input) {
   await ensureHomeschool(db);
   const current = await readSettings(db);
   const next = {
-    curriculumFolderUrl: input.curriculumFolderUrl === void 0 ? current.curriculumFolderUrl : cleanText4(input.curriculumFolderUrl, 400),
-    rewardsSheetUrl: input.rewardsSheetUrl === void 0 ? current.rewardsSheetUrl : cleanText4(input.rewardsSheetUrl, 400),
-    printerName: input.printerName === void 0 ? current.printerName : cleanText4(input.printerName, 80) || "Home printer",
-    printerNotes: input.printerNotes === void 0 ? current.printerNotes : cleanText4(input.printerNotes, 240),
-    printBridgeUrl: input.printBridgeUrl === void 0 ? current.printBridgeUrl : cleanText4(input.printBridgeUrl, 400),
-    interestTheme: input.interestTheme === void 0 ? current.interestTheme : cleanText4(input.interestTheme, 80) || DEFAULT_INTEREST_THEME
+    curriculumFolderUrl: input.curriculumFolderUrl === void 0 ? current.curriculumFolderUrl : cleanText8(input.curriculumFolderUrl, 400),
+    rewardsSheetUrl: input.rewardsSheetUrl === void 0 ? current.rewardsSheetUrl : cleanText8(input.rewardsSheetUrl, 400),
+    printerName: input.printerName === void 0 ? current.printerName : cleanText8(input.printerName, 80) || "Home printer",
+    printerNotes: input.printerNotes === void 0 ? current.printerNotes : cleanText8(input.printerNotes, 240),
+    printBridgeUrl: input.printBridgeUrl === void 0 ? current.printBridgeUrl : cleanText8(input.printBridgeUrl, 400),
+    interestTheme: input.interestTheme === void 0 ? current.interestTheme : cleanText8(input.interestTheme, 80) || DEFAULT_INTEREST_THEME
   };
   await db.run(
     `UPDATE homeschool_settings SET curriculum_folder_url = ?, rewards_sheet_url = ?, printer_name = ?, printer_notes = ?, print_bridge_url = ?, interest_theme = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
     [next.curriculumFolderUrl, next.rewardsSheetUrl, next.printerName, next.printerNotes, next.printBridgeUrl, next.interestTheme, nowIso(), actorLabel(actor), "current"]
   );
-  await audit4(db, actor, "configure", "homeschool_settings", "current", `${actorLabel(actor)} updated Homeschool Studio settings`, next);
+  await audit6(db, actor, "configure", "homeschool_settings", "current", `${actorLabel(actor)} updated Homeschool Studio settings`, next);
   return next;
 }
 async function completeLesson(db, actor, input) {
@@ -5771,7 +8364,7 @@ async function completeLesson(db, actor, input) {
     nowIso(),
     "son"
   ]);
-  await audit4(db, actor, "complete", "homeschool_rewards", "son", `${actorLabel(actor)} marked a 20-minute lesson complete`, {
+  await audit6(db, actor, "complete", "homeschool_rewards", "son", `${actorLabel(actor)} marked a 20-minute lesson complete`, {
     stars: nextStars,
     points: nextPoints
   });
@@ -5793,21 +8386,21 @@ function sendBytes(res, status, contentType, body, filename) {
   if (filename) res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
   res.end(body);
 }
-function pathOf5(req) {
+function pathOf9(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
-function queryOf(req) {
+function queryOf2(req) {
   return new URL(req.url || "/", "http://local").searchParams;
 }
 async function handleHomeschool(req, res, db) {
   await ensureHomeschool(db);
-  const url = pathOf5(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf9(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS6);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS10);
   if (!actor) return;
-  const date = queryOf(req).get("date") || todayInPt();
-  const kid = queryOf(req).get("kid") || void 0;
+  const date = queryOf2(req).get("date") || todayInPt();
+  const kid = queryOf2(req).get("kid") || void 0;
   if (url === "/api/homeschool" && method === "GET") {
     json(res, 200, await readStudio(db, date));
     return;
@@ -5846,7 +8439,7 @@ async function handleHomeschool(req, res, db) {
       json(res, 404, { error: "not_found" });
       return;
     }
-    sendBytes(res, 200, "text/html; charset=utf-8", sheetPrintHtml(selected, queryOf(req).get("autoprint") !== "0"));
+    sendBytes(res, 200, "text/html; charset=utf-8", sheetPrintHtml(selected, queryOf2(req).get("autoprint") !== "0"));
     return;
   }
   const sheetMatch = url.match(/^\/api\/homeschool\/sheets\/([^/]+)(\/pdf)?$/);
@@ -5914,1845 +8507,17 @@ async function handleHomeschool(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
-// shared/meal-plan.ts
-var MEAL_SLOTS = ["breakfast", "lunch", "snack", "dinner"];
-var DEFAULT_MACRO_TARGETS = {
-  kcal: 2583,
-  protein: 143,
-  fat: 86,
-  carbs: 308
-};
-function isMealSlot(value) {
-  return MEAL_SLOTS.includes(value);
-}
-function mealSlotLabel(slot) {
-  return slot.slice(0, 1).toUpperCase() + slot.slice(1);
-}
-function emptyMacros() {
-  return { kcal: 0, protein: 0, fat: 0, carbs: 0 };
-}
-function addMacros(left, right) {
-  return {
-    kcal: left.kcal + Number(right?.kcal ?? 0),
-    protein: left.protein + Number(right?.protein ?? 0),
-    fat: left.fat + Number(right?.fat ?? 0),
-    carbs: left.carbs + Number(right?.carbs ?? 0)
-  };
-}
-function formatMacroLine(macros) {
-  return `${Math.round(macros.kcal)} kcal \xB7 ${Math.round(macros.protein)}g P / ${Math.round(macros.fat)}g F / ${Math.round(macros.carbs)}g C`;
-}
-function formatMacroFactorCopy(input) {
-  const lines = [
-    `MacroFactor ${input.date}`,
-    `Targets: ${formatMacroLine(input.targets)}`,
-    "",
-    ...input.meals.map((meal) => `${mealSlotLabel(meal.slot)}: ${meal.title} \u2014 ${formatMacroLine(meal.macros)}`),
-    "",
-    `Day total: ${formatMacroLine(input.totals)}`
-  ];
-  return lines.join("\n");
-}
-
-// backend/src/meals.ts
-init_audit();
-init_auth();
-init_db();
-init_module_auth();
-init_util();
-var BOT_WRITERS7 = /* @__PURE__ */ new Set(["meal-bot", "summer-boss-bot", "chief-bot", "cal"]);
-function finite3(value) {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
-  return null;
-}
-function cleanText5(value, max) {
-  if (typeof value !== "string") return null;
-  const trimmed2 = value.trim();
-  if (!trimmed2) return null;
-  return trimmed2.slice(0, max);
-}
-function macrosFrom(input, fallback) {
-  const source = input ?? {};
-  const nested = source.macros && typeof source.macros === "object" ? source.macros : source;
-  return {
-    kcal: finite3(nested.kcal) ?? fallback?.kcal ?? 0,
-    protein: finite3(nested.protein ?? nested.p) ?? fallback?.protein ?? 0,
-    fat: finite3(nested.fat ?? nested.f) ?? fallback?.fat ?? 0,
-    carbs: finite3(nested.carbs ?? nested.c) ?? fallback?.carbs ?? 0
-  };
-}
-function parseTargets(value) {
-  if (!value || typeof value !== "object") return null;
-  const row = value;
-  const kcal = finite3(row.kcal);
-  const protein = finite3(row.protein ?? row.p);
-  const fat = finite3(row.fat ?? row.f);
-  const carbs = finite3(row.carbs ?? row.c);
-  if (kcal == null || protein == null || fat == null || carbs == null) return null;
-  if (kcal < 800 || kcal > 6e3 || protein < 0 || fat < 0 || carbs < 0) return null;
-  return { kcal, protein, fat, carbs };
-}
-function recipeFromRow(row) {
-  return {
-    id: String(row.id),
-    title: String(row.title),
-    prepMinutes: row.prep_minutes == null ? null : Number(row.prep_minutes),
-    cookMinutes: row.cook_minutes == null ? null : Number(row.cook_minutes),
-    servings: row.servings == null ? null : Number(row.servings),
-    ingredients: parseJson(row.ingredients, []),
-    steps: parseJson(row.steps, []),
-    sourceUrl: row.source_url == null || row.source_url === "" ? null : String(row.source_url),
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at)
-  };
-}
-function parseIngredients(value) {
-  if (value == null) return [];
-  if (!Array.isArray(value) || value.length > 40) return null;
-  const out = [];
-  for (const item of value) {
-    if (typeof item === "string") {
-      const name2 = cleanText5(item, 80);
-      if (!name2) return null;
-      out.push({ name: name2 });
-      continue;
-    }
-    if (!item || typeof item !== "object") return null;
-    const row = item;
-    const name = cleanText5(row.name, 80);
-    if (!name) return null;
-    out.push({ name, quantity: cleanText5(row.quantity, 40) });
-  }
-  return out;
-}
-function parseSteps(value) {
-  if (value == null) return [];
-  if (!Array.isArray(value) || value.length > 30) return null;
-  const steps = value.map((step) => cleanText5(step, 400));
-  if (steps.some((step) => !step)) return null;
-  return steps;
-}
-function addDays2(isoDate, days) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  const next = new Date(Date.UTC(year, month - 1, day + days));
-  return next.toISOString().slice(0, 10);
-}
-var HONEY_GARLIC_RECIPE_ID = "recipe-honey-garlic-chicken";
-async function seedStarterPlan(db) {
-  const recipeCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_recipes WHERE deleted_at IS NULL");
-  const at = nowIso();
-  if (!recipeCount || Number(recipeCount.n) === 0) {
-    await db.run(
-      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        HONEY_GARLIC_RECIPE_ID,
-        "Honey garlic chicken thighs",
-        10,
-        25,
-        4,
-        jsonParam(db, [
-          { name: "Chicken thighs", quantity: "1.5 lb" },
-          { name: "Honey", quantity: "3 tbsp" },
-          { name: "Soy sauce", quantity: "2 tbsp" },
-          { name: "Garlic", quantity: "4 cloves" },
-          { name: "Rice", quantity: "2 cups cooked" },
-          { name: "Broccoli", quantity: "1 head" }
-        ]),
-        jsonParam(db, [
-          "Pat the chicken dry and season with salt.",
-          "Whisk honey, soy sauce, and minced garlic.",
-          "Sear the thighs, then simmer in the sauce until cooked through.",
-          "Steam the broccoli and serve with rice."
-        ]),
-        null,
-        at,
-        at
-      ]
-    );
-  }
-  const mealCount = await db.queryOne("SELECT COUNT(*) as n FROM meal_plan_entries WHERE deleted_at IS NULL");
-  if (mealCount && Number(mealCount.n) > 0) return;
-  const today = todayInPt();
-  const tomorrow = addDays2(today, 1);
-  const starter = [
-    {
-      date: today,
-      slot: "breakfast",
-      title: "Greek yogurt bowl",
-      notes: "Yogurt, berries, and granola already in the fridge.",
-      macros: { kcal: 520, protein: 32, fat: 16, carbs: 58 },
-      recipeId: null
-    },
-    {
-      date: today,
-      slot: "lunch",
-      title: "Chicken, rice, and broccoli",
-      notes: "Use the cooked chicken and rice on hand.",
-      macros: { kcal: 680, protein: 48, fat: 18, carbs: 78 },
-      recipeId: null
-    },
-    {
-      date: today,
-      slot: "snack",
-      title: "Apple and cheddar",
-      notes: "Grab-and-go while the kids are busy.",
-      macros: { kcal: 280, protein: 18, fat: 12, carbs: 28 },
-      recipeId: null
-    },
-    {
-      date: today,
-      slot: "dinner",
-      title: "Honey garlic chicken thighs",
-      notes: "Uses chicken, rice, and broccoli already at home.",
-      macros: { kcal: 1103, protein: 45, fat: 40, carbs: 144 },
-      recipeId: HONEY_GARLIC_RECIPE_ID
-    },
-    {
-      date: tomorrow,
-      slot: "breakfast",
-      title: "Eggs and toast",
-      notes: "Simple breakfast from the fridge.",
-      macros: { kcal: 480, protein: 28, fat: 22, carbs: 40 },
-      recipeId: null
-    },
-    {
-      date: tomorrow,
-      slot: "lunch",
-      title: "Turkey rice bowl",
-      notes: "Leftover rice plus turkey.",
-      macros: { kcal: 640, protein: 46, fat: 16, carbs: 74 },
-      recipeId: null
-    },
-    {
-      date: tomorrow,
-      slot: "snack",
-      title: "Cottage cheese and berries",
-      notes: "",
-      macros: { kcal: 260, protein: 24, fat: 8, carbs: 22 },
-      recipeId: null
-    },
-    {
-      date: tomorrow,
-      slot: "dinner",
-      title: "Chicken, rice, and broccoli",
-      notes: "Keep dinner simple.",
-      macros: { kcal: 1203, protein: 45, fat: 40, carbs: 172 },
-      recipeId: null
-    }
-  ];
-  for (const meal of starter) {
-    await db.run(
-      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        uuid(),
-        meal.date,
-        meal.slot,
-        meal.title,
-        meal.notes || null,
-        meal.macros.kcal,
-        meal.macros.protein,
-        meal.macros.fat,
-        meal.macros.carbs,
-        meal.recipeId,
-        at,
-        at
-      ]
-    );
-  }
-}
-async function ensureMeals(db) {
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS meal_settings (
-      id TEXT PRIMARY KEY,
-      kcal REAL NOT NULL,
-      protein REAL NOT NULL,
-      fat REAL NOT NULL,
-      carbs REAL NOT NULL,
-      updated_at TEXT NOT NULL,
-      updated_by TEXT
-    );
-    CREATE TABLE IF NOT EXISTS meal_recipes (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      prep_minutes INTEGER,
-      cook_minutes INTEGER,
-      servings INTEGER,
-      ingredients TEXT NOT NULL,
-      steps TEXT NOT NULL,
-      source_url TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      deleted_at TEXT
-    );
-    CREATE TABLE IF NOT EXISTS meal_plan_entries (
-      id TEXT PRIMARY KEY,
-      plan_date TEXT NOT NULL,
-      slot TEXT NOT NULL,
-      title TEXT NOT NULL,
-      notes TEXT,
-      kcal REAL NOT NULL DEFAULT 0,
-      protein REAL NOT NULL DEFAULT 0,
-      fat REAL NOT NULL DEFAULT 0,
-      carbs REAL NOT NULL DEFAULT 0,
-      recipe_id TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      deleted_at TEXT
-    );
-  `);
-  const settings = await db.queryOne("SELECT id FROM meal_settings WHERE id = ?", ["current"]);
-  if (!settings) {
-    await db.run("INSERT INTO meal_settings (id, kcal, protein, fat, carbs, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?)", [
-      "current",
-      DEFAULT_MACRO_TARGETS.kcal,
-      DEFAULT_MACRO_TARGETS.protein,
-      DEFAULT_MACRO_TARGETS.fat,
-      DEFAULT_MACRO_TARGETS.carbs,
-      nowIso(),
-      "system"
-    ]);
-  }
-  await seedStarterPlan(db);
-  await seedHolidayMeals(db);
-}
-async function seedHolidayMeals(db) {
-  const at = nowIso();
-  const recipe = await db.queryOne("SELECT id FROM meal_recipes WHERE id = ?", ["recipe-ham-bone-soup"]);
-  if (!recipe) {
-    await db.run(
-      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        "recipe-ham-bone-soup",
-        "Ham Bone Soup (Melissa Clark / NYT Cooking)",
-        20,
-        85,
-        8,
-        jsonParam(db, [
-          { name: "Meaty ham bone" },
-          { name: "Bacon" },
-          { name: "Carrots" },
-          { name: "Celery" },
-          { name: "Yellow onion" },
-          { name: "Garlic" },
-          { name: "Green cabbage" },
-          { name: "Cooked white beans" },
-          { name: "Kale" },
-          { name: "Bay leaf and thyme" },
-          { name: "Black pepper" },
-          { name: "Olive oil" },
-          { name: "Water or broth" },
-          { name: "Crusty sourdough bread, to serve" }
-        ]),
-        jsonParam(db, [
-          "Render the bacon until crisp.",
-          "Saut\xE9 the onion, carrots, celery, and garlic.",
-          "Add the ham bone, liquid, and herbs and simmer about 1 hour, until the meat is tender.",
-          "Shred the meat off the bone.",
-          "Stir in the cabbage, cooked beans, and kale and simmer until tender.",
-          "Season to taste and serve with crusty sourdough."
-        ]),
-        null,
-        at,
-        at
-      ]
-    );
-  }
-  const meals = [
-    { id: "meal-2026-12-29", date: "2026-12-29", title: "Ham Bone Soup (Melissa Clark / NYT Cooking)", recipeId: "recipe-ham-bone-soup" },
-    { id: "meal-2026-12-30", date: "2026-12-30", title: "Pizza and Salad", recipeId: null },
-    { id: "meal-2026-12-31", date: "2026-12-31", title: "White Chicken Chili", recipeId: null },
-    { id: "meal-2027-01-01", date: "2027-01-01", title: "Spaghetti", recipeId: null }
-  ];
-  for (const meal of meals) {
-    const dinner = await db.queryOne("SELECT id FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [meal.date, "dinner"]);
-    if (dinner) {
-      await db.run("UPDATE meal_plan_entries SET title = ?, notes = ?, recipe_id = ?, updated_at = ? WHERE id = ?", [
-        meal.title,
-        "Meal Plan Automation",
-        meal.recipeId,
-        at,
-        dinner.id
-      ]);
-      continue;
-    }
-    const existing = await db.queryOne("SELECT id FROM meal_plan_entries WHERE id = ?", [meal.id]);
-    if (existing) continue;
-    await db.run(
-      `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
-       VALUES (?, ?, 'dinner', ?, ?, 0, 0, 0, 0, ?, ?, ?)`,
-      [meal.id, meal.date, meal.title, "Meal Plan Automation", meal.recipeId, at, at]
-    );
-  }
-}
-async function readTargets(db) {
-  await ensureMeals(db);
-  const row = await db.queryOne("SELECT * FROM meal_settings WHERE id = ?", ["current"]);
-  if (!row) return DEFAULT_MACRO_TARGETS;
-  return {
-    kcal: Number(row.kcal),
-    protein: Number(row.protein),
-    fat: Number(row.fat),
-    carbs: Number(row.carbs)
-  };
-}
-async function listRecipes(db) {
-  await ensureMeals(db);
-  const rows = await db.query("SELECT * FROM meal_recipes WHERE deleted_at IS NULL ORDER BY title ASC");
-  return rows.map(recipeFromRow);
-}
-async function recipeById(db, id) {
-  if (!id) return null;
-  const row = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [id]);
-  return row ? recipeFromRow(row) : null;
-}
-async function mealFromRow(db, row) {
-  const recipeId = row.recipe_id == null || row.recipe_id === "" ? null : String(row.recipe_id);
-  return {
-    id: String(row.id),
-    date: String(row.plan_date),
-    slot: String(row.slot),
-    title: String(row.title),
-    notes: row.notes == null || row.notes === "" ? null : String(row.notes),
-    macros: {
-      kcal: Number(row.kcal),
-      protein: Number(row.protein),
-      fat: Number(row.fat),
-      carbs: Number(row.carbs)
-    },
-    recipeId,
-    recipe: await recipeById(db, recipeId),
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at)
-  };
-}
-async function readDayPlan(db, date) {
-  await ensureMeals(db);
-  const rows = await db.query("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND deleted_at IS NULL", [date]);
-  const meals = [];
-  for (const slot of MEAL_SLOTS) {
-    const row = rows.find((item) => String(item.slot) === slot);
-    if (row) meals.push(await mealFromRow(db, row));
-  }
-  const extras = rows.filter((row) => !isMealSlot(String(row.slot)));
-  for (const row of extras) meals.push(await mealFromRow(db, row));
-  const totals = meals.reduce((sum, meal) => addMacros(sum, meal.macros), emptyMacros());
-  const targets = await readTargets(db);
-  return {
-    date,
-    meals,
-    totals,
-    targets,
-    copyText: formatMacroFactorCopy({
-      date,
-      targets,
-      meals: meals.map((meal) => ({ slot: meal.slot, title: meal.title, macros: meal.macros })),
-      totals
-    })
-  };
-}
-async function readMealPlan(db, date = todayInPt(), upcomingDays = 2) {
-  await ensureMeals(db);
-  const days = [];
-  for (let i = 0; i <= upcomingDays; i += 1) days.push(await readDayPlan(db, addDays2(date, i)));
-  return {
-    today: date,
-    targets: await readTargets(db),
-    days,
-    recipes: await listRecipes(db)
-  };
-}
-async function auditMeal(db, actor, action, entityType, entityId, summary, after) {
-  await writeAudit(db, {
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
-    action,
-    entityType,
-    entityId,
-    moduleSlot: "meals",
-    via: actor.kind === "bot" ? "bot" : "web",
-    after,
-    summary
-  });
-}
-async function saveTargets(db, actor, input) {
-  const targets = parseTargets(input);
-  if (!targets) return { error: "invalid_targets" };
-  await ensureMeals(db);
-  await db.run("UPDATE meal_settings SET kcal = ?, protein = ?, fat = ?, carbs = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
-    targets.kcal,
-    targets.protein,
-    targets.fat,
-    targets.carbs,
-    nowIso(),
-    actorLabel(actor),
-    "current"
-  ]);
-  await auditMeal(db, actor, "configure", "meal_targets", "current", `${actorLabel(actor)} updated MacroFactor targets`, targets);
-  return targets;
-}
-async function upsertRecipe(db, actor, input, id) {
-  await ensureMeals(db);
-  const title = cleanText5(input.title, 80);
-  const ingredients = parseIngredients(input.ingredients);
-  const steps = parseSteps(input.steps);
-  if (!title) return { error: "title_required", status: 400 };
-  if (!ingredients) return { error: "invalid_ingredients", status: 400 };
-  if (!steps) return { error: "invalid_steps", status: 400 };
-  const recipeId = id ?? (typeof input.id === "string" && input.id.trim() ? input.id.trim() : uuid());
-  const existing = await db.queryOne("SELECT * FROM meal_recipes WHERE id = ? AND deleted_at IS NULL", [recipeId]);
-  const at = nowIso();
-  const prep = finite3(input.prepMinutes ?? input.prep_minutes);
-  const cook = finite3(input.cookMinutes ?? input.cook_minutes);
-  const servings = finite3(input.servings);
-  const sourceUrl = cleanText5(input.sourceUrl ?? input.source_url, 240);
-  if (existing) {
-    await db.run(
-      "UPDATE meal_recipes SET title = ?, prep_minutes = ?, cook_minutes = ?, servings = ?, ingredients = ?, steps = ?, source_url = ?, updated_at = ? WHERE id = ?",
-      [title, prep, cook, servings, jsonParam(db, ingredients), jsonParam(db, steps), sourceUrl, at, recipeId]
-    );
-    await auditMeal(db, actor, "update", "meal_recipe", recipeId, `${actorLabel(actor)} updated recipe ${title}`);
-  } else {
-    await db.run(
-      `INSERT INTO meal_recipes (id, title, prep_minutes, cook_minutes, servings, ingredients, steps, source_url, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [recipeId, title, prep, cook, servings, jsonParam(db, ingredients), jsonParam(db, steps), sourceUrl, at, at]
-    );
-    await auditMeal(db, actor, "create", "meal_recipe", recipeId, `${actorLabel(actor)} saved recipe ${title}`);
-  }
-  return recipeFromRow(await db.queryOne("SELECT * FROM meal_recipes WHERE id = ?", [recipeId]));
-}
-async function upsertMeal(db, actor, input, id) {
-  await ensureMeals(db);
-  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
-  const slotValue = String(input.slot ?? "");
-  if (!isMealSlot(slotValue)) return { error: "invalid_slot", status: 400 };
-  const title = cleanText5(input.title, 80);
-  if (!title) return { error: "title_required", status: 400 };
-  let recipeId = typeof input.recipeId === "string" && input.recipeId.trim() ? input.recipeId.trim() : null;
-  if (input.recipe && typeof input.recipe === "object") {
-    const saved = await upsertRecipe(db, actor, input.recipe, recipeId ?? void 0);
-    if ("error" in saved) return saved;
-    recipeId = saved.id;
-  }
-  if (recipeId) {
-    const recipe = await recipeById(db, recipeId);
-    if (!recipe) return { error: "unknown_recipe", status: 400 };
-  }
-  const macros = macrosFrom(input);
-  const notes = cleanText5(input.notes, 200);
-  const at = nowIso();
-  const existingById = id ? await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ? AND deleted_at IS NULL", [id]) : void 0;
-  const existingBySlot = await db.queryOne("SELECT * FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [date, slotValue]);
-  const current = existingById ?? existingBySlot;
-  if (current) {
-    await db.run(
-      "UPDATE meal_plan_entries SET plan_date = ?, slot = ?, title = ?, notes = ?, kcal = ?, protein = ?, fat = ?, carbs = ?, recipe_id = ?, updated_at = ? WHERE id = ?",
-      [date, slotValue, title, notes, macros.kcal, macros.protein, macros.fat, macros.carbs, recipeId, at, String(current.id)]
-    );
-    await auditMeal(db, actor, "update", "meal_entry", String(current.id), `${actorLabel(actor)} updated ${slotValue} on ${date}`);
-    return mealFromRow(db, await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ?", [String(current.id)]));
-  }
-  const mealId = uuid();
-  await db.run(
-    `INSERT INTO meal_plan_entries (id, plan_date, slot, title, notes, kcal, protein, fat, carbs, recipe_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [mealId, date, slotValue, title, notes, macros.kcal, macros.protein, macros.fat, macros.carbs, recipeId, at, at]
-  );
-  await auditMeal(db, actor, "create", "meal_entry", mealId, `${actorLabel(actor)} added ${slotValue} on ${date}`);
-  return mealFromRow(db, await db.queryOne("SELECT * FROM meal_plan_entries WHERE id = ?", [mealId]));
-}
-async function replaceDayMeals(db, actor, input) {
-  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayInPt();
-  if (!Array.isArray(input.meals)) return { error: "meals_required", status: 400 };
-  for (const meal of input.meals) {
-    if (!meal || typeof meal !== "object") return { error: "invalid_meal", status: 400 };
-    const saved = await upsertMeal(db, actor, { ...meal, date });
-    if ("error" in saved) return saved;
-  }
-  return readDayPlan(db, date);
-}
-function pathOf6(req) {
-  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
-}
-function queryOf2(req) {
-  return new URL(req.url || "/", "http://local").searchParams;
-}
-async function handleMeals(req, res, db) {
-  await ensureMeals(db);
-  const url = pathOf6(req).replace(/^\/api\/v1/, "/api");
-  const method = req.method || "GET";
-  const raw = method === "GET" || method === "DELETE" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS7);
-  if (!actor) return;
-  if (url === "/api/meals" && method === "GET") {
-    const date = queryOf2(req).get("date") || todayInPt();
-    json(res, 200, await readMealPlan(db, date, 6));
-    return;
-  }
-  if (url === "/api/meals" && method === "POST") {
-    const body = parseJsonBody(raw);
-    if (!body) {
-      json(res, 400, { error: "invalid_json" });
-      return;
-    }
-    if (Array.isArray(body.meals)) {
-      const day = await replaceDayMeals(db, actor, body);
-      if ("error" in day) {
-        json(res, day.status, { error: day.error });
-        return;
-      }
-      json(res, 200, day);
-      return;
-    }
-    const meal = await upsertMeal(db, actor, body);
-    if ("error" in meal) {
-      json(res, meal.status, { error: meal.error });
-      return;
-    }
-    json(res, 201, meal);
-    return;
-  }
-  if (url === "/api/meals/targets" && method === "GET") {
-    json(res, 200, await readTargets(db));
-    return;
-  }
-  if (url === "/api/meals/targets" && (method === "PUT" || method === "PATCH" || method === "POST")) {
-    const body = parseJsonBody(raw);
-    if (!body) {
-      json(res, 400, { error: "invalid_json" });
-      return;
-    }
-    const saved = await saveTargets(db, actor, body.targets ?? body);
-    if ("error" in saved) {
-      json(res, 400, saved);
-      return;
-    }
-    json(res, 200, saved);
-    return;
-  }
-  if (url === "/api/meals/recipes" && method === "GET") {
-    json(res, 200, await listRecipes(db));
-    return;
-  }
-  if (url === "/api/meals/recipes" && method === "POST") {
-    const body = parseJsonBody(raw);
-    if (!body) {
-      json(res, 400, { error: "invalid_json" });
-      return;
-    }
-    const saved = await upsertRecipe(db, actor, body);
-    if ("error" in saved) {
-      json(res, saved.status, { error: saved.error });
-      return;
-    }
-    json(res, 201, saved);
-    return;
-  }
-  const recipeMatch = url.match(/^\/api\/meals\/recipes\/([^/]+)$/);
-  if (recipeMatch && method === "GET") {
-    const recipe = await recipeById(db, recipeMatch[1]);
-    if (!recipe) json(res, 404, { error: "not_found" });
-    else json(res, 200, recipe);
-    return;
-  }
-  if (recipeMatch && (method === "PATCH" || method === "PUT")) {
-    const body = parseJsonBody(raw);
-    if (!body) {
-      json(res, 400, { error: "invalid_json" });
-      return;
-    }
-    const saved = await upsertRecipe(db, actor, body, recipeMatch[1]);
-    if ("error" in saved) {
-      json(res, saved.status, { error: saved.error });
-      return;
-    }
-    json(res, 200, saved);
-    return;
-  }
-  const mealMatch = url.match(/^\/api\/meals\/([^/]+)$/);
-  if (mealMatch && (method === "PATCH" || method === "PUT")) {
-    const body = parseJsonBody(raw);
-    if (!body) {
-      json(res, 400, { error: "invalid_json" });
-      return;
-    }
-    const saved = await upsertMeal(db, actor, body, mealMatch[1]);
-    if ("error" in saved) {
-      json(res, saved.status, { error: saved.error });
-      return;
-    }
-    json(res, 200, saved);
-    return;
-  }
-  json(res, 404, { error: "not_found" });
-}
-
-// shared/trips.ts
-function addMonths(isoDate, months) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  const next = new Date(Date.UTC(year, month - 1 + months, day));
-  return next.toISOString().slice(0, 10);
-}
-function monthLabel(isoDate) {
-  const [year, month] = isoDate.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
-}
-function isShiftDay(isoDate) {
-  const start = Date.UTC(2026, 0, 1);
-  const [year, month, day] = isoDate.split("-").map(Number);
-  const current = Date.UTC(year, month - 1, day);
-  const diff = Math.round((current - start) / 864e5);
-  return diff % 3 === 0;
-}
-function budgetMath(input) {
-  const remainingUsd = input.annualBudgetUsd - input.committedUsd - input.spentUsd;
-  return {
-    annualBudgetUsd: input.annualBudgetUsd,
-    committedUsd: input.committedUsd,
-    spentUsd: input.spentUsd,
-    remainingUsd
-  };
-}
-
-// backend/src/trips.ts
-init_audit();
-init_auth();
-init_hub();
-init_module_auth();
-init_util();
-var BOT_WRITERS8 = /* @__PURE__ */ new Set(["vacation-planner", "chief-bot", "summer-boss-bot", "cal"]);
-function cleanText6(value, max) {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
-function money3(value) {
-  if (typeof value === "number" && Number.isFinite(value) && value >= 0) return value;
-  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
-  return null;
-}
-function addDays3(isoDate, days) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}
-function weekday(isoDate) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-}
-function ambitionFromRow(row) {
-  return {
-    id: String(row.id),
-    title: String(row.title),
-    kind: String(row.kind),
-    notes: String(row.notes ?? ""),
-    targetCostUsd: row.target_cost_usd == null ? null : Number(row.target_cost_usd)
-  };
-}
-function itemFromRow3(row) {
-  return {
-    id: String(row.id),
-    title: String(row.title),
-    status: String(row.status),
-    startDate: row.start_date == null ? null : String(row.start_date),
-    endDate: row.end_date == null ? null : String(row.end_date),
-    costUsd: Number(row.cost_usd ?? 0),
-    ambitionId: row.ambition_id == null ? null : String(row.ambition_id),
-    calendarSyncStatus: String(row.calendar_sync_status ?? "not_started"),
-    notes: String(row.notes ?? ""),
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at)
-  };
-}
-function suggestionFromRow(row, ambitions) {
-  const ambitionId = row.ambition_id == null ? null : String(row.ambition_id);
-  return {
-    id: String(row.id),
-    title: String(row.title),
-    estimatedCostUsd: Number(row.estimated_cost_usd ?? 0),
-    startDate: String(row.start_date),
-    endDate: String(row.end_date),
-    windowLabel: String(row.window_label ?? ""),
-    ambitionId,
-    ambitionTitle: ambitions.find((item) => item.id === ambitionId)?.title ?? null,
-    availability: String(row.availability ?? "open"),
-    status: String(row.status ?? "queued"),
-    notes: String(row.notes ?? "")
-  };
-}
-async function audit5(db, actor, action, entityType, entityId, summary, after) {
-  await writeAudit(db, {
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
-    action,
-    entityType,
-    entityId,
-    moduleSlot: "vacation",
-    via: actor.kind === "bot" ? "bot" : "web",
-    after,
-    summary
-  });
-}
-function overlaps(start, end, otherStart, otherEnd) {
-  if (!otherStart || !otherEnd) return false;
-  return start <= otherEnd && end >= otherStart;
-}
-function openWindows(today, horizonEnd, booked) {
-  const windows = [];
-  for (let cursor = today; cursor <= horizonEnd; cursor = addDays3(cursor, 1)) {
-    if (weekday(cursor) !== 6) continue;
-    const end = addDays3(cursor, 1);
-    if (end > horizonEnd) continue;
-    const conflict = booked.some((item) => (item.status === "booked" || item.status === "in_works") && overlaps(cursor, end, item.startDate, item.endDate));
-    if (conflict) continue;
-    const shiftAware = !isShiftDay(cursor) && !isShiftDay(end);
-    if (!shiftAware) continue;
-    windows.push({
-      startDate: cursor,
-      endDate: end,
-      label: `${cursor} to ${end} \xB7 open weekend`,
-      shiftAware: true
-    });
-  }
-  return windows;
-}
-async function financeTravel(db) {
-  const snapshot = await readFinance(db);
-  const travel = snapshot.groups.flatMap((group) => group.categories).find((category2) => category2.name === "Travel & Vacation");
-  return {
-    financeTravelPlanUsd: travel?.plan ?? 0,
-    financeTravelSpentUsd: travel?.actual ?? 0,
-    financeTravelRemainingUsd: travel?.remaining ?? 0,
-    financeMonth: snapshot.month
-  };
-}
-async function ensureTrips(db) {
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS trip_settings (
-      id TEXT PRIMARY KEY,
-      ambitions_year INTEGER NOT NULL,
-      annual_budget_usd REAL NOT NULL,
-      updated_at TEXT NOT NULL,
-      updated_by TEXT
-    );
-    CREATE TABLE IF NOT EXISTS trip_ambitions (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      kind TEXT NOT NULL,
-      notes TEXT,
-      target_cost_usd REAL,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS trip_items (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      status TEXT NOT NULL,
-      start_date TEXT,
-      end_date TEXT,
-      cost_usd REAL NOT NULL,
-      ambition_id TEXT,
-      calendar_sync_status TEXT NOT NULL,
-      notes TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS trip_suggestions (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      estimated_cost_usd REAL NOT NULL,
-      start_date TEXT NOT NULL,
-      end_date TEXT NOT NULL,
-      window_label TEXT,
-      ambition_id TEXT,
-      availability TEXT NOT NULL,
-      status TEXT NOT NULL,
-      notes TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-  `);
-  const settings = await db.queryOne("SELECT id FROM trip_settings WHERE id = ?", ["current"]);
-  const at = nowIso();
-  if (!settings) {
-    await db.run("INSERT INTO trip_settings (id, ambitions_year, annual_budget_usd, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)", [
-      "current",
-      2026,
-      8640,
-      at,
-      "system"
-    ]);
-  }
-  const ambitionCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_ambitions");
-  if (!ambitionCount || Number(ambitionCount.n) === 0) {
-    const ambitions = [
-      { title: "Spring family trip", kind: "family_trip", notes: "A few days away together.", cost: 1800 },
-      { title: "Monthly date night", kind: "date_night", notes: "Keep one easy night on the calendar.", cost: 120 },
-      { title: "Bucket-list day trip", kind: "bucket_list", notes: "One bigger experience this year.", cost: 400 }
-    ];
-    for (const ambition of ambitions) {
-      await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
-        uuid(),
-        ambition.title,
-        ambition.kind,
-        ambition.notes,
-        ambition.cost,
-        at,
-        at
-      ]);
-    }
-  }
-  const itemCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_items");
-  if (!itemCount || Number(itemCount.n) === 0) {
-    const today = todayInPt();
-    await db.run(
-      `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
-       VALUES (?, ?, 'booked', ?, ?, ?, NULL, 'synced', ?, ?, ?)`,
-      [uuid(), "Neighborhood lights walk", addDays3(today, 4), addDays3(today, 4), 0, "Already on the family calendar.", at, at]
-    );
-    await db.run(
-      `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
-       VALUES (?, ?, 'in_works', ?, ?, ?, NULL, 'queued_for_calendar', ?, ?, ?)`,
-      [uuid(), "January date night", "2027-01-16", "2027-01-16", 90, "Holding the evening while Bruce is off shift.", at, at]
-    );
-  }
-  const suggestionCount = await db.queryOne("SELECT COUNT(*) as n FROM trip_suggestions");
-  if (!suggestionCount || Number(suggestionCount.n) === 0) {
-    const ambitions = (await db.query("SELECT * FROM trip_ambitions")).map(ambitionFromRow);
-    const family = ambitions.find((item) => item.kind === "family_trip");
-    const dateNight = ambitions.find((item) => item.kind === "date_night");
-    await db.run(
-      `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', 'queued', ?, ?, ?)`,
-      [uuid(), "Coast weekend", 640, "2027-03-13", "2027-03-14", "Open March weekend", family?.id ?? null, "Fits the spring family trip ambition and remaining budget.", at, at]
-    );
-    await db.run(
-      `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'open', 'queued', ?, ?, ?)`,
-      [uuid(), "Sunday brunch date", 80, "2027-02-07", "2027-02-07", "Open Sunday after shift recovery", dateNight?.id ?? null, "Low-cost date night that stays inside the travel budget.", at, at]
-    );
-  }
-}
-async function readTrips(db) {
-  await ensureTrips(db);
-  const today = todayInPt();
-  const horizonEnd = addMonths(today, 6);
-  const settings = await db.queryOne("SELECT * FROM trip_settings WHERE id = ?", ["current"]);
-  const ambitions = (await db.query("SELECT * FROM trip_ambitions ORDER BY title ASC")).map(ambitionFromRow);
-  const items = (await db.query("SELECT * FROM trip_items ORDER BY start_date ASC")).map(itemFromRow3);
-  const suggestions = (await db.query("SELECT * FROM trip_suggestions WHERE status = 'queued' ORDER BY start_date ASC")).map((row) => suggestionFromRow(row, ambitions));
-  const active = items.filter((item) => item.status === "booked" || item.status === "in_works");
-  const windows = openWindows(today, horizonEnd, items);
-  const timeline = [];
-  for (let i = 0; i < 6; i += 1) {
-    const monthDate = addMonths(`${today.slice(0, 7)}-01`, i);
-    const month = monthDate.slice(0, 7);
-    timeline.push({
-      month,
-      label: monthLabel(monthDate),
-      items: active.filter((item) => (item.startDate ?? "").startsWith(month)),
-      openWindows: windows.filter((window) => window.startDate.startsWith(month)).slice(0, 3)
-    });
-  }
-  const finance = await financeTravel(db);
-  const committedUsd = active.reduce((sum, item) => sum + item.costUsd, 0);
-  const budget = {
-    ...budgetMath({
-      annualBudgetUsd: Number(settings?.annual_budget_usd ?? 8640),
-      committedUsd,
-      spentUsd: finance.financeTravelSpentUsd
-    }),
-    ...finance
-  };
-  const horizonStatus = items.some((item) => item.status === "booked") ? "booked" : items.some((item) => item.status === "in_works") ? "in_works" : "open";
-  return {
-    today,
-    horizonEnd,
-    horizonStatus,
-    timeline,
-    ambitions,
-    ambitionsYear: Number(settings?.ambitions_year ?? 2026),
-    budget,
-    booked: active,
-    suggestions
-  };
-}
-async function saveAmbitions(db, actor, input) {
-  await ensureTrips(db);
-  if (typeof input.annualBudgetUsd === "number" || typeof input.ambitionsYear === "number") {
-    const current = await db.queryOne("SELECT * FROM trip_settings WHERE id = ?", ["current"]);
-    await db.run("UPDATE trip_settings SET ambitions_year = ?, annual_budget_usd = ?, updated_at = ?, updated_by = ? WHERE id = ?", [
-      typeof input.ambitionsYear === "number" ? input.ambitionsYear : Number(current?.ambitions_year ?? 2026),
-      typeof input.annualBudgetUsd === "number" ? input.annualBudgetUsd : Number(current?.annual_budget_usd ?? 8640),
-      nowIso(),
-      actorLabel(actor),
-      "current"
-    ]);
-  }
-  if (Array.isArray(input.ambitions)) {
-    await db.run("DELETE FROM trip_ambitions");
-    const at = nowIso();
-    for (const raw of input.ambitions) {
-      if (!raw || typeof raw !== "object") continue;
-      const row = raw;
-      const title = cleanText6(row.title, 80);
-      if (!title) continue;
-      await db.run("INSERT INTO trip_ambitions (id, title, kind, notes, target_cost_usd, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
-        cleanText6(row.id, 40) || uuid(),
-        title,
-        cleanText6(row.kind, 40) || "experience",
-        cleanText6(row.notes, 240),
-        money3(row.targetCostUsd),
-        at,
-        at
-      ]);
-    }
-  }
-  await audit5(db, actor, "configure", "trip_settings", "current", `${actorLabel(actor)} updated yearly trip ambitions and budget`);
-  return readTrips(db);
-}
-async function createSuggestion(db, actor, input) {
-  await ensureTrips(db);
-  const title = cleanText6(input.title, 80);
-  const startDate = cleanText6(input.startDate, 10);
-  const endDate = cleanText6(input.endDate, 10) || startDate;
-  if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: "title_and_date_required" };
-  const id = uuid();
-  const at = nowIso();
-  await db.run(
-    `INSERT INTO trip_suggestions (id, title, estimated_cost_usd, start_date, end_date, window_label, ambition_id, availability, status, notes, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)`,
-    [
-      id,
-      title,
-      money3(input.estimatedCostUsd ?? input.costUsd) ?? 0,
-      startDate,
-      endDate,
-      cleanText6(input.windowLabel, 80) || `${startDate} window`,
-      cleanText6(input.ambitionId, 40) || null,
-      cleanText6(input.availability, 20) || "open",
-      cleanText6(input.notes, 240),
-      at,
-      at
-    ]
-  );
-  const state = await readTrips(db);
-  const suggestion = state.suggestions.find((item) => item.id === id) ?? suggestionFromRow(await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]), state.ambitions);
-  await audit5(db, actor, "create", "trip_suggestion", id, `${actorLabel(actor)} queued trip suggestion ${title}`, suggestion);
-  return suggestion;
-}
-async function bookSuggestion(db, actor, id) {
-  await ensureTrips(db);
-  const row = await db.queryOne("SELECT * FROM trip_suggestions WHERE id = ?", [id]);
-  if (!row) return { error: "not_found", status: 404 };
-  if (String(row.status) !== "queued") return { error: "not_queued", status: 409 };
-  const itemId = uuid();
-  const at = nowIso();
-  await db.run(
-    `INSERT INTO trip_items (id, title, status, start_date, end_date, cost_usd, ambition_id, calendar_sync_status, notes, created_at, updated_at)
-     VALUES (?, ?, 'booked', ?, ?, ?, ?, 'queued_for_calendar', ?, ?, ?)`,
-    [itemId, String(row.title), String(row.start_date), String(row.end_date), Number(row.estimated_cost_usd ?? 0), row.ambition_id == null ? null : String(row.ambition_id), String(row.notes ?? ""), at, at]
-  );
-  await db.run("UPDATE trip_suggestions SET status = 'approved', updated_at = ? WHERE id = ?", [at, id]);
-  await ingestEvent(db, {
-    type: "trip.booked",
-    payload: {
-      tripId: itemId,
-      title: String(row.title),
-      startDate: String(row.start_date),
-      endDate: String(row.end_date),
-      costUsd: Number(row.estimated_cost_usd ?? 0),
-      calendar: "shared_family"
-    },
-    moduleSlot: "vacation",
-    tags: ["trip"],
-    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor
-  });
-  const item = itemFromRow3(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [itemId]));
-  await audit5(db, actor, "approve", "trip_item", itemId, `${actorLabel(actor)} approved and booked ${item.title}`, item);
-  return item;
-}
-async function confirmCalendar(db, actor, id, status) {
-  const current = await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  await db.run("UPDATE trip_items SET calendar_sync_status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
-  const item = itemFromRow3(await db.queryOne("SELECT * FROM trip_items WHERE id = ?", [id]));
-  await audit5(db, actor, "update", "trip_item", id, `${actorLabel(actor)} updated calendar sync for ${item.title}`, item);
-  return item;
-}
-function pathOf7(req) {
-  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
-}
-async function handleTrips(req, res, db) {
-  await ensureTrips(db);
-  const url = pathOf7(req).replace(/^\/api\/v1/, "/api");
-  const method = req.method || "GET";
-  const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS8);
-  if (!actor) return;
-  if ((url === "/api/trips" || url === "/api/vacation") && method === "GET") {
-    json(res, 200, await readTrips(db));
-    return;
-  }
-  if ((url === "/api/trips/ambitions" || url === "/api/trips/budget") && method === "GET") {
-    const state = await readTrips(db);
-    json(res, 200, { ambitionsYear: state.ambitionsYear, ambitions: state.ambitions, budget: state.budget });
-    return;
-  }
-  if ((url === "/api/trips/ambitions" || url === "/api/trips/budget") && (method === "PUT" || method === "PATCH" || method === "POST")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    json(res, 200, await saveAmbitions(db, actor, body));
-    return;
-  }
-  if (url === "/api/trips/availability" && method === "GET") {
-    const state = await readTrips(db);
-    json(res, 200, { today: state.today, horizonEnd: state.horizonEnd, timeline: state.timeline, horizonStatus: state.horizonStatus });
-    return;
-  }
-  if (url === "/api/trips/suggestions" && method === "GET") {
-    json(res, 200, (await readTrips(db)).suggestions);
-    return;
-  }
-  if (url === "/api/trips/suggestions" && method === "POST") {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const created = await createSuggestion(db, actor, body);
-    if ("error" in created) return json(res, 400, created);
-    json(res, 201, created);
-    return;
-  }
-  const bookMatch = url.match(/^\/api\/trips\/suggestions\/([^/]+)\/book$/);
-  if (bookMatch && method === "POST") {
-    const booked = await bookSuggestion(db, actor, bookMatch[1]);
-    if ("error" in booked) return json(res, booked.status, { error: booked.error });
-    json(res, 200, booked);
-    return;
-  }
-  const calendarMatch = url.match(/^\/api\/trips\/items\/([^/]+)\/calendar$/);
-  if (calendarMatch && method === "POST") {
-    const body = parseJsonBody(raw) ?? {};
-    const status = body.status === "synced" || body.status === "failed" || body.status === "queued_for_calendar" ? body.status : "synced";
-    const updated = await confirmCalendar(db, actor, calendarMatch[1], status);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  json(res, 404, { error: "not_found" });
-}
-
-// shared/maintenance.ts
-function addDays4(isoDate, days) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}
-function nextDueDate(lastCompletedDate, intervalDays, today) {
-  if (!lastCompletedDate) return today;
-  return addDays4(lastCompletedDate, Math.max(1, intervalDays));
-}
-function leadStartDate(nextDue, leadWindowDays) {
-  return addDays4(nextDue, -Math.max(0, leadWindowDays));
-}
-function shouldSurfaceMaintenance(input) {
-  if (input.status !== "active") return false;
-  if (input.snoozedUntil && input.snoozedUntil > input.today) return false;
-  return input.today >= leadStartDate(input.nextDueDate, input.leadWindowDays);
-}
-function buildMaintenanceIcs(items) {
-  const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
-  const events = items.map((item) => {
-    const day = item.nextDueDate.replace(/-/g, "");
-    const summary = `${item.assetName}: ${item.task}`.replace(/\n/g, " ");
-    const description = `${item.notes || "Family maintenance"} \xB7 assigned ${item.assignedTo}`.replace(/\n/g, " ");
-    return [
-      "BEGIN:VEVENT",
-      `UID:${item.id}@opsal-family`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART;VALUE=DATE:${day}`,
-      `SUMMARY:${summary}`,
-      `DESCRIPTION:${description}`,
-      "END:VEVENT"
-    ].join("\r\n");
-  }).join("\r\n");
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Opsal Family//Maintenance//EN", "CALSCALE:GREGORIAN", events, "END:VCALENDAR", ""].join("\r\n");
-}
-
-// backend/src/maintenance.ts
-init_audit();
-init_auth();
-init_db();
-init_hub();
-
-// shared/todo-triage.ts
-var TODO_DURATIONS = [5, 15, 30, 60, 120];
-var HELPER_BOTS = [
-  { id: "chief-bot", label: "Chief Bot" },
-  { id: "summer-boss-bot", label: "Boss Bot" },
-  { id: "meal-bot", label: "Meal Bot" },
-  { id: "ramit", label: "Ramit Bot" },
-  { id: "homeschool", label: "Homeschool Bot" }
-];
-var KIDS = [
-  { id: "annon", label: "Annon" },
-  { id: "cameron", label: "Cameron" },
-  { id: "luke", label: "Luke" },
-  { id: "abigail", label: "Abigail" }
-];
-function durationOf(value, fallback = 15) {
-  const next = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
-  return TODO_DURATIONS.includes(next) ? next : fallback;
-}
-function helperBotOf(value) {
-  return HELPER_BOTS.some((bot) => bot.id === value) ? value : null;
-}
-function kidOf(value) {
-  return KIDS.some((kid) => kid.id === value) ? value : null;
-}
-function scopeOf(value) {
-  return value === "couple-days" || value === "multi-day" ? value : "one-shot";
-}
-function httpUrlOf(value) {
-  if (typeof value !== "string") return null;
-  const trimmed2 = value.trim();
-  if (!/^https?:\/\//i.test(trimmed2)) return null;
-  return trimmed2.slice(0, 500);
-}
-
-// backend/src/maintenance.ts
-init_module_auth();
-init_util();
-var BOT_WRITERS9 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance"]);
-var STARTER_TEMPLATES = [
-  { assetName: "Family car", task: "Tire rotation", category: "vehicles", intervalDays: 180, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template. Confirm tire size before booking." },
-  { assetName: "Family car", task: "Oil change / car servicing", category: "vehicles", intervalDays: 180, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template. Add the exact oil spec when you activate it." },
-  { assetName: "Family car", task: "Wiper blades", category: "vehicles", intervalDays: 365, leadWindowDays: 21, assignedTo: "shared", notes: "Starter template." },
-  { assetName: "Washer", task: "Washer tub clean", category: "appliances", intervalDays: 30, leadWindowDays: 7, assignedTo: "summer", notes: "Starter template.", activate: true, lastCompletedOffset: -28 },
-  { assetName: "Dryer", task: "Dryer vent cleanout", category: "appliances", intervalDays: 180, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template." },
-  { assetName: "Dishwasher", task: "Dishwasher filter / descale", category: "appliances", intervalDays: 90, leadWindowDays: 10, assignedTo: "summer", notes: "Starter template." },
-  { assetName: "Fridge", task: "Fridge coil / water filter", category: "appliances", intervalDays: 180, leadWindowDays: 14, assignedTo: "shared", notes: "Starter template. Add the filter part number when you activate it." },
-  { assetName: "HVAC", task: "HVAC filter change", category: "home_hvac", intervalDays: 90, leadWindowDays: 14, assignedTo: "bruce", notes: "Starter template. Add the exact filter size when you activate it.", activate: true, lastCompletedOffset: -80 },
-  { assetName: "Home", task: "Gutters", category: "home_hvac", intervalDays: 180, leadWindowDays: 21, assignedTo: "bruce", notes: "Starter template." },
-  { assetName: "Home", task: "Smoke / CO detector batteries", category: "home_hvac", intervalDays: 365, leadWindowDays: 21, assignedTo: "shared", notes: "Starter template." },
-  { assetName: "Home", task: "Water heater flush", category: "home_hvac", intervalDays: 365, leadWindowDays: 21, assignedTo: "bruce", notes: "Starter template." },
-  { assetName: "Yard", task: "Yard / seasonal", category: "home_hvac", intervalDays: 90, leadWindowDays: 14, assignedTo: "shared", notes: "Starter template." }
-];
-function cleanText7(value, max) {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
-function ownerOf(value, fallback = "shared") {
-  return value === "bruce" || value === "summer" || value === "shared" ? value : fallback;
-}
-function ownerDb(owner) {
-  return owner === "shared" ? null : owner;
-}
-function priorityOf(value) {
-  if (value === "medium") return "normal";
-  return value === "high" || value === "low" || value === "normal" ? value : "normal";
-}
-function categoryOf(value) {
-  return value === "vehicles" || value === "appliances" || value === "home_hvac" || value === "custom" ? value : "custom";
-}
-function daysOf(value, fallback) {
-  const next = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
-  return Number.isFinite(next) && next > 0 ? Math.round(next) : fallback;
-}
-function dateOf2(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
-}
-function tagsParam(db, tags) {
-  return db.dialect === "sqlite" ? jsonParam(db, tags) : `{${tags.join(",")}}`;
-}
-function todoFromRow(row) {
-  const data = parseJson(row.data, {});
-  const tags = asArray(row.tags);
-  return {
-    id: String(row.id),
-    title: String(row.title),
-    status: String(row.status),
-    tags,
-    ownerId: ownerOf(row.owner_id, "shared"),
-    assignee: data.assignee === "bot" ? "bot" : kidOf(data.assignee) ?? ownerOf(row.owner_id, "shared"),
-    scope: scopeOf(data.scope),
-    botLane: data.botLane === "approved" ? "approved" : data.assignee === "bot" ? "pending" : "none",
-    priority: priorityOf(data.priority),
-    dueDate: dateOf2(data.dueDate),
-    snoozedUntil: dateOf2(data.snoozedUntil),
-    maintenanceId: typeof data.maintenanceId === "string" ? data.maintenanceId : null,
-    maintenanceBadge: tags.includes("maintenance") || typeof data.maintenanceId === "string",
-    notes: typeof data.notes === "string" ? data.notes : "",
-    timeframe: typeof data.timeframe === "string" ? data.timeframe : "other",
-    module: typeof data.module === "string" ? data.module : null,
-    moduleId: typeof data.moduleId === "string" ? data.moduleId : null,
-    durationMinutes: durationOf(data.durationMinutes),
-    helperBot: helperBotOf(data.helperBot),
-    dailyTop: data.dailyTop === true,
-    link: httpUrlOf(data.link),
-    imageUrl: httpUrlOf(data.imageUrl),
-    sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 1e5,
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at)
-  };
-}
-function maintenanceFromRow(row) {
-  return {
-    id: String(row.id),
-    assetName: String(row.asset_name),
-    task: String(row.task),
-    category: categoryOf(row.category),
-    intervalDays: Number(row.interval_days),
-    lastCompletedDate: row.last_completed_date == null ? null : String(row.last_completed_date),
-    nextDueDate: String(row.next_due_date),
-    leadWindowDays: Number(row.lead_window_days),
-    assignedTo: ownerOf(row.assigned_to),
-    notes: String(row.notes ?? ""),
-    status: String(row.status),
-    template: String(row.status) === "template",
-    calendarSyncStatus: String(row.calendar_sync_status ?? "not_started"),
-    snoozedUntil: row.snoozed_until == null ? null : String(row.snoozed_until),
-    todoId: row.todo_id == null ? null : String(row.todo_id),
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at)
-  };
-}
-async function audit6(db, actor, action, entityType, entityId, summary, after) {
-  await writeAudit(db, {
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
-    action,
-    entityType,
-    entityId,
-    moduleSlot: "todos",
-    via: actor.kind === "bot" ? "bot" : "web",
-    after,
-    summary
-  });
-}
-async function ensureMaintenance(db) {
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS maintenance_items (
-      id TEXT PRIMARY KEY,
-      asset_name TEXT NOT NULL,
-      task TEXT NOT NULL,
-      category TEXT NOT NULL,
-      interval_days INTEGER NOT NULL,
-      last_completed_date TEXT,
-      next_due_date TEXT NOT NULL,
-      lead_window_days INTEGER NOT NULL,
-      assigned_to TEXT NOT NULL,
-      notes TEXT,
-      status TEXT NOT NULL,
-      calendar_sync_status TEXT NOT NULL,
-      snoozed_until TEXT,
-      todo_id TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS maintenance_history (
-      id TEXT PRIMARY KEY,
-      maintenance_id TEXT NOT NULL,
-      completed_on TEXT NOT NULL,
-      completed_by TEXT NOT NULL,
-      notes TEXT,
-      created_at TEXT NOT NULL
-    );
-  `);
-  const count = await db.queryOne("SELECT COUNT(*) as n FROM maintenance_items");
-  if (!count || Number(count.n) === 0) {
-    const today = todayInPt();
-    const at = nowIso();
-    for (const template of STARTER_TEMPLATES) {
-      const lastCompleted = template.activate ? addDays4(today, template.lastCompletedOffset ?? -template.intervalDays) : null;
-      const status = template.activate ? "active" : "template";
-      await db.run(
-        `INSERT INTO maintenance_items (id, asset_name, task, category, interval_days, last_completed_date, next_due_date, lead_window_days, assigned_to, notes, status, calendar_sync_status, snoozed_until, todo_id, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'not_started', NULL, NULL, ?, ?)`,
-        [
-          uuid(),
-          template.assetName,
-          template.task,
-          template.category,
-          template.intervalDays,
-          lastCompleted,
-          nextDueDate(lastCompleted, template.intervalDays, today),
-          template.leadWindowDays,
-          template.assignedTo,
-          template.notes,
-          status,
-          at,
-          at
-        ]
-      );
-    }
-  }
-  await surfaceDueMaintenance(db);
-}
-async function upsertSurfacedTodo(db, item, today) {
-  const title = `${item.assetName}: ${item.task}`;
-  const data = {
-    priority: item.nextDueDate <= today ? "high" : "normal",
-    dueDate: item.nextDueDate,
-    maintenanceId: item.id,
-    notes: item.notes,
-    source: "maintenance"
-  };
-  if (item.todoId) {
-    const existing = await db.queryOne("SELECT * FROM module_items WHERE id = ? AND deleted_at IS NULL", [item.todoId]);
-    if (existing) {
-      const previous = parseJson(existing.data, {});
-      await db.run(
-        "UPDATE module_items SET title = ?, status = ?, tags = ?, data = ?, owner_id = ?, updated_at = ? WHERE id = ?",
-        [
-          String(existing.title || title),
-          "open",
-          tagsParam(db, Array.from(/* @__PURE__ */ new Set([...asArray(existing.tags), "maintenance", "home"]))),
-          jsonParam(db, { ...previous, ...data, notes: previous.notes || data.notes }),
-          existing.owner_id == null ? ownerDb(item.assignedTo) : String(existing.owner_id),
-          nowIso(),
-          item.todoId
-        ]
-      );
-      return item.todoId;
-    }
-  }
-  const id = uuid();
-  const at = nowIso();
-  await db.run(
-    `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, updated_by_kind, updated_by_person, created_at, updated_at)
-     VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, ?, 1, 'system', NULL, 'system', NULL, ?, ?)`,
-    [id, title, tagsParam(db, ["maintenance", "home"]), jsonParam(db, data), ownerDb(item.assignedTo), at, at]
-  );
-  await db.run("UPDATE maintenance_items SET todo_id = ?, updated_at = ? WHERE id = ?", [id, at, item.id]);
-  return id;
-}
-async function surfaceDueMaintenance(db) {
-  const today = todayInPt();
-  const rows = (await db.query("SELECT * FROM maintenance_items")).map(maintenanceFromRow);
-  for (const item of rows) {
-    const due = shouldSurfaceMaintenance({
-      status: item.status,
-      nextDueDate: item.nextDueDate,
-      leadWindowDays: item.leadWindowDays,
-      snoozedUntil: item.snoozedUntil,
-      today
-    });
-    if (due) {
-      await upsertSurfacedTodo(db, item, today);
-    } else if (item.todoId) {
-      const linked = await db.queryOne("SELECT data FROM module_items WHERE id = ?", [item.todoId]);
-      const data = parseJson(linked?.data, {});
-      if (data.seed) continue;
-      await db.run("UPDATE module_items SET status = 'done', updated_at = ? WHERE id = ? AND status != 'done'", [nowIso(), item.todoId]);
-    }
-  }
-}
-async function readTodosMaintenance(db) {
-  await ensureMaintenance(db);
-  const today = todayInPt();
-  const todos = (await db.query("SELECT * FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL")).map(todoFromRow);
-  const visible = todos.sort((a, b) => {
-    if (a.status !== b.status) return a.status === "done" ? 1 : -1;
-    if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
-    return a.createdAt.localeCompare(b.createdAt);
-  });
-  const maintenance = (await db.query("SELECT * FROM maintenance_items WHERE status != 'template' ORDER BY next_due_date ASC")).map(maintenanceFromRow);
-  const templates = (await db.query("SELECT * FROM maintenance_items WHERE status = 'template' ORDER BY category ASC, task ASC")).map(maintenanceFromRow);
-  const history = (await db.query("SELECT * FROM maintenance_history ORDER BY completed_on DESC, created_at DESC")).map((row) => ({
-    id: String(row.id),
-    maintenanceId: String(row.maintenance_id),
-    completedOn: String(row.completed_on),
-    completedBy: String(row.completed_by),
-    notes: String(row.notes ?? "")
-  }));
-  return {
-    today,
-    todos: visible,
-    maintenance,
-    templates,
-    history,
-    calendar: maintenance.filter((item) => item.status === "active").map((item) => ({
-      id: item.id,
-      title: `${item.assetName}: ${item.task}`,
-      date: item.nextDueDate,
-      calendarSyncStatus: item.calendarSyncStatus
-    }))
-  };
-}
-async function createTodo(db, actor, input) {
-  const title = cleanText7(input.title, 120);
-  if (!title) return { error: "title_required" };
-  const id = uuid();
-  const at = nowIso();
-  const tags = Array.isArray(input.tags) ? input.tags.map(String) : [];
-  const dueDate = dateOf2(input.dueDate);
-  const kid = kidOf(input.assignee);
-  const assigneeBot = input.assignee === "bot" || input.ownerId === "bot";
-  const data = {
-    priority: input.priority != null ? priorityOf(input.priority) : "normal",
-    dueDate,
-    notes: cleanText7(input.notes, 500),
-    assignee: assigneeBot ? "bot" : kid ?? void 0,
-    botLane: assigneeBot ? "pending" : void 0,
-    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : 15,
-    helperBot: helperBotOf(input.helperBot),
-    scope: scopeOf(input.scope),
-    dailyTop: false,
-    link: httpUrlOf(input.link),
-    imageUrl: httpUrlOf(input.imageUrl),
-    timeframe: typeof input.timeframe === "string" ? input.timeframe : "soon",
-    module: typeof input.module === "string" ? input.module : null,
-    sortOrder: typeof input.sortOrder === "number" ? input.sortOrder : 0
-  };
-  await db.run(
-    `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
-     VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      id,
-      title,
-      tagsParam(db, tags),
-      jsonParam(db, data),
-      ownerDb(
-        assigneeBot || kid ? "shared" : ownerOf(input.ownerId ?? (input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" ? input.assignee : "shared"), "shared")
-      ),
-      actor.kind === "bot" ? "bot" : "person",
-      actor.kind === "person" ? actor.personId : null,
-      actor.kind === "bot" ? actor.botId : null,
-      actor.kind === "bot" ? "bot" : "person",
-      actor.kind === "person" ? actor.personId : null,
-      actor.kind === "bot" ? actor.botId : null,
-      at,
-      at
-    ]
-  );
-  const todo = todoFromRow(await db.queryOne("SELECT * FROM module_items WHERE id = ?", [id]));
-  await ingestEvent(db, {
-    type: tags.length ? "todo.tagged" : "todo.created",
-    payload: { todoId: id, title, itemName: title },
-    moduleSlot: "todos",
-    tags,
-    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor
-  });
-  await audit6(db, actor, "create", "family_todo", id, `${actorLabel(actor)} added ${title}`, todo);
-  return todo;
-}
-async function patchTodo(db, actor, id, input) {
-  const current = await db.queryOne("SELECT * FROM module_items WHERE id = ? AND deleted_at IS NULL", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  const todo = todoFromRow(current);
-  const data = parseJson(current.data, {});
-  if (input.dailyTop === true && !todo.dailyTop) {
-    const pinned = (await db.query("SELECT data FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL AND status != 'done'")).filter((row) => parseJson(row.data, {}).dailyTop === true);
-    if (pinned.length >= 3) return { error: "daily_top_full", status: 409 };
-  }
-  const next = {
-    ...data,
-    priority: input.priority != null ? priorityOf(input.priority) : todo.priority,
-    dueDate: input.dueDate !== void 0 ? dateOf2(input.dueDate) : todo.dueDate,
-    notes: input.notes != null ? cleanText7(input.notes, 500) : todo.notes,
-    durationMinutes: input.durationMinutes != null ? durationOf(input.durationMinutes) : todo.durationMinutes,
-    helperBot: input.helperBot !== void 0 ? helperBotOf(input.helperBot) : todo.helperBot,
-    dailyTop: input.dailyTop === true ? true : input.dailyTop === false ? false : todo.dailyTop,
-    link: input.link !== void 0 ? httpUrlOf(input.link) : todo.link,
-    imageUrl: input.imageUrl !== void 0 ? httpUrlOf(input.imageUrl) : todo.imageUrl,
-    timeframe: typeof input.timeframe === "string" ? input.timeframe : todo.timeframe,
-    module: input.module !== void 0 ? typeof input.module === "string" ? input.module : null : todo.module,
-    scope: input.scope != null ? scopeOf(input.scope) : todo.scope,
-    sortOrder: typeof input.sortOrder === "number" ? input.sortOrder : todo.sortOrder,
-    snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== void 0 ? dateOf2(input.snoozedUntil) : todo.snoozedUntil,
-    assignee: input.assignee === "bot" || input.ownerId === "bot" ? "bot" : kidOf(input.assignee) ? kidOf(input.assignee) : input.assignee === "bruce" || input.assignee === "summer" || input.assignee === "shared" || input.ownerId === "bruce" || input.ownerId === "summer" || input.ownerId === "shared" ? void 0 : data.assignee,
-    botLane: input.botLane === "approved" || input.botLane === "pending" || input.botLane === "none" ? input.botLane : input.assignee === "bot" || input.ownerId === "bot" ? "pending" : input.assignee != null || input.ownerId != null ? "none" : data.botLane
-  };
-  const status = typeof input.status === "string" ? input.status : todo.status;
-  await db.run(
-    "UPDATE module_items SET title = ?, status = ?, tags = ?, data = ?, owner_id = ?, version = version + 1, updated_at = ? WHERE id = ?",
-    [
-      cleanText7(input.title, 120) || todo.title,
-      status,
-      tagsParam(db, Array.isArray(input.tags) ? input.tags.map(String) : todo.tags),
-      jsonParam(db, next),
-      ownerDb(input.ownerId === "bot" || input.assignee === "bot" || kidOf(input.assignee) ? "shared" : ownerOf(input.ownerId ?? input.assignee, todo.ownerId)),
-      nowIso(),
-      id
-    ]
-  );
-  if (status === "done" && todo.status !== "done" && todo.maintenanceId) {
-    await completeMaintenance(db, actor, todo.maintenanceId, { fromTodo: true });
-  }
-  if (todo.maintenanceId && input.snoozedUntil !== void 0) {
-    await db.run("UPDATE maintenance_items SET snoozed_until = ?, updated_at = ? WHERE id = ?", [next.snoozedUntil, nowIso(), todo.maintenanceId]);
-    await surfaceDueMaintenance(db);
-  }
-  const updated = todoFromRow(await db.queryOne("SELECT * FROM module_items WHERE id = ?", [id]));
-  await audit6(db, actor, status === "done" ? "complete" : "update", "family_todo", id, `${actorLabel(actor)} updated ${updated.title}`, updated);
-  return updated;
-}
-async function snoozeTodo(db, actor, id, until) {
-  const snoozedUntil = dateOf2(until) ?? addDays4(todayInPt(), 1);
-  const patched = await patchTodo(db, actor, id, { snoozedUntil });
-  if ("error" in patched) return patched;
-  if (patched.maintenanceId) {
-    await db.run("UPDATE maintenance_items SET snoozed_until = ?, updated_at = ? WHERE id = ?", [snoozedUntil, nowIso(), patched.maintenanceId]);
-  }
-  return patched;
-}
-async function createMaintenance(db, actor, input) {
-  await ensureMaintenance(db);
-  const assetName = cleanText7(input.assetName, 80);
-  const task = cleanText7(input.task, 80);
-  if (!assetName || !task) return { error: "asset_and_task_required" };
-  const today = todayInPt();
-  const intervalDays = daysOf(input.intervalDays, 90);
-  const lastCompletedDate = dateOf2(input.lastCompletedDate);
-  const id = uuid();
-  const at = nowIso();
-  await db.run(
-    `INSERT INTO maintenance_items (id, asset_name, task, category, interval_days, last_completed_date, next_due_date, lead_window_days, assigned_to, notes, status, calendar_sync_status, snoozed_until, todo_id, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 'queued_for_calendar', NULL, NULL, ?, ?)`,
-    [
-      id,
-      assetName,
-      task,
-      categoryOf(input.category),
-      intervalDays,
-      lastCompletedDate,
-      dateOf2(input.nextDueDate) ?? nextDueDate(lastCompletedDate, intervalDays, today),
-      daysOf(input.leadWindowDays, 14),
-      ownerOf(input.assignedTo),
-      cleanText7(input.notes, 240),
-      at,
-      at
-    ]
-  );
-  await surfaceDueMaintenance(db);
-  const item = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
-  await ingestEvent(db, {
-    type: "maintenance.calendar_sync",
-    payload: { maintenanceId: id, title: `${item.assetName}: ${item.task}`, date: item.nextDueDate, calendar: "shared_family" },
-    moduleSlot: "todos",
-    tags: ["maintenance"],
-    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor
-  });
-  await audit6(db, actor, "create", "maintenance_item", id, `${actorLabel(actor)} added maintenance ${item.task}`, item);
-  return item;
-}
-async function patchMaintenance(db, actor, id, input) {
-  const current = await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  const item = maintenanceFromRow(current);
-  const intervalDays = input.intervalDays != null ? daysOf(input.intervalDays, item.intervalDays) : item.intervalDays;
-  const lastCompletedDate = input.lastCompletedDate !== void 0 ? dateOf2(input.lastCompletedDate) : item.lastCompletedDate;
-  await db.run(
-    `UPDATE maintenance_items SET asset_name = ?, task = ?, category = ?, interval_days = ?, last_completed_date = ?, next_due_date = ?, lead_window_days = ?, assigned_to = ?, notes = ?, status = ?, updated_at = ? WHERE id = ?`,
-    [
-      cleanText7(input.assetName, 80) || item.assetName,
-      cleanText7(input.task, 80) || item.task,
-      input.category != null ? categoryOf(input.category) : item.category,
-      intervalDays,
-      lastCompletedDate,
-      dateOf2(input.nextDueDate) ?? nextDueDate(lastCompletedDate, intervalDays, todayInPt()),
-      input.leadWindowDays != null ? daysOf(input.leadWindowDays, item.leadWindowDays) : item.leadWindowDays,
-      ownerOf(input.assignedTo, item.assignedTo),
-      input.notes != null ? cleanText7(input.notes, 240) : item.notes,
-      input.status === "active" || input.status === "paused" || input.status === "template" ? input.status : item.status,
-      nowIso(),
-      id
-    ]
-  );
-  await surfaceDueMaintenance(db);
-  const updated = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
-  await audit6(db, actor, "update", "maintenance_item", id, `${actorLabel(actor)} updated maintenance ${updated.task}`, updated);
-  return updated;
-}
-async function activateTemplate(db, actor, id, input = {}) {
-  const current = await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  return patchMaintenance(db, actor, id, { ...input, status: "active", lastCompletedDate: input.lastCompletedDate ?? todayInPt() });
-}
-async function completeMaintenance(db, actor, id, options = {}) {
-  const current = await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  const item = maintenanceFromRow(current);
-  const today = todayInPt();
-  const nextDue = addDays4(today, item.intervalDays);
-  await db.run(
-    "UPDATE maintenance_items SET last_completed_date = ?, next_due_date = ?, snoozed_until = NULL, calendar_sync_status = ?, updated_at = ? WHERE id = ?",
-    [today, nextDue, "queued_for_calendar", nowIso(), id]
-  );
-  await db.run("INSERT INTO maintenance_history (id, maintenance_id, completed_on, completed_by, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)", [
-    uuid(),
-    id,
-    today,
-    actorLabel(actor),
-    item.notes,
-    nowIso()
-  ]);
-  if (item.todoId && !options.fromTodo) {
-    await db.run("UPDATE module_items SET status = 'done', updated_at = ? WHERE id = ?", [nowIso(), item.todoId]);
-  }
-  await surfaceDueMaintenance(db);
-  const updated = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
-  await ingestEvent(db, {
-    type: "maintenance.completed",
-    payload: { maintenanceId: id, nextDueDate: updated.nextDueDate, calendar: "shared_family" },
-    moduleSlot: "todos",
-    tags: ["maintenance"],
-    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor
-  });
-  await audit6(db, actor, "complete", "maintenance_item", id, `${actorLabel(actor)} completed ${updated.task}`, updated);
-  return updated;
-}
-async function markCalendar(db, actor, id, status) {
-  const current = await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]);
-  if (!current) return { error: "not_found", status: 404 };
-  await db.run("UPDATE maintenance_items SET calendar_sync_status = ?, updated_at = ? WHERE id = ?", [status, nowIso(), id]);
-  const item = maintenanceFromRow(await db.queryOne("SELECT * FROM maintenance_items WHERE id = ?", [id]));
-  await ingestEvent(db, {
-    type: "maintenance.calendar_sync",
-    payload: { maintenanceId: id, title: `${item.assetName}: ${item.task}`, date: item.nextDueDate, status, calendar: "shared_family" },
-    moduleSlot: "todos",
-    tags: ["maintenance", "calendar"],
-    source: actor.kind === "person" ? { kind: "app", personId: actor.personId, surface: "web" } : { kind: "bot", botId: actor.botId },
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor
-  });
-  await audit6(db, actor, "update", "maintenance_item", id, `${actorLabel(actor)} updated calendar sync for ${item.task}`, item);
-  return item;
-}
-function pathOf8(req) {
-  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
-}
-async function handleTodosMaintenance(req, res, db) {
-  await ensureMaintenance(db);
-  const url = pathOf8(req).replace(/^\/api\/v1/, "/api");
-  const method = req.method || "GET";
-  const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS9);
-  if (!actor) return;
-  if ((url === "/api/todos" || url === "/api/maintenance") && method === "GET") {
-    json(res, 200, await readTodosMaintenance(db));
-    return;
-  }
-  if (url === "/api/todos" && method === "POST") {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const created = await createTodo(db, actor, body);
-    if ("error" in created) return json(res, 400, created);
-    json(res, 201, created);
-    return;
-  }
-  const todoMatch = url.match(/^\/api\/todos\/([^/]+)$/);
-  if (todoMatch && (method === "PATCH" || method === "PUT")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const updated = await patchTodo(db, actor, todoMatch[1], body);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  if (url === "/api/todos/reorder" && method === "POST") {
-    const body = parseJsonBody(raw) ?? {};
-    const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
-    for (const [index, id] of ids.entries()) {
-      const updated = await patchTodo(db, actor, id, { sortOrder: index + 1 });
-      if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    }
-    json(res, 200, await readTodosMaintenance(db));
-    return;
-  }
-  const deleteTodo = url.match(/^\/api\/todos\/([^/]+)$/);
-  if (deleteTodo && method === "DELETE") {
-    const current = await db.queryOne("SELECT id FROM module_items WHERE id = ? AND deleted_at IS NULL", [deleteTodo[1]]);
-    if (!current) return json(res, 404, { error: "not_found" });
-    await db.run("UPDATE module_items SET deleted_at = ?, updated_at = ? WHERE id = ?", [nowIso(), nowIso(), deleteTodo[1]]);
-    json(res, 200, { ok: true });
-    return;
-  }
-  const completeTodo = url.match(/^\/api\/todos\/([^/]+)\/complete$/);
-  if (completeTodo && method === "POST") {
-    const updated = await patchTodo(db, actor, completeTodo[1], { status: "done" });
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  const snoozeMatch = url.match(/^\/api\/todos\/([^/]+)\/snooze$/);
-  if (snoozeMatch && method === "POST") {
-    const body = parseJsonBody(raw) ?? {};
-    const updated = await snoozeTodo(db, actor, snoozeMatch[1], typeof body.until === "string" ? body.until : void 0);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  if (url === "/api/maintenance/items" && method === "POST") {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const created = await createMaintenance(db, actor, body);
-    if ("error" in created) return json(res, 400, created);
-    json(res, 201, created);
-    return;
-  }
-  const maintenanceMatch = url.match(/^\/api\/maintenance\/items\/([^/]+)$/);
-  if (maintenanceMatch && (method === "PATCH" || method === "PUT")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    const updated = await patchMaintenance(db, actor, maintenanceMatch[1], body);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  const completeMaint = url.match(/^\/api\/maintenance\/items\/([^/]+)\/complete$/);
-  if (completeMaint && method === "POST") {
-    const updated = await completeMaintenance(db, actor, completeMaint[1]);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  const activateMatch = url.match(/^\/api\/maintenance\/templates\/([^/]+)\/activate$/);
-  if (activateMatch && method === "POST") {
-    const body = parseJsonBody(raw) ?? {};
-    const updated = await activateTemplate(db, actor, activateMatch[1], body);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  const calendarMatch = url.match(/^\/api\/maintenance\/items\/([^/]+)\/calendar$/);
-  if (calendarMatch && method === "POST") {
-    const body = parseJsonBody(raw) ?? {};
-    const status = body.status === "synced" || body.status === "failed" || body.status === "queued_for_calendar" ? body.status : "queued_for_calendar";
-    const updated = await markCalendar(db, actor, calendarMatch[1], status);
-    if ("error" in updated) return json(res, updated.status, { error: updated.error });
-    json(res, 200, updated);
-    return;
-  }
-  if ((url === "/api/maintenance/calendar" || url === "/api/maintenance/calendar.ics") && method === "GET") {
-    const state = await readTodosMaintenance(db);
-    if (url.endsWith(".ics")) {
-      const ics = buildMaintenanceIcs(
-        state.maintenance.filter((item) => item.status === "active").map((item) => ({
-          id: item.id,
-          assetName: item.assetName,
-          task: item.task,
-          nextDueDate: item.nextDueDate,
-          notes: item.notes,
-          assignedTo: item.assignedTo
-        }))
-      );
-      res.statusCode = 200;
-      res.setHeader("Content-Type", "text/calendar; charset=utf-8");
-      res.setHeader("Content-Disposition", 'attachment; filename="opsal-maintenance.ics"');
-      res.end(ics);
-      return;
-    }
-    json(res, 200, { items: state.calendar, feed: "/api/maintenance/calendar.ics" });
-    return;
-  }
-  json(res, 404, { error: "not_found" });
-}
+// backend/src/api.ts
+init_meals();
+init_trips2();
+init_maintenance2();
 
 // backend/src/battle.ts
 init_auth();
 init_db();
 init_module_auth();
 init_util();
+var PERSISTENT = "persistent";
 async function ensureBattleLists(db) {
   await db.exec(`
     CREATE TABLE IF NOT EXISTS battle_lists (
@@ -7763,32 +8528,61 @@ async function ensureBattleLists(db) {
     );
   `);
 }
-async function readBattleList(db, date = todayInPt()) {
-  await ensureBattleLists(db);
-  const row = await db.queryOne("SELECT item_ids FROM battle_lists WHERE battle_date = ?", [date]);
-  const itemIds = row ? parseJson(row.item_ids, []) : [];
-  return { date, itemIds: Array.isArray(itemIds) ? itemIds.map(String) : [] };
-}
-async function saveBattleList(db, date, itemIds, createdBy) {
-  await ensureBattleLists(db);
-  const unique = [...new Set(itemIds.filter(Boolean))];
-  const existing = await db.queryOne("SELECT battle_date FROM battle_lists WHERE battle_date = ?", [date]);
-  if (existing) {
-    await db.run("UPDATE battle_lists SET item_ids = ?, created_at = ?, created_by = ? WHERE battle_date = ?", [
-      jsonParam(db, unique),
-      nowIso(),
-      createdBy,
-      date
-    ]);
-  } else {
-    await db.run("INSERT INTO battle_lists (battle_date, item_ids, created_at, created_by) VALUES (?, ?, ?, ?)", [
-      date,
-      jsonParam(db, unique),
-      nowIso(),
-      createdBy
-    ]);
+function parseStored(raw) {
+  const parsed = parseJson(raw, []);
+  if (Array.isArray(parsed)) return { itemIds: parsed.map(String), excludedIds: [] };
+  if (parsed && typeof parsed === "object") {
+    const row = parsed;
+    return {
+      itemIds: Array.isArray(row.itemIds) ? row.itemIds.map(String) : [],
+      excludedIds: Array.isArray(row.excludedIds) ? row.excludedIds.map(String) : []
+    };
   }
-  return { date, itemIds: unique };
+  return { itemIds: [], excludedIds: [] };
+}
+async function loadStored(db) {
+  await ensureBattleLists(db);
+  const persistent = await db.queryOne("SELECT item_ids FROM battle_lists WHERE battle_date = ?", [PERSISTENT]);
+  if (persistent) return parseStored(persistent.item_ids);
+  const rows = await db.query("SELECT item_ids FROM battle_lists");
+  const itemIds = [...new Set(rows.flatMap((row) => parseStored(row.item_ids).itemIds))];
+  return { itemIds, excludedIds: [] };
+}
+async function writeStored(db, stored, createdBy) {
+  const existing = await db.queryOne("SELECT battle_date FROM battle_lists WHERE battle_date = ?", [PERSISTENT]);
+  const payload = jsonParam(db, stored);
+  if (existing) {
+    await db.run("UPDATE battle_lists SET item_ids = ?, created_at = ?, created_by = ? WHERE battle_date = ?", [payload, nowIso(), createdBy, PERSISTENT]);
+  } else {
+    await db.run("INSERT INTO battle_lists (battle_date, item_ids, created_at, created_by) VALUES (?, ?, ?, ?)", [PERSISTENT, payload, nowIso(), createdBy]);
+  }
+}
+async function dueScheduledIds(db, today) {
+  const rows = await db.query(
+    "SELECT id, status, data FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL"
+  );
+  return rows.filter((row) => row.status !== "done").filter((row) => {
+    const data = parseJson(row.data, {});
+    return typeof data.scheduledDate === "string" && data.scheduledDate <= today;
+  }).map((row) => String(row.id));
+}
+async function readBattleList(db, date = todayInPt()) {
+  const stored = await loadStored(db);
+  const due = await dueScheduledIds(db, date);
+  const excluded = new Set(stored.excludedIds);
+  const itemIds = [.../* @__PURE__ */ new Set([...stored.itemIds, ...due.filter((id) => !excluded.has(id))])];
+  if (itemIds.length !== stored.itemIds.length || itemIds.some((id) => !stored.itemIds.includes(id))) {
+    await writeStored(db, { itemIds, excludedIds: stored.excludedIds }, "system");
+  }
+  return { date, itemIds };
+}
+async function saveBattleList(db, _date, itemIds, createdBy) {
+  const stored = await loadStored(db);
+  const unique = [...new Set(itemIds.filter(Boolean))];
+  const removed = stored.itemIds.filter((id) => !unique.includes(id));
+  const excludedIds = [.../* @__PURE__ */ new Set([...stored.excludedIds.filter((id) => !unique.includes(id)), ...removed])];
+  await writeStored(db, { itemIds: unique, excludedIds }, createdBy);
+  return { date: todayInPt(), itemIds: unique };
 }
 async function handleBattleList(req, res, db) {
   const url = ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
@@ -7802,9 +8596,8 @@ async function handleBattleList(req, res, db) {
   if (url === "/api/battle-list" && method === "PUT") {
     const body = parseJsonBody(raw) ?? {};
     const ids = Array.isArray(body.itemIds) ? body.itemIds.map(String) : [];
-    const date = typeof body.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : todayInPt();
     const who = actor.kind === "person" ? actor.personId : actor.botId;
-    return json(res, 200, await saveBattleList(db, date, ids, who));
+    return json(res, 200, await saveBattleList(db, todayInPt(), ids, who));
   }
   json(res, 404, { error: "not_found" });
 }
@@ -7947,7 +8740,7 @@ async function handleWishlist(req, res, db) {
 }
 
 // shared/spotlight.ts
-function addDays5(isoDate, days) {
+function addDays6(isoDate, days) {
   const [year, month, day] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
@@ -7955,7 +8748,7 @@ function urgencyForDate(dueDate, today, windowDays = 7) {
   if (!dueDate) return null;
   if (dueDate < today) return "overdue";
   if (dueDate === today) return "today";
-  if (dueDate <= addDays5(today, windowDays)) return "soon";
+  if (dueDate <= addDays6(today, windowDays)) return "soon";
   return null;
 }
 function urgencyRank(urgency) {
@@ -7963,12 +8756,16 @@ function urgencyRank(urgency) {
 }
 
 // backend/src/spotlight.ts
+init_maintenance();
 init_audit();
 init_auth();
 init_buysell2();
+init_healthcare2();
+init_maintenance2();
 init_module_auth();
+init_trips2();
 init_util();
-var BOT_WRITERS10 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance", "healthcare", "vacation-planner"]);
+var BOT_WRITERS11 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal", "mark", "maintenance", "healthcare", "vacation-planner"]);
 var PREVIEW_COUNT = 6;
 function ownerOf2(value) {
   return value === "bruce" || value === "summer" ? value : "shared";
@@ -8150,7 +8947,7 @@ async function completeSpotlight(db, actor, id) {
     const updated = await completeMaintenance(db, actor, sourceId);
     if ("error" in updated) return updated;
   } else if (kind === "healthcare_visit") {
-    const updated = await logVisit(db, actor, sourceId, { lastVisit: todayInPt(), nextDueDate: addDays5(todayInPt(), 365) });
+    const updated = await logVisit(db, actor, sourceId, { lastVisit: todayInPt(), nextDueDate: addDays6(todayInPt(), 365) });
     if ("error" in updated) return updated;
   } else if (kind === "healthcare_vaccine") {
     const updated = await patchVaccine(db, actor, sourceId, { status: "completed", completedDate: todayInPt() });
@@ -8160,14 +8957,14 @@ async function completeSpotlight(db, actor, id) {
   }
   return readSpotlight(db);
 }
-function pathOf9(req) {
+function pathOf10(req) {
   return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
 }
 async function handleSpotlight(req, res, db) {
-  const url = pathOf9(req).replace(/^\/api\/v1/, "/api");
+  const url = pathOf10(req).replace(/^\/api\/v1/, "/api");
   const method = req.method || "GET";
   const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS10);
+  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS11);
   if (!actor) return;
   if (url === "/api/spotlight" && method === "GET") {
     json(res, 200, await readSpotlight(db));
@@ -8193,335 +8990,8 @@ async function handleSpotlight(req, res, db) {
   json(res, 404, { error: "not_found" });
 }
 
-// shared/family-calendar.ts
-function addDays6(isoDate, days) {
-  const [year, month, day] = isoDate.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}
-function rangeDates(today, range) {
-  if (range === "today") return [today];
-  if (range === "tomorrow") return [addDays6(today, 1)];
-  if (range === "next3") return [addDays6(today, 1), addDays6(today, 2), addDays6(today, 3)];
-  if (range === "horizon") return Array.from({ length: 56 }, (_, index) => addDays6(today, index + 7));
-  return Array.from({ length: 7 }, (_, index) => addDays6(today, index));
-}
-function googleCalendarDayUrl(isoDate) {
-  const [year, month, day] = isoDate.split("-");
-  return `https://calendar.google.com/calendar/r/day/${year}/${month}/${day}`;
-}
-function googleCalendarWeekUrl(isoDate) {
-  const [year, month, day] = isoDate.split("-");
-  return `https://calendar.google.com/calendar/r/week/${year}/${month}/${day}`;
-}
-function overlapsRange(start, end, dates) {
-  if (!start) return false;
-  const last = end && end >= start ? end : start;
-  return dates.some((date) => date >= start && date <= last);
-}
-
-// backend/src/family-calendar.ts
-init_audit();
-init_auth();
-init_module_auth();
-init_util();
-var BOT_WRITERS11 = /* @__PURE__ */ new Set(["chief-bot", "summer-boss-bot", "cal"]);
-function cleanText8(value, max) {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
-function dateOf3(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
-}
-function rangeOf(value) {
-  return value === "tomorrow" || value === "next3" || value === "week" || value === "horizon" ? value : "today";
-}
-async function ensureFamilyCalendar(db) {
-  await db.exec(`
-    CREATE TABLE IF NOT EXISTS calendar_events (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      start_date TEXT NOT NULL,
-      end_date TEXT,
-      start_time TEXT,
-      end_time TEXT,
-      notes TEXT,
-      source TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS calendar_shifts (
-      id TEXT PRIMARY KEY,
-      shift_date TEXT NOT NULL,
-      label TEXT NOT NULL,
-      start_time TEXT,
-      end_time TEXT,
-      updated_at TEXT NOT NULL
-    );
-  `);
-}
-function timeLabel(start, end) {
-  if (!start && !end) return null;
-  if (start && end) return `${start}\u2013${end}`;
-  return start || end;
-}
-async function readFamilyCalendar(db, range = "today") {
-  await ensureFamilyCalendar(db);
-  const today = todayInPt();
-  const dates = rangeDates(today, range);
-  const items = [];
-  const events = await db.query("SELECT * FROM calendar_events ORDER BY start_date ASC, start_time ASC");
-  for (const row of events) {
-    const start = String(row.start_date);
-    const end = row.end_date == null ? start : String(row.end_date);
-    if (!overlapsRange(start, end, dates)) continue;
-    items.push({
-      id: `event:${row.id}`,
-      date: dates.find((date) => date >= start && date <= end) ?? start,
-      endDate: end,
-      timeLabel: timeLabel(row.start_time == null ? null : String(row.start_time), row.end_time == null ? null : String(row.end_time)),
-      title: String(row.title),
-      category: "calendar",
-      detail: String(row.notes ?? "Google Calendar")
-    });
-  }
-  const syncedShifts = await db.query("SELECT * FROM calendar_shifts ORDER BY shift_date ASC");
-  const shiftDates = new Set(syncedShifts.map((row) => String(row.shift_date)));
-  for (const row of syncedShifts) {
-    const date = String(row.shift_date);
-    if (!dates.includes(date)) continue;
-    items.push({
-      id: `shift:${row.id}`,
-      date,
-      endDate: date,
-      timeLabel: timeLabel(row.start_time == null ? null : String(row.start_time), row.end_time == null ? null : String(row.end_time)),
-      title: String(row.label),
-      category: "shift",
-      detail: "Bruce shift"
-    });
-  }
-  if (syncedShifts.length === 0) {
-    for (const date of dates) {
-      if (!isShiftDay(date)) continue;
-      items.push({
-        id: `shift-pattern:${date}`,
-        date,
-        endDate: date,
-        timeLabel: "24-hour shift",
-        title: "Bruce 24-hour shift",
-        category: "shift",
-        detail: "Shift pattern until bots sync live blocks"
-      });
-    }
-  } else {
-    void shiftDates;
-  }
-  const meals = await readMealPlan(db, today, 6);
-  for (const day of meals.days) {
-    if (!dates.includes(day.date)) continue;
-    for (const meal of day.meals) {
-      items.push({
-        id: `meal:${meal.id}`,
-        date: day.date,
-        endDate: day.date,
-        timeLabel: meal.slot,
-        title: meal.title,
-        category: "meal",
-        detail: "Meal plan"
-      });
-    }
-  }
-  const maintenance = await readTodosMaintenance(db);
-  for (const todo of maintenance.todos) {
-    if (todo.status === "done" || todo.maintenanceBadge || !todo.dueDate) continue;
-    if (todo.snoozedUntil && todo.snoozedUntil > today) continue;
-    const overdue = todo.dueDate < today;
-    if (!dates.includes(todo.dueDate) && !(dates.includes(today) && overdue)) continue;
-    items.push({
-      id: `todo:${todo.id}`,
-      date: overdue ? today : todo.dueDate,
-      endDate: overdue ? today : todo.dueDate,
-      timeLabel: null,
-      title: todo.title,
-      category: "todo",
-      detail: overdue ? `Overdue to-do \xB7 was due ${todo.dueDate}` : `To-do \xB7 ${todo.ownerId}`
-    });
-  }
-  for (const item of maintenance.maintenance) {
-    if (item.status !== "active" || !dates.includes(item.nextDueDate)) continue;
-    items.push({
-      id: `maintenance:${item.id}`,
-      date: item.nextDueDate,
-      endDate: item.nextDueDate,
-      timeLabel: null,
-      title: `${item.assetName}: ${item.task}`,
-      category: "maintenance",
-      detail: `Due maintenance \xB7 ${item.assignedTo}`
-    });
-  }
-  const health = await readHealthcare(db);
-  const showOverdue = dates.includes(today);
-  for (const visit of health.visits) {
-    if (!visit.nextDueDate) continue;
-    const overdue = visit.nextDueDate < today;
-    if (!dates.includes(visit.nextDueDate) && !(showOverdue && overdue)) continue;
-    items.push({
-      id: `healthcare:${visit.id}`,
-      date: overdue ? today : visit.nextDueDate,
-      endDate: overdue ? today : visit.nextDueDate,
-      timeLabel: null,
-      title: `${visit.personName}: ${visit.title}`,
-      category: "healthcare",
-      detail: overdue ? `Overdue healthcare \xB7 was due ${visit.nextDueDate}` : "Healthcare appointment"
-    });
-  }
-  for (const vaccine of health.vaccines) {
-    if (vaccine.status === "completed" || !vaccine.plannedTargetDate) continue;
-    const overdue = vaccine.plannedTargetDate < today;
-    if (!dates.includes(vaccine.plannedTargetDate) && !(showOverdue && overdue)) continue;
-    items.push({
-      id: `vaccine:${vaccine.id}`,
-      date: overdue ? today : vaccine.plannedTargetDate,
-      endDate: overdue ? today : vaccine.plannedTargetDate,
-      timeLabel: null,
-      title: `${vaccine.personName}: ${vaccine.vaccine}`,
-      category: "healthcare",
-      detail: overdue ? `Overdue vaccine \xB7 was due ${vaccine.plannedTargetDate}` : "Planned vaccine dose"
-    });
-  }
-  const trips = await readTrips(db);
-  for (const trip of trips.booked) {
-    if (!overlapsRange(trip.startDate, trip.endDate, dates)) continue;
-    items.push({
-      id: `trip:${trip.id}`,
-      date: dates.find((date) => trip.startDate && trip.endDate && date >= trip.startDate && date <= trip.endDate) ?? trip.startDate ?? dates[0],
-      endDate: trip.endDate,
-      timeLabel: null,
-      title: trip.title,
-      category: "trip",
-      detail: trip.status === "booked" ? "Booked trip" : "Trip in the works"
-    });
-  }
-  const rank = { shift: 0, calendar: 1, meal: 2, todo: 3, maintenance: 4, trip: 5, healthcare: 6 };
-  const seen = /* @__PURE__ */ new Set();
-  const unique = items.filter((item) => {
-    const key = `${item.date}|${item.timeLabel ?? ""}|${item.title}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-  unique.sort((a, b) => a.date.localeCompare(b.date) || rank[a.category] - rank[b.category] || (a.timeLabel ?? "").localeCompare(b.timeLabel ?? "") || a.title.localeCompare(b.title));
-  const focusDate = dates[0] ?? today;
-  return {
-    today,
-    range,
-    dates,
-    googleUrl: range === "week" ? googleCalendarWeekUrl(focusDate) : googleCalendarDayUrl(focusDate),
-    syncLabel: events.length === 0 ? "Google Calendar cache awaiting Boss Bot or Chief Bot sync" : null,
-    items: unique
-  };
-}
-async function syncCalendarEvents(db, actor, input) {
-  await ensureFamilyCalendar(db);
-  const events = Array.isArray(input.events) ? input.events : [];
-  if (input.replace === true) await db.run("DELETE FROM calendar_events");
-  const at = nowIso();
-  for (const raw of events) {
-    if (!raw || typeof raw !== "object") continue;
-    const row = raw;
-    const title = cleanText8(row.title, 120);
-    const startDate = dateOf3(row.startDate ?? row.date);
-    if (!title || !startDate) continue;
-    const id = cleanText8(row.id, 80) || uuid();
-    const existing = await db.queryOne("SELECT id FROM calendar_events WHERE id = ?", [id]);
-    const values = [
-      title,
-      startDate,
-      dateOf3(row.endDate) ?? startDate,
-      cleanText8(row.startTime, 16) || null,
-      cleanText8(row.endTime, 16) || null,
-      cleanText8(row.notes, 240),
-      "google",
-      at,
-      id
-    ];
-    if (existing) {
-      await db.run(
-        "UPDATE calendar_events SET title = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?, notes = ?, source = ?, updated_at = ? WHERE id = ?",
-        values
-      );
-    } else {
-      await db.run(
-        "INSERT INTO calendar_events (title, start_date, end_date, start_time, end_time, notes, source, updated_at, id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        values
-      );
-    }
-  }
-  await writeAudit(db, {
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
-    action: "update",
-    entityType: "calendar_cache",
-    entityId: "events",
-    via: actor.kind === "bot" ? "bot" : "web",
-    summary: `${actorLabel(actor)} synced Google Calendar events`
-  });
-  return readFamilyCalendar(db, rangeOf(typeof input.range === "string" ? input.range : null));
-}
-async function syncCalendarShifts(db, actor, input) {
-  await ensureFamilyCalendar(db);
-  const shifts = Array.isArray(input.shifts) ? input.shifts : [];
-  if (input.replace === true) await db.run("DELETE FROM calendar_shifts");
-  const at = nowIso();
-  for (const raw of shifts) {
-    if (!raw || typeof raw !== "object") continue;
-    const row = raw;
-    const date = dateOf3(row.date ?? row.shiftDate);
-    if (!date) continue;
-    const id = cleanText8(row.id, 80) || `shift-${date}`;
-    const existing = await db.queryOne("SELECT id FROM calendar_shifts WHERE id = ?", [id]);
-    const values = [date, cleanText8(row.label, 80) || "Bruce 24-hour shift", cleanText8(row.startTime, 16) || null, cleanText8(row.endTime, 16) || null, at, id];
-    if (existing) {
-      await db.run("UPDATE calendar_shifts SET shift_date = ?, label = ?, start_time = ?, end_time = ?, updated_at = ? WHERE id = ?", values);
-    } else {
-      await db.run("INSERT INTO calendar_shifts (shift_date, label, start_time, end_time, updated_at, id) VALUES (?, ?, ?, ?, ?, ?)", values);
-    }
-  }
-  await writeAudit(db, {
-    actor: actor.kind === "person" ? personActor(actor.personId) : actor,
-    action: "update",
-    entityType: "calendar_cache",
-    entityId: "shifts",
-    via: actor.kind === "bot" ? "bot" : "web",
-    summary: `${actorLabel(actor)} synced Bruce shift blocks`
-  });
-  return readFamilyCalendar(db, rangeOf(typeof input.range === "string" ? input.range : null));
-}
-function pathOf10(req) {
-  return ((req.url || "/").split("?")[0] || "/").replace(/\/+$/, "") || "/";
-}
-async function handleFamilyCalendar(req, res, db) {
-  await ensureFamilyCalendar(db);
-  const url = pathOf10(req).replace(/^\/api\/v1/, "/api");
-  const method = req.method || "GET";
-  const raw = method === "GET" ? "" : await readModuleBody(req);
-  const actor = await authorizeModuleActor(req, res, db, raw, BOT_WRITERS11);
-  if (!actor) return;
-  const query = new URL(req.url || "/", "http://local").searchParams;
-  if (url === "/api/calendar" && method === "GET") {
-    json(res, 200, await readFamilyCalendar(db, rangeOf(query.get("range"))));
-    return;
-  }
-  if ((url === "/api/calendar/events" || url === "/api/calendar/sync" || url === "/api/sync/calendar") && (method === "PUT" || method === "POST")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    json(res, 200, await syncCalendarEvents(db, actor, body));
-    return;
-  }
-  if (url === "/api/calendar/shifts" && (method === "PUT" || method === "POST")) {
-    const body = parseJsonBody(raw);
-    if (!body) return json(res, 400, { error: "invalid_json" });
-    json(res, 200, await syncCalendarShifts(db, actor, body));
-    return;
-  }
-  json(res, 404, { error: "not_found" });
-}
+// backend/src/api.ts
+init_family_calendar2();
 
 // shared/weather.ts
 function weatherIcon(code) {
@@ -8657,6 +9127,7 @@ async function handleWeather(req, res, db) {
 }
 
 // backend/src/api.ts
+init_live_snapshot2();
 init_hub();
 init_push();
 init_rows();
@@ -8939,6 +9410,10 @@ async function handleApi(req, res, db) {
     }
     if (url === "/api/weather" || url === "/api/v1/weather") {
       await handleWeather(req, res, db);
+      return true;
+    }
+    if (url === "/api/live-status" || url === "/api/v1/live-status") {
+      await handleLiveStatus(req, res, db);
       return true;
     }
     if ((url === "/api/bots/webhook" || url === "/api/v1/bots/webhook") && method === "POST") {
@@ -9511,10 +9986,18 @@ import { fileURLToPath as fileURLToPath2 } from "node:url";
 init_event_bus();
 init_notifications();
 init_buysell2();
+init_finance();
+init_maintenance2();
+init_healthcare2();
+init_meals();
+init_trips2();
 
 // backend/src/summer-tracker.ts
 init_db();
 init_buysell2();
+init_healthcare2();
+init_maintenance2();
+init_trips2();
 init_util();
 var SEED_ID = "summer-todo-tracker-v1";
 var TODOS = [
@@ -9872,6 +10355,78 @@ async function ensureDec29Seed(db) {
 }
 
 // backend/src/seed.ts
+init_live_snapshot2();
+
+// backend/src/dec30-reconcile.ts
+init_db();
+init_util();
+var SEED_ID2 = "dec30-528-sync";
+var COMPLETIONS = [
+  { match: (title) => /^schedule toyota maintenance\b/i.test(title), completedAt: "2026-12-30T13:28:00.000Z" },
+  { match: (title) => /fireplace fixing/i.test(title), completedAt: "2026-12-29T20:00:00.000Z" },
+  { match: (title) => /^text allie\b/i.test(title), completedAt: "2026-12-30T13:28:00.000Z" },
+  { match: (title) => /get together with (neighbor )?molly\b/i.test(title), completedAt: "2026-12-30T13:28:00.000Z" },
+  { match: (title) => /rosemary/i.test(title) && /circle round/i.test(title), completedAt: "2026-12-30T13:28:00.000Z" },
+  { match: (title) => /^call priscilla\b/i.test(title), completedAt: "2026-12-30T13:28:00.000Z" },
+  { match: (title) => /garage cleanup day/i.test(title), completedAt: "2026-12-30T13:28:00.000Z" },
+  { match: (title) => /plan blanket with grandma/i.test(title), completedAt: "2026-12-30T13:28:00.000Z" }
+];
+function isBendTrip(title) {
+  return /bend trip/i.test(title) && !/priscilla/i.test(title);
+}
+function isValleyLantern(title) {
+  return /valley lantern walk/i.test(title);
+}
+async function markComplete(db, row, completedAt) {
+  const data = parseJson(row.data, {});
+  const next = { ...data, completedAt: typeof data.completedAt === "string" ? data.completedAt : completedAt };
+  await db.run("UPDATE module_items SET status = ?, data = ?, updated_at = ? WHERE id = ?", ["done", jsonParam(db, next), completedAt, String(row.id)]);
+}
+async function dropDuplicates(db, rows, keepId) {
+  if (rows.length < 2) return;
+  const ranked = [...rows].sort((a, b) => {
+    if (keepId) {
+      if (String(a.id) === keepId) return -1;
+      if (String(b.id) === keepId) return 1;
+    }
+    return String(a.created_at).localeCompare(String(b.created_at));
+  });
+  const at = ranked[0] ? String(ranked[0].updated_at) : (/* @__PURE__ */ new Date()).toISOString();
+  for (const extra of ranked.slice(1)) {
+    await db.run("UPDATE module_items SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL", [at, at, String(extra.id)]);
+  }
+}
+async function ensureDec30Reconcile(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS hub_seeds (
+      id TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL
+    );
+  `);
+  const applied = await db.queryOne("SELECT id FROM hub_seeds WHERE id = ?", [SEED_ID2]);
+  if (applied) return;
+  const todos = await db.query("SELECT * FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL");
+  for (const row of todos) {
+    const title = String(row.title);
+    const rule = COMPLETIONS.find((item) => item.match(title));
+    if (!rule) continue;
+    await markComplete(db, row, rule.completedAt);
+  }
+  const remaining = await db.query("SELECT * FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL");
+  await dropDuplicates(
+    db,
+    remaining.filter((row) => isBendTrip(String(row.title))),
+    "st-bend"
+  );
+  await dropDuplicates(
+    db,
+    remaining.filter((row) => isValleyLantern(String(row.title)))
+  );
+  await db.run("INSERT INTO hub_seeds (id, applied_at) VALUES (?, ?)", [SEED_ID2, "2026-12-30T13:28:00.000Z"]);
+}
+
+// backend/src/seed.ts
+init_family_calendar2();
 init_db();
 init_util();
 var ROOT2 = path2.resolve(path2.dirname(fileURLToPath2(import.meta.url)), "../..");
@@ -10067,6 +10622,8 @@ async function seedDatabase(db) {
   await ensureFamilyCalendar(db);
   await ensureDec29Seed(db);
   await ensureWeather(db);
+  await applyLiveSnapshot(db);
+  await ensureDec30Reconcile(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {

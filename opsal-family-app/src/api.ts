@@ -358,6 +358,23 @@ export type FamilyTodo = {
   link: string | null
   imageUrl: string | null
   sortOrder: number
+  scheduledDate: string | null
+  completedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export type LiveGoal = {
+  id: string
+  title: string
+  saved: number
+  target: number
+  note: string
+}
+
+export type LiveStatus = {
+  updatedAt: string
+  goals: LiveGoal[]
 }
 
 export type MaintenanceItem = {
@@ -527,6 +544,7 @@ export const api = {
   spotlight: () => req<SpotlightState>('/api/spotlight'),
   calendar: (range: 'today' | 'tomorrow' | 'next3' | 'week' | 'horizon') => req<FamilyCalendarState>(`/api/calendar?range=${range}`),
   weather: () => req<WeatherState>('/api/weather'),
+  liveStatus: () => req<LiveStatus>('/api/live-status'),
   completeSpotlight: (id: string) =>
     req<SpotlightState>(`/api/spotlight/${encodeURIComponent(id)}/done`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }),
   dismissSpotlight: (id: string) =>

@@ -17,10 +17,12 @@ export function TodosDeck({
 }) {
   const [todos, setTodos] = useState<FamilyTodo[]>([])
   const [battleIds, setBattleIds] = useState<string[]>([])
+  const [selected, setSelected] = useState<string[]>([])
   const [draft, setDraft] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
   const [editNotes, setEditNotes] = useState('')
+  const [editDate, setEditDate] = useState('')
   const [error, setError] = useState('')
 
   async function refresh() {
@@ -39,24 +41,31 @@ export function TodosDeck({
     await api.createFamilyTodo({ title, ownerId: 'shared', assignee: 'shared' })
     setDraft('')
     await refresh()
+  }
+
+  async function removeFromBattle(id: string) {
+    const saved = await api.saveBattleList(battleIds.filter((item) => item !== id))
+    setBattleIds(saved.itemIds)
     await onChanged()
   }
 
-  async function toggleBattle(id: string) {
-    const next = battleIds.includes(id) ? battleIds.filter((item) => item !== id) : [...battleIds, id]
-    const saved = await api.saveBattleList(next)
+  async function addSelected() {
+    const saved = await api.saveBattleList([...battleIds, ...selected])
     setBattleIds(saved.itemIds)
+    setSelected([])
     await onChanged()
   }
 
   async function saveEdit(id: string) {
     const title = editTitle.trim()
     if (!title) return
-    await api.patchFamilyTodo(id, { title, notes: editNotes.trim() })
+    await api.patchFamilyTodo(id, { title, notes: editNotes.trim(), scheduledDate: editDate || null })
     setEditing(null)
     await refresh()
     await onChanged()
   }
+
+  const pending = selected.filter((id) => !battleIds.includes(id))
 
   return (
     <section className="todo-simple" data-deck={slot.id} aria-label="Master To-Do List">
@@ -77,14 +86,21 @@ export function TodosDeck({
       <ol className="todo-lines">
         {todos.map((todo) => {
           const onBattle = battleIds.includes(todo.id)
+          const checked = onBattle || selected.includes(todo.id)
           return (
             <li key={todo.id} className="todo-line">
               <input
                 type="checkbox"
                 className="todo-check"
-                checked={onBattle}
-                aria-label={`${onBattle ? 'Remove' : 'Add'} ${todo.title} ${onBattle ? 'from' : 'to'} today’s battle list`}
-                onChange={() => void toggleBattle(todo.id).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not update the battle list'))}
+                checked={checked}
+                aria-label={`${checked ? 'Unselect' : 'Select'} ${todo.title}`}
+                onChange={() => {
+                  if (onBattle) {
+                    void removeFromBattle(todo.id).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not update the battle list'))
+                    return
+                  }
+                  setSelected((current) => (current.includes(todo.id) ? current.filter((id) => id !== todo.id) : [...current, todo.id]))
+                }}
               />
               {editing === todo.id ? (
                 <form
@@ -96,12 +112,19 @@ export function TodosDeck({
                 >
                   <input value={editTitle} aria-label="Edit title" onChange={(event) => setEditTitle(event.target.value)} />
                   <textarea value={editNotes} aria-label="Context note" placeholder="Optional note" onChange={(event) => setEditNotes(event.target.value)} />
+                  <label className="todo-date">
+                    Scheduled day
+                    <input type="date" value={editDate} aria-label="Scheduled day" onChange={(event) => setEditDate(event.target.value)} />
+                  </label>
                   <span className="todo-line-actions">
                     <button type="submit" className="todo-text-btn">
                       Save
                     </button>
                     <button type="button" className="todo-text-btn" onClick={() => setEditing(null)}>
                       Cancel
+                    </button>
+                    <button type="button" className="todo-text-btn" onClick={() => setEditDate('')}>
+                      Clear day
                     </button>
                     <button
                       type="button"
@@ -123,16 +146,29 @@ export function TodosDeck({
                     setEditing(todo.id)
                     setEditTitle(todo.title)
                     setEditNotes(todo.notes)
+                    setEditDate(todo.scheduledDate ?? '')
                   }}
                 >
                   <span>{todo.title}</span>
                   {todo.notes ? <small>{todo.notes}</small> : null}
+                  {todo.scheduledDate ? <small>{todo.scheduledDate}</small> : null}
+                  {onBattle ? <small>On Battle List</small> : null}
                 </button>
               )}
             </li>
           )
         })}
       </ol>
+      {pending.length ? (
+        <div className="todo-batch">
+          <button type="button" className="todo-text-btn" onClick={() => void addSelected().catch((err: unknown) => setError(err instanceof Error ? err.message : 'Could not update the battle list'))}>
+            Add to Battle List ({pending.length})
+          </button>
+          <button type="button" className="todo-text-btn" onClick={() => setSelected([])}>
+            Clear
+          </button>
+        </div>
+      ) : null}
     </section>
   )
 }

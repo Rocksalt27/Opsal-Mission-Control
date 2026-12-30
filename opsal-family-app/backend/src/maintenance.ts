@@ -54,6 +54,8 @@ export type FamilyTodo = {
   link: string | null
   imageUrl: string | null
   sortOrder: number
+  scheduledDate: string | null
+  completedAt: string | null
   createdAt: string
   updatedAt: string
 }
@@ -183,6 +185,8 @@ function todoFromRow(row: Record<string, unknown>): FamilyTodo {
     link: httpUrlOf(data.link),
     imageUrl: httpUrlOf(data.imageUrl),
     sortOrder: typeof data.sortOrder === 'number' ? data.sortOrder : 100000,
+    scheduledDate: dateOf(data.scheduledDate),
+    completedAt: typeof data.completedAt === 'string' ? data.completedAt : String(row.status) === 'done' ? String(row.updated_at) : null,
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
   }
@@ -339,7 +343,12 @@ export async function surfaceDueMaintenance(db: Db): Promise<void> {
       const linked = await db.queryOne('SELECT data FROM module_items WHERE id = ?', [item.todoId])
       const data = parseJson<Record<string, unknown>>(linked?.data, {})
       if (data.seed) continue
-      await db.run("UPDATE module_items SET status = 'done', updated_at = ? WHERE id = ? AND status != 'done'", [nowIso(), item.todoId])
+      const doneAt = nowIso()
+      await db.run("UPDATE module_items SET status = 'done', data = ?, updated_at = ? WHERE id = ? AND status != 'done'", [
+        jsonParam(db, { ...data, completedAt: typeof data.completedAt === 'string' ? data.completedAt : doneAt }),
+        doneAt,
+        item.todoId,
+      ])
     }
   }
 }
@@ -404,6 +413,8 @@ export async function createTodo(db: Db, actor: ModuleActor, input: Record<strin
     timeframe: typeof input.timeframe === 'string' ? input.timeframe : 'soon',
     module: typeof input.module === 'string' ? input.module : null,
     sortOrder: typeof input.sortOrder === 'number' ? input.sortOrder : 0,
+    scheduledDate: dateOf(input.scheduledDate),
+    completedAt: null,
   }
   await db.run(
     `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
@@ -464,6 +475,13 @@ export async function patchTodo(db: Db, actor: ModuleActor, id: string, input: R
     module: input.module !== undefined ? (typeof input.module === 'string' ? input.module : null) : todo.module,
     scope: input.scope != null ? scopeOf(input.scope) : todo.scope,
     sortOrder: typeof input.sortOrder === 'number' ? input.sortOrder : todo.sortOrder,
+    scheduledDate: input.scheduledDate === null ? null : input.scheduledDate !== undefined ? dateOf(input.scheduledDate) : todo.scheduledDate,
+    completedAt:
+      (typeof input.status === 'string' ? input.status : todo.status) === 'done'
+        ? typeof data.completedAt === 'string'
+          ? data.completedAt
+          : nowIso()
+        : null,
     snoozedUntil: input.snoozedUntil === null ? null : input.snoozedUntil !== undefined ? dateOf(input.snoozedUntil) : todo.snoozedUntil,
     assignee: input.assignee === 'bot' || input.ownerId === 'bot' ? 'bot' : kidOf(input.assignee) ? kidOf(input.assignee) : input.assignee === 'bruce' || input.assignee === 'summer' || input.assignee === 'shared' || input.ownerId === 'bruce' || input.ownerId === 'summer' || input.ownerId === 'shared' ? undefined : data.assignee,
     botLane:

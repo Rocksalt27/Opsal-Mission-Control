@@ -57,9 +57,14 @@ export default function App({ person }: { person: PersonId; onLock: () => void; 
     if (link.startsWith('brief/')) setDrawer('brief')
   }, [person])
 
+  const didCenterToday = useRef(false)
   useEffect(() => {
+    if (!board || didCenterToday.current) return
     const panel = swipeRef.current?.querySelector<HTMLElement>('[data-screen="today"]')
-    if (panel && swipeRef.current) swipeRef.current.scrollLeft = panel.offsetLeft
+    if (panel && swipeRef.current) {
+      swipeRef.current.scrollLeft = panel.offsetLeft
+      didCenterToday.current = true
+    }
   }, [board])
 
   useEffect(() => {

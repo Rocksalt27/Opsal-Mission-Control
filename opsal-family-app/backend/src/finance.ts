@@ -333,6 +333,8 @@ export async function handleFinance(req: IncomingMessage, res: ServerResponse, d
     return
   }
   const saved = await saveFinance(db, snapshot, updatedBy)
+  const { bumpLiveUpdated } = await import('./live-snapshot.ts')
+  await bumpLiveUpdated(db)
   await writeAudit(db, {
     actor: actor.kind === 'person' ? personActor(actor.personId) : actor,
     action: 'update',

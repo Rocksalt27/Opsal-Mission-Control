@@ -43,6 +43,7 @@ const routes = [
   'api/calendar/sync.js',
   'api/sync/calendar.js',
   'api/sync/money.js',
+  'api/live-status.js',
   'api/calendar/shifts.js',
   'api/weather.js',
   'api/board/layout.js',
