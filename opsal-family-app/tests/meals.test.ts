@@ -63,6 +63,7 @@ describe('meal planning', () => {
     const dinner = today?.meals.find((meal) => meal.slot === 'dinner')
     if (todayInPt() === '2026-12-29') assert.equal(dinner?.title, 'Ham Bone Soup (Melissa Clark / NYT Cooking)')
     else if (todayInPt() === '2026-12-30') assert.equal(dinner?.title, 'Pizza and Salad')
+    else if (todayInPt() === '2026-12-31') assert.equal(dinner?.title, 'White chicken chili')
     else assert.equal(dinner?.recipe?.title, 'Honey garlic chicken thighs')
     assert.match(today?.copyText ?? '', /Copy|MacroFactor/)
     assert.equal(Math.round(today?.totals.kcal ?? 0), 2583)

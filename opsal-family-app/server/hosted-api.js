@@ -3621,28 +3621,186 @@ var live_snapshot_default;
 var init_live_snapshot = __esm({
   "src/data/live-snapshot.json"() {
     live_snapshot_default = {
-      updatedAt: "2026-12-30T13:00:00.000Z",
+      updatedAt: "2026-12-31T04:42:05-08:00",
       calendar: {
         events: [
-          { id: "cal-2026-12-29-debit", title: "Debit Day \xB7 Bruce off", date: "2026-12-29", startTime: null, endTime: null, notes: "" },
-          { id: "cal-2026-12-29-lessons", title: "Annon: Morning Lessons \u2013 Print Day 8 (j)", date: "2026-12-29", startTime: "08:00", endTime: "08:20", notes: "" },
-          { id: "cal-2026-12-29-tire", title: "Discount Tire Rotation", date: "2026-12-29", startTime: "09:30", endTime: "10:30", notes: "" },
-          { id: "cal-2026-12-29-bike", title: "Clean and pack up the bike", date: "2026-12-29", startTime: "10:30", endTime: "11:30", notes: "" },
-          { id: "cal-2026-12-29-fireplace", title: "Milwaukie Heating & Cooling \u2013 Fireplace Inspection", date: "2026-12-29", startTime: "13:00", endTime: "15:00", notes: "" },
-          { id: "cal-2026-12-29-library", title: "Library Board Games and Chess (La Center Library)", date: "2026-12-29", startTime: "13:00", endTime: "16:00", notes: "" },
-          { id: "cal-2026-12-29-ember", title: "Green Ember read-aloud: ch. 22\u201323", date: "2026-12-29", startTime: "19:30", endTime: "19:50", notes: "" },
-          { id: "cal-2026-12-30-circle", title: "Circle Round Day with Rosemary @ 12:30?", date: "2026-12-30", startTime: null, endTime: null, notes: "" },
-          { id: "cal-2026-12-30-lessons", title: "Annon: Morning Lessons \u2013 Print Day 9 (f)", date: "2026-12-30", startTime: "08:00", endTime: "08:20", notes: "" },
-          { id: "cal-2026-12-30-hike", title: "Salmon Morgan Creek Hike (Brush Prairie, WA)", date: "2026-12-30", startTime: "10:30", endTime: "12:00", notes: "" },
-          { id: "cal-2026-12-30-rosemary", title: "Summer Opsal and Circle Round (3808 N Williams Ave #120)", date: "2026-12-30", startTime: "12:30", endTime: "13:00", notes: "" },
-          { id: "cal-2026-12-30-ember", title: "Green Ember read-aloud: ch. 24", date: "2026-12-30", startTime: "19:30", endTime: "19:50", notes: "" },
-          { id: "cal-2026-12-31-lessons", title: "Annon: Morning Lessons \u2013 Print Day 10 (k)", date: "2026-12-31", startTime: "08:00", endTime: "08:20", notes: "" },
-          { id: "cal-2026-12-31-ember", title: "Green Ember read-aloud: ch. 25", date: "2026-12-31", startTime: "19:30", endTime: "19:50", notes: "" },
-          { id: "cal-2027-01-01-shift", title: "Bruce Work Station 20", date: "2027-01-01", startTime: null, endTime: null, notes: "7:00 AM 24-hour shift \xB7 TVF&R Station 20, Newberg" },
-          { id: "cal-2027-01-01-ember", title: "Green Ember read-aloud: day off (optional catch-up)", date: "2027-01-01", startTime: "19:30", endTime: "19:50", notes: "" }
+          {
+            id: "cal-2026-12-29-debit",
+            title: "Debit Day \xB7 Bruce off",
+            date: "2026-12-29",
+            startTime: null,
+            endTime: null,
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-29-lessons",
+            title: "Annon: Morning Lessons \u2013 Print Day 8 (j)",
+            date: "2026-12-29",
+            startTime: "08:00",
+            endTime: "08:20",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-29-tire",
+            title: "Discount Tire Rotation",
+            date: "2026-12-29",
+            startTime: "09:30",
+            endTime: "10:30",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-29-bike",
+            title: "Clean and pack up the bike",
+            date: "2026-12-29",
+            startTime: "10:30",
+            endTime: "11:30",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-29-fireplace",
+            title: "Milwaukie Heating & Cooling \u2013 Fireplace Inspection",
+            date: "2026-12-29",
+            startTime: "13:00",
+            endTime: "15:00",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-29-library",
+            title: "Library Board Games and Chess (La Center Library)",
+            date: "2026-12-29",
+            startTime: "13:00",
+            endTime: "16:00",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-29-ember",
+            title: "Green Ember read-aloud: ch. 22\u201323",
+            date: "2026-12-29",
+            startTime: "19:30",
+            endTime: "19:50",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-30-circle",
+            title: "Circle Round Day with Rosemary @ 12:30?",
+            date: "2026-12-30",
+            startTime: null,
+            endTime: null,
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-30-lessons",
+            title: "Annon: Morning Lessons \u2013 Print Day 9 (f)",
+            date: "2026-12-30",
+            startTime: "08:00",
+            endTime: "08:20",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-30-hike",
+            title: "Salmon Morgan Creek Hike (Brush Prairie, WA)",
+            date: "2026-12-30",
+            startTime: "10:30",
+            endTime: "12:00",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-30-rosemary",
+            title: "Summer Opsal and Circle Round (3808 N Williams Ave #120)",
+            date: "2026-12-30",
+            startTime: "12:30",
+            endTime: "13:00",
+            notes: ""
+          },
+          {
+            id: "cal-2026-12-30-ember",
+            title: "Green Ember read-aloud: ch. 24",
+            date: "2026-12-30",
+            startTime: "19:30",
+            endTime: "19:50",
+            notes: ""
+          },
+          {
+            id: "8a5k6l3su7o95je20dec4nro84",
+            title: "Annon: Morning Lessons \u2013 Print Day 10 (k)",
+            date: "2026-12-31",
+            endDate: "2026-12-31",
+            startTime: "08:00",
+            endTime: "08:20",
+            notes: "\u2022 Week 2 \u2013 Straight Drops\n\u2022 Today's letters: k\n\u2022 Print Reset 5 min \xB7 Comic copywork ~2 min (fun only) \xB7 Spelling 5 min (next Word Work list) \xB7 Reading aloud 10 min\n\u2022 Cursive paused until late January."
+          },
+          {
+            id: "9uc00lbqkuagr6klah7qettf0o",
+            title: "Green Ember read-aloud: ch. 25",
+            date: "2026-12-31",
+            endDate: "2026-12-31",
+            startTime: "19:30",
+            endTime: "19:50",
+            notes: "Tonight: Chapter 25 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+          },
+          {
+            id: "7j521gr1gdbfmiok1sm5j2eppt_20270101T150000Z",
+            title: "Bruce Work Station 20",
+            date: "2027-01-01",
+            endDate: "2027-01-02",
+            startTime: "07:00",
+            endTime: "07:00",
+            notes: "TVF&R Station 20"
+          },
+          {
+            id: "hupcb2ds9dvqslo4lenko6010g",
+            title: "Green Ember read-aloud: day off (optional catch-up)",
+            date: "2027-01-01",
+            endDate: "2027-01-01",
+            startTime: "19:30",
+            endTime: "19:50",
+            notes: "Day off by default (no new chapter planned). Catch up on a missed chapter only if you want.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+          },
+          {
+            id: "tpndm6ih1t3gqmiba0lcu17ooo",
+            title: "Annon: Brave Writer Saturday",
+            date: "2027-01-02",
+            endDate: "2027-01-02",
+            startTime: "10:00",
+            endTime: "11:00",
+            notes: "GREEN EMBER DART, WEEK 2 day\n\n\u270D\uFE0F WRITING ACTIVITY (you are the scribe)\nActivity: \u201CSay It Again, Louder\u201D (a partnership writing activity; you are the scribe).\n1. Pick the situation together: who is trying to get someone to do something? (A sibling who won't wake up, a pet who won't come, a sleepy bear in a story he makes up.)\n2. Annon says the lines out loud and you write them down. First a quiet request, then the same words but louder, then the loudest. Between them, add a short line saying what happened (or didn't).\n3. Give the other character a line that repeats, like \u201CI was already awake!\u201D, so it comes back at the end with a twist.\n4. Read it aloud together; he can read it to a sibling (that counts as his reading). No revising.\nSuggested time: 10 minutes on a Friday/Saturday. If sentences are too hard, word pairs or just the repeated line are fine. The next morning he can copy his favorite line in his notebook for copywork.\n\n\u{1F4AC} BIG JUICY QUESTIONS (pick one or two)\n\u2022 Heather feels \u201Cboth delight and terror\u201D at the thought of sharing her stories (page 155). Have you ever felt two feelings at once? When?\n\u2022 What do you think has to happen for the book to end?\n\n\u{1F3B5} POETRY / READ-ALOUD + FREE READING\nA poem or two, or a favorite read-aloud, just for enjoyment. Then free-choice reading: Annon picks (Calvin and Hobbes, another book, or reading to his siblings).\n\nMake it different from the weekday block: a snack, tea, a different spot, or a candle to blow out when copywork is done.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+          },
+          {
+            id: "vc0ifl4n4q9brnldatpfveegpo",
+            title: "Green Ember read-aloud: ch. 26-27",
+            date: "2027-01-02",
+            endDate: "2027-01-02",
+            startTime: "19:30",
+            endTime: "19:50",
+            notes: "Tonight: Chapters 26\u201327 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+          },
+          {
+            id: "6gsjadhjcpi3ibb46oq3eb9k6csjeb9o61h30bb4c4qm4dhg6cq3gcppcc",
+            title: "Bruce and George",
+            date: "2027-01-03",
+            endDate: "2027-01-03",
+            startTime: null,
+            endTime: null,
+            notes: ""
+          },
+          {
+            id: "mi6ta6vb1v5ubnpmulitqbdfro",
+            title: "Green Ember read-aloud: ch. 28",
+            date: "2027-01-03",
+            endDate: "2027-01-03",
+            startTime: "19:30",
+            endTime: "19:50",
+            notes: "Tonight: Chapter 28 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+          }
         ],
         shifts: [
-          { id: "shift-2027-01-01", date: "2027-01-01", label: "Bruce Work Station 20", startTime: "07:00", endTime: null }
+          {
+            id: "shift-2027-01-01",
+            date: "2027-01-01",
+            label: "Bruce Work Station 20",
+            startTime: "07:00",
+            endTime: null
+          }
         ]
       },
       meals: {
@@ -3654,20 +3812,48 @@ var init_live_snapshot = __esm({
             cookMinutes: 85,
             servings: 8,
             ingredients: [
-              { name: "Meaty ham bone" },
-              { name: "Bacon" },
-              { name: "Carrots" },
-              { name: "Celery" },
-              { name: "Yellow onion" },
-              { name: "Garlic" },
-              { name: "Green cabbage" },
-              { name: "Cooked white beans" },
-              { name: "Kale" },
-              { name: "Bay leaf and thyme" },
-              { name: "Black pepper" },
-              { name: "Olive oil" },
-              { name: "Water or broth" },
-              { name: "Crusty sourdough bread, to serve" }
+              {
+                name: "Meaty ham bone"
+              },
+              {
+                name: "Bacon"
+              },
+              {
+                name: "Carrots"
+              },
+              {
+                name: "Celery"
+              },
+              {
+                name: "Yellow onion"
+              },
+              {
+                name: "Garlic"
+              },
+              {
+                name: "Green cabbage"
+              },
+              {
+                name: "Cooked white beans"
+              },
+              {
+                name: "Kale"
+              },
+              {
+                name: "Bay leaf and thyme"
+              },
+              {
+                name: "Black pepper"
+              },
+              {
+                name: "Olive oil"
+              },
+              {
+                name: "Water or broth"
+              },
+              {
+                name: "Crusty sourdough bread, to serve"
+              }
             ],
             steps: [
               "Render the bacon until crisp.",
@@ -3681,59 +3867,205 @@ var init_live_snapshot = __esm({
           }
         ],
         entries: [
-          { id: "meal-2026-12-29", date: "2026-12-29", slot: "dinner", title: "Ham Bone Soup (Melissa Clark / NYT Cooking)", notes: "Meal Plan Automation", recipeId: "recipe-ham-bone-soup" },
-          { id: "meal-2026-12-30", date: "2026-12-30", slot: "dinner", title: "Pizza and Salad", notes: "Meal Plan Automation", recipeId: null },
-          { id: "meal-2026-12-31", date: "2026-12-31", slot: "dinner", title: "White Chicken Chili", notes: "Meal Plan Automation", recipeId: null },
-          { id: "meal-2027-01-01", date: "2027-01-01", slot: "dinner", title: "Spaghetti", notes: "Meal Plan Automation", recipeId: null }
+          {
+            id: "meal-2026-12-29",
+            date: "2026-12-29",
+            slot: "dinner",
+            title: "Ham Bone Soup (Melissa Clark / NYT Cooking)",
+            notes: "Meal Plan Automation",
+            recipeId: "recipe-ham-bone-soup"
+          },
+          {
+            id: "meal-2026-12-30",
+            date: "2026-12-30",
+            slot: "dinner",
+            title: "Pizza and Salad",
+            notes: "Meal Plan Automation",
+            recipeId: null
+          },
+          {
+            id: "meal-2026-12-31",
+            date: "2026-12-31",
+            slot: "dinner",
+            title: "White chicken chili",
+            notes: "Thu Dec 31, 2026 (New Year's Eve) \xB7 Kid Dinner: White chicken chili \xB7 90-Day No-Alcohol Rule (Strictly No Alcohol)\n\nBRUCE (~1,753 kcal \xB7 193P / 58F / 113C \xB7 Whole-Food P Only)\n- AM: 1 cup coffee w/ 2 Tbsp half-and-half (2nd black) \xB7 2 whole eggs + 1 cup liquid egg whites + 2 lean turkey sausage links + 1 cup spinach\n- Lunch: 8 oz bulk-cooked chicken breast + 2 cups greens + 2 Tbsp salsa + 1 cup baby carrots\n- Snack: 1 can Kirkland canned chicken + 1.5 oz lean beef jerky\n- Dinner: Big bowl white chicken chili (double shredded chicken, no dairy) + 1.25 cups cooked rice (or baked tortilla chips)\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER (~2,583 kcal \xB7 143P / 86F / 308C \xB7 Pregnant \xB7 Never a Deficit) \u2014 MacroFactor Paste-Ready\nBreakfast:\n0.75 cup rolled oats (dry)\n1 cup 2% milk\n1 Tbsp peanut butter\n1 cup mixed berries\n2 large eggs, cooked\n\nLunch:\n4 oz cooked chicken breast\n2 cups bagged salad kit\n2 slices crusty bread\n1 cup mixed berries\n\nSnack:\n1 bowl Gloop (0.5 cup rolled oats, 0.75 cup plain Greek yogurt, 0.5 scoop protein powder, 1 cup berries, 1 Tbsp honey)\n\nDinner:\n2 cups white chicken chili\n0.25 medium avocado\n1 oz shredded cheddar cheese\n1 Tbsp sour cream\n1.5 oz tortilla chips\n\nBedtime Snack:\n1 slice whole-wheat toast\n1 Tbsp peanut butter\n1 cup 2% milk",
+            recipeId: null
+          },
+          {
+            id: "meal-2027-01-01",
+            date: "2027-01-01",
+            slot: "dinner",
+            title: "Spaghetti",
+            notes: "Fri Jan 1, 2027 (New Year's Day) \xB7 Bruce 24h Shift (TVF&R Station 20, 7 AM\u20137 AM) \xB7 Kid Dinner: Spaghetti \xB7 90-Day No-Alcohol Rule\n\nBRUCE (~1,753 kcal \xB7 193P / 58F / 113C \xB7 Whole-Food P Only \xB7 Station Pack)\n- AM (Stn): 1 cup coffee w/ 2 Tbsp half-and-half (2nd black) \xB7 2 hard-boiled eggs + 6 oz bulk-cooked chicken breast + 2 Tbsp salsa\n- Lunch (Stn): Leftover white chicken chili (double chicken, no dairy) + 2 cups greens (or 2 cans Kirkland canned chicken)\n- Snack (Stn): 1 tin Trader Joe's canned fish (or 1 can Kirkland chicken) + 1.5 oz lean beef jerky\n- Dinner (Stn): Packed 1.75 cups cooked spaghetti + 6 oz 93/7 lean beef/turkey marinara + 1 cup steamed veg (or crew meal + bulk chicken)\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER (~2,583 kcal \xB7 143P / 86F / 308C \xB7 Pregnant \xB7 Never a Deficit) \u2014 MacroFactor Paste-Ready\nBreakfast:\n2 large eggs, cooked\n2 slices sourdough bread\n1 tsp butter\n1 cup mixed berries\n1 cup 2% milk\n\nLunch:\n1.5 cups leftover white chicken chili\n1 cup cooked white rice (or 1 oz tortilla chips)\n1 oz shredded cheddar cheese\n\nSnack:\n1 scoop whey or Natural Grocers plant-based chocolate protein powder\n1 medium banana\n0.5 cup granola\n1 cup 2% milk\n\nDinner:\n2 cups cooked spaghetti\n4.5 oz cooked 93/7 lean ground beef\n0.75 cup marinara sauce\n1 slice garlic bread\n2 cups green salad with 1 Tbsp olive oil vinaigrette\n\nBedtime Snack:\n1 slice whole-wheat toast\n1 Tbsp peanut butter\n1 cup 2% milk",
+            recipeId: null
+          },
+          {
+            id: "meal-2027-01-02",
+            date: "2027-01-02",
+            slot: "dinner",
+            title: "Otto's Brats",
+            notes: "Sat Jan 2, 2027 \xB7 Kid Dinner: Otto's Brats \xB7 90-Day No-Alcohol Rule\n\nBRUCE (~1,753 kcal \xB7 193P / 58F / 113C \xB7 Whole-Food P Only)\n- AM: 1 cup coffee w/ 2 Tbsp half-and-half (2nd black) \xB7 2 whole eggs + 1 cup liquid egg whites + 2 lean turkey sausage links + 0.5 cup berries\n- Lunch: Leftover 6 oz 93/7 lean spaghetti meat sauce (no pasta) over 2 cups steamed broccoli/greens\n- Snack: 1 can Kirkland canned chicken + 2 Tbsp salsa + 1 oz lean beef jerky\n- Dinner: 1 Otto's brat on 1 bun + 5 oz bulk-cooked chicken breast + 1 cup cooked rice (or roasted potatoes) + 1.5 cups bagged slaw\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER (~2,583 kcal \xB7 143P / 86F / 308C \xB7 Pregnant \xB7 Never a Deficit) \u2014 MacroFactor Paste-Ready\nBreakfast:\n1 bowl Gloop (0.5 cup rolled oats, 0.75 cup plain Greek yogurt, 1 cup berries, 1 Tbsp honey)\n2 large eggs, cooked\n\nLunch:\n1.5 cups leftover cooked spaghetti\n4 oz cooked 93/7 lean ground beef\n0.5 cup marinara sauce\n1 Tbsp grated parmesan cheese\n1 medium apple\n\nSnack:\n1 scoop whey or Natural Grocers plant-based chocolate protein powder\n1 medium banana\n1 Tbsp peanut butter\n1 cup 2% milk\n\nDinner:\n1 Otto's bratwurst on 1 brat bun (or 2 brats)\n3 oz cooked chicken breast (if eating 1 brat)\n1 cup roasted potatoes\n2 cups green salad with 1 Tbsp olive oil vinaigrette\n\nBedtime Snack:\n1 slice whole-wheat toast\n1 Tbsp peanut butter\n1 cup 2% milk",
+            recipeId: null
+          },
+          {
+            id: "meal-2027-01-03",
+            date: "2027-01-03",
+            slot: "dinner",
+            title: "Hamburgers",
+            notes: "Sun Jan 3, 2027 \xB7 Kid Dinner: Hamburgers \xB7 90-Day No-Alcohol Rule\n\nBRUCE (~1,753 kcal \xB7 193P / 58F / 113C \xB7 Whole-Food P Only)\n- AM: 1 cup coffee w/ 2 Tbsp half-and-half (2nd black) \xB7 2 whole eggs + 1 cup liquid egg whites + 2 lean turkey sausage links + 0.5 cup berries\n- Lunch: 2 cans Kirkland canned chicken + 2 cups greens + 2 Tbsp salsa + 1 cup baby carrots\n- Snack: 1 tin Trader Joe's canned fish + 1 oz lean beef jerky\n- Dinner: 6 oz 93/7 lean beef patty on 1 bun (lettuce/tomato/mustard) + 1 cup roasted potatoes + 1.5 cups green salad (1 Tbsp light vinaigrette)\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER (~2,583 kcal \xB7 143P / 86F / 308C \xB7 Pregnant \xB7 Never a Deficit) \u2014 MacroFactor Paste-Ready\nBreakfast:\nOvernight oats: 0.75 cup rolled oats, 1 cup 2% milk, 1 Tbsp chia seeds, 1 Tbsp maple syrup\n2 large eggs, cooked\n\nLunch:\n1 leftover Otto's bratwurst on 1 brat bun\n1 cup roasted potatoes\n1 medium apple\n\nSnack:\nSmoothie: 1 scoop whey or Natural Grocers plant-based chocolate protein powder, 1 medium banana, 1 cup frozen berries, 1 cup 2% milk\n\nDinner:\n1 hamburger: 5 oz cooked 85/15 beef patty (well-done), 1 bun, 1 slice cheddar cheese\n1 cup roasted potatoes\n2 cups green salad with 1 Tbsp olive oil vinaigrette\n\nBedtime Snack:\n1 slice whole-wheat toast\n1 Tbsp peanut butter\n1 cup 2% milk",
+            recipeId: null
+          }
         ]
       },
       money: {
         month: "2026-12",
         monthLabel: "December 2026",
-        asOf: "2026-12-29",
-        day: 29,
+        asOf: "2026-12-31",
+        day: 31,
         daysInMonth: 31,
         source: "monarch",
         groups: [
           {
             id: "fixed",
             title: "Fixed Costs",
-            actual: 5908.41,
+            actual: 7138.93,
             plan: 6743,
-            rollover: -440.13,
-            available: 6301.87,
-            remaining: 834.59,
-            status: "under",
+            remaining: -395.93,
+            status: "over",
             categories: [
-              { name: "Housing", actual: 2478.71, plan: 2478, remaining: -0.71 },
-              { name: "Groceries", actual: 1655.94, plan: 1200, remaining: -455.94, watch: true },
-              { name: "Down To Earth", actual: 935, plan: 720, remaining: -215, watch: true },
-              { name: "Utilities", actual: 297.49, plan: 720, rollover: -272.16, available: 447.84, remaining: 150.35 },
-              { name: "Transportation", actual: 191.92, plan: 400, remaining: 208.08 },
-              { name: "Rental expense (garbage)", actual: 50.7, plan: 0, remaining: -50.7 },
-              { name: "Rental Maintenance", actual: 38.97, plan: 0, remaining: -38.97 },
-              { name: "Miscellaneous", actual: 11.98, plan: 140, remaining: 128.02 },
-              { name: "Clothing", actual: 0, plan: 80, remaining: 80 },
-              { name: "Phone", actual: 0, plan: 94, remaining: 94 },
-              { name: "Subscriptions", actual: -31.21, plan: 200, rollover: -167.97, available: 32.03, remaining: 63.24 },
-              { name: "Insurance", actual: -677.91, plan: 710, remaining: 1387.91 }
-            ]
+              {
+                name: "Housing",
+                actual: 2478.71,
+                plan: 2479,
+                remaining: 0.29
+              },
+              {
+                name: "Utilities",
+                actual: 616.08,
+                plan: 720,
+                remaining: -168.24,
+                rollover: -272.16,
+                watch: true
+              },
+              {
+                name: "Insurance",
+                actual: 77.77,
+                plan: 710,
+                remaining: 632.23
+              },
+              {
+                name: "Transportation",
+                actual: 409.07,
+                plan: 400,
+                remaining: -9.07,
+                watch: true
+              },
+              {
+                name: "Groceries",
+                actual: 1523.49,
+                plan: 1200,
+                remaining: -323.49,
+                watch: true
+              },
+              {
+                name: "Down To Earth",
+                actual: 1870,
+                plan: 720,
+                remaining: -1150,
+                watch: true
+              },
+              {
+                name: "Clothing",
+                actual: 0,
+                plan: 80,
+                remaining: 80
+              },
+              {
+                name: "Phone",
+                actual: 94.38,
+                plan: 94,
+                remaining: -0.38,
+                watch: true
+              },
+              {
+                name: "Subscriptions",
+                actual: -26.23,
+                plan: 200,
+                remaining: 58.26,
+                rollover: -167.97
+              },
+              {
+                name: "Miscellaneous",
+                actual: 5.99,
+                plan: 140,
+                remaining: 134.01
+              },
+              {
+                name: "Rental expense (garbage)",
+                actual: 50.7,
+                plan: 0,
+                remaining: -50.7,
+                watch: true
+              },
+              {
+                name: "Rental Maintenance",
+                actual: 38.97,
+                plan: 0,
+                remaining: -38.97,
+                watch: true
+              }
+            ],
+            rollover: -440.13,
+            available: -836.06
           },
           {
             id: "guilt-free",
             title: "Guilt-Free Spending",
-            actual: 877.99,
+            actual: 1069.95,
             plan: 2210,
-            remaining: 1332.01,
+            remaining: 1140.05,
             status: "under",
             categories: [
-              { name: "Shopping", actual: 524.34, plan: 920, remaining: 395.66 },
-              { name: "Dining Out", actual: 202.66, plan: 350, remaining: 147.34 },
-              { name: "Personal AI subscriptions", actual: 90, plan: 0, remaining: -90 },
-              { name: "Extracurricular", actual: 60.99, plan: 0, remaining: -60.99 },
-              { name: "Travel & Vacation", actual: 0, plan: 720, remaining: 720 },
-              { name: "Other", actual: 0, plan: 220, remaining: 220 }
-            ]
+              {
+                name: "Dining Out",
+                actual: 216.61,
+                plan: 350,
+                remaining: 133.39
+              },
+              {
+                name: "Shopping",
+                actual: 702.35,
+                plan: 920,
+                remaining: 217.65
+              },
+              {
+                name: "Other",
+                actual: 0,
+                plan: 220,
+                remaining: 220
+              },
+              {
+                name: "Travel & Vacation",
+                actual: 0,
+                plan: 720,
+                remaining: 720
+              },
+              {
+                name: "Extracurricular",
+                actual: 60.99,
+                plan: 0,
+                remaining: -60.99,
+                watch: true
+              },
+              {
+                name: "Personal AI subscriptions",
+                actual: 90,
+                plan: 0,
+                remaining: -90,
+                watch: true
+              }
+            ],
+            available: 1140.05
           }
         ],
         creditCard: {
@@ -3741,23 +4073,70 @@ var init_live_snapshot = __esm({
           mask: "2713",
           institution: "Citibank Online",
           ownership: "Joint",
-          balance: 6312.46,
-          lastSyncedAt: "2026-12-29T00:00:00Z"
+          balance: 6403.39,
+          lastSyncedAt: "2026-12-30T19:08:04-08:00"
         },
         accounts: [
-          { id: "checking", name: "Main Checking", mask: "7780", institution: "First Tech", balance: 5336.07 },
-          { id: "savings", name: "Main Savings", mask: "7723", institution: "First Tech", balance: 5 },
-          { id: "rental", name: "Rental Account", mask: "1782", institution: "First Tech", balance: 6360.48 },
-          { id: "visa", name: "Credit Card", mask: "2713", institution: "Citi", balance: 6312.46 }
+          {
+            id: "checking",
+            name: "Main Checking",
+            mask: "7780",
+            institution: "First Tech",
+            balance: 10300.36
+          },
+          {
+            id: "savings",
+            name: "Membership Savings",
+            mask: "7723",
+            institution: "First Tech",
+            balance: 5
+          },
+          {
+            id: "rental",
+            name: "Rental Account",
+            mask: "1782",
+            institution: "First Tech",
+            balance: 6360.48
+          },
+          {
+            id: "visa",
+            name: "Credit Card",
+            mask: "2713",
+            institution: "Citi",
+            balance: 6403.39
+          }
         ],
-        updatedAt: "2026-12-29T00:00:00Z",
+        updatedAt: "2026-12-31T04:42:05-08:00",
         updatedBy: "monarch",
         goals: [
-          { id: "timberline", title: "Timberline Trip", saved: 0, target: 2100, note: "Target Jan 31, 2027 \xB7 trip Jan 24\u201327" },
-          { id: "abby", title: "Pay Back Abby", saved: 0, target: 3500, note: "Cash saved, plus the full 2026 tax refund toward $10K \xB7 Target Apr 30, 2027" },
-          { id: "rental", title: "57th Ave Rental Account", saved: 6360.48, target: 17e3, note: "Target Jun 30, 2027 \xB7 pays ~$9K roof in Apr, then rebuilds to $17K" },
-          { id: "savings", title: "Membership Savings", saved: 5, target: 8e3, note: "Flexes up to $12,000 CC buffer \xB7 Target Mar\u2013Jun 2027" },
-          { id: "minnesota", title: "Road Trip to Minnesota", saved: 0, target: 8e3, note: "Target Oct 31, 2027" }
+          {
+            id: "timberline",
+            title: "Timberline",
+            saved: 0,
+            target: 2100,
+            note: "Target 2027-01-31 \xB7 at risk \xB7 $2,100 remaining"
+          },
+          {
+            id: "pay-back-abby",
+            title: "Pay back Abby",
+            saved: 0,
+            target: 3500,
+            note: "Target 2027-04-30 \xB7 at risk \xB7 $3,500 remaining"
+          },
+          {
+            id: "rental-roof-emergency-fund-deposit",
+            title: "Rental Roof + Emergency Fund + Deposit",
+            saved: 3e3,
+            target: 17e3,
+            note: "Target 2027-06-30 \xB7 at risk \xB7 $14,000 remaining"
+          },
+          {
+            id: "road-trip-to-minnesota",
+            title: "Road trip to Minnesota",
+            saved: 0,
+            target: 8e3,
+            note: "Target 2027-10-31 \xB7 at risk \xB7 $8,000 remaining"
+          }
         ]
       }
     };
@@ -5431,16 +5810,7 @@ async function seedHolidayMeals(db) {
   ];
   for (const meal of meals) {
     const dinner = await db.queryOne("SELECT id FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL", [meal.date, "dinner"]);
-    if (dinner) {
-      await db.run("UPDATE meal_plan_entries SET title = ?, notes = ?, recipe_id = ?, updated_at = ? WHERE id = ?", [
-        meal.title,
-        "Meal Plan Automation",
-        meal.recipeId,
-        at,
-        dinner.id
-      ]);
-      continue;
-    }
+    if (dinner) continue;
     const existing = await db.queryOne("SELECT id FROM meal_plan_entries WHERE id = ?", [meal.id]);
     if (existing) continue;
     await db.run(
@@ -6559,9 +6929,18 @@ async function writeState(db, fileUpdatedAt, displayUpdatedAt, goals) {
 async function applyCalendar(db, snapshot) {
   await ensureFamilyCalendar(db);
   const at = nowIso();
+  const windowDates = snapshot.calendar.events.filter((event) => event.date >= "2026-12-31").map((event) => event.date);
+  if (windowDates.length) {
+    const start = windowDates.reduce((min, date) => date < min ? date : min);
+    const end = snapshot.calendar.events.filter((event) => event.date >= "2026-12-31").map((event) => event.endDate ?? event.date).reduce((max, date) => date > max ? date : max);
+    await db.run(
+      "DELETE FROM calendar_events WHERE source IN ('seed', 'snapshot') AND start_date >= ? AND start_date <= ?",
+      [start, end]
+    );
+  }
   for (const event of snapshot.calendar.events) {
     const existing = await db.queryOne("SELECT id FROM calendar_events WHERE id = ?", [event.id]);
-    const values = [event.title, event.date, event.date, event.startTime, event.endTime, event.notes ?? "", "snapshot", at, event.id];
+    const values = [event.title, event.date, event.endDate ?? event.date, event.startTime, event.endTime, event.notes ?? "", "snapshot", at, event.id];
     if (existing) {
       await db.run(
         "UPDATE calendar_events SET title = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?, notes = ?, source = ?, updated_at = ? WHERE id = ?",

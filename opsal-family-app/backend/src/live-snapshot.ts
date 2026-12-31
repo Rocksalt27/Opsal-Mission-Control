@@ -19,7 +19,7 @@ export type LiveGoal = {
 export type LiveSnapshotFile = {
   updatedAt: string
   calendar: {
-    events: Array<{ id: string; title: string; date: string; startTime: string | null; endTime: string | null; notes?: string }>
+    events: Array<{ id: string; title: string; date: string; endDate?: string; startTime: string | null; endTime: string | null; notes?: string }>
     shifts: Array<{ id: string; date: string; label: string; startTime: string | null; endTime: string | null }>
   }
   meals: {
@@ -80,9 +80,21 @@ async function writeState(db: Db, fileUpdatedAt: string, displayUpdatedAt: strin
 async function applyCalendar(db: Db, snapshot: LiveSnapshotFile): Promise<void> {
   await ensureFamilyCalendar(db)
   const at = nowIso()
+  const windowDates = snapshot.calendar.events.filter((event) => event.date >= '2026-12-31').map((event) => event.date)
+  if (windowDates.length) {
+    const start = windowDates.reduce((min, date) => (date < min ? date : min))
+    const end = snapshot.calendar.events
+      .filter((event) => event.date >= '2026-12-31')
+      .map((event) => event.endDate ?? event.date)
+      .reduce((max, date) => (date > max ? date : max))
+    await db.run(
+      "DELETE FROM calendar_events WHERE source IN ('seed', 'snapshot') AND start_date >= ? AND start_date <= ?",
+      [start, end],
+    )
+  }
   for (const event of snapshot.calendar.events) {
     const existing = await db.queryOne('SELECT id FROM calendar_events WHERE id = ?', [event.id])
-    const values = [event.title, event.date, event.date, event.startTime, event.endTime, event.notes ?? '', 'snapshot', at, event.id]
+    const values = [event.title, event.date, event.endDate ?? event.date, event.startTime, event.endTime, event.notes ?? '', 'snapshot', at, event.id]
     if (existing) {
       await db.run(
         'UPDATE calendar_events SET title = ?, start_date = ?, end_date = ?, start_time = ?, end_time = ?, notes = ?, source = ?, updated_at = ? WHERE id = ?',

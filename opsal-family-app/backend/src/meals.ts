@@ -391,16 +391,7 @@ async function seedHolidayMeals(db: Db): Promise<void> {
   ]
   for (const meal of meals) {
     const dinner = await db.queryOne<{ id: string }>('SELECT id FROM meal_plan_entries WHERE plan_date = ? AND slot = ? AND deleted_at IS NULL', [meal.date, 'dinner'])
-    if (dinner) {
-      await db.run('UPDATE meal_plan_entries SET title = ?, notes = ?, recipe_id = ?, updated_at = ? WHERE id = ?', [
-        meal.title,
-        'Meal Plan Automation',
-        meal.recipeId,
-        at,
-        dinner.id,
-      ])
-      continue
-    }
+    if (dinner) continue
     const existing = await db.queryOne('SELECT id FROM meal_plan_entries WHERE id = ?', [meal.id])
     if (existing) continue
     await db.run(

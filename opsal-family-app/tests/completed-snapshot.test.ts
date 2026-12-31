@@ -71,9 +71,9 @@ describe('completed history and live snapshot', () => {
     const live = await readLiveStatus(db)
     assert.equal(live.updatedAt, newer.updatedAt)
     const finance = await readFinance(db)
-    assert.equal(finance.accounts?.find((account) => account.id === 'checking')?.balance, 5336.07)
+    assert.equal(finance.accounts?.find((account) => account.id === 'checking')?.balance, 10300.36)
     const calendar = await readFamilyCalendar(db, 'week')
-    assert.equal(calendar.items.some((item) => item.title.includes('Print Day 9') || item.title.includes('Pizza and Salad') || item.title.includes('Circle Round')), true)
+    assert.equal(calendar.items.some((item) => item.title.includes('Print Day 10') || item.title.includes('White chicken chili') || item.title.includes('Green Ember')), true)
   })
 
   it('marks Summer Dec 30 completed items and drops duplicate Bend or lantern rows', async () => {

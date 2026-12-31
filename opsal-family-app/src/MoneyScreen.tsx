@@ -153,7 +153,7 @@ export function MoneyScreen({ finance }: { finance: SlotManifest | undefined }) 
       <article className="today-card">
         <h3>7-month plan</h3>
         {goals.map((goal) => {
-          const saved = goal.id === 'rental' ? (snapshot?.accounts?.find((account) => account.id === 'rental')?.balance ?? goal.saved) : goal.id === 'savings' ? (snapshot?.accounts?.find((account) => account.id === 'savings')?.balance ?? goal.saved) : goal.saved
+          const saved = goal.saved
           const width = Math.max(0, Math.min(100, (saved / goal.target) * 100))
           return (
             <div className="benchmark" key={goal.id}>
