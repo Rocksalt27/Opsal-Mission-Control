@@ -35,7 +35,7 @@ describe('dec 28 redesign', () => {
     assert.equal(todos.todos.find((todo) => todo.id === 'dec28-govee')?.timeframe, 'soon')
     assert.ok(todos.todos.some((todo) => todo.id === 'st-peloton'))
     const wish = await readWishlist(db)
-    assert.equal(wish.items.length, 6)
+    assert.equal(wish.items.length, 7)
     assert.equal(wish.items.find((item) => item.id === 'wish-couch')?.estimatedCostUsd, 1000)
   })
 
