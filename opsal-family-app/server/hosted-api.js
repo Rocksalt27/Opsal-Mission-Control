@@ -10831,6 +10831,48 @@ async function ensureDec30Reconcile(db) {
   await db.run("INSERT INTO hub_seeds (id, applied_at) VALUES (?, ?)", [SEED_ID2, "2026-12-30T13:28:00.000Z"]);
 }
 
+// backend/src/jan1-todos.ts
+init_db();
+init_util();
+var TODOS4 = [
+  {
+    id: "jan1-fence",
+    title: "Repair temporary fence",
+    notes: "Temporary fence repair after the tree came down.",
+    sortOrder: 900
+  },
+  {
+    id: "jan1-brad-deductible",
+    title: "Prepare to pay neighbor Brad $1,000 for insurance deductible",
+    notes: "Good-neighbor payment toward Brad's ~$1,000 insurance deductible from our tree falling on his house \u2014 ready when they approach us.",
+    sortOrder: 901
+  }
+];
+async function ensureJan1Todos(db) {
+  const at = nowIso();
+  for (const todo of TODOS4) {
+    const existingId = await db.queryOne("SELECT id FROM module_items WHERE id = ?", [todo.id]);
+    if (existingId) continue;
+    const existingTitle = await db.queryOne(
+      "SELECT id FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL AND title = ?",
+      [todo.title]
+    );
+    if (existingTitle) continue;
+    await db.run(
+      `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
+       VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, NULL, 1, 'system', NULL, NULL, 'system', NULL, NULL, ?, ?)`,
+      [
+        todo.id,
+        todo.title,
+        db.dialect === "sqlite" ? jsonParam(db, []) : "{}",
+        jsonParam(db, { priority: "normal", timeframe: "soon", notes: todo.notes, sortOrder: todo.sortOrder, seed: "jan1" }),
+        at,
+        at
+      ]
+    );
+  }
+}
+
 // backend/src/seed.ts
 init_family_calendar2();
 init_db();
@@ -11030,6 +11072,7 @@ async function seedDatabase(db) {
   await ensureWeather(db);
   await applyLiveSnapshot(db);
   await ensureDec30Reconcile(db);
+  await ensureJan1Todos(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {
