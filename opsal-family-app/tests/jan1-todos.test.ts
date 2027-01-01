@@ -28,7 +28,7 @@ describe('jan 1 master to-dos', () => {
     const fence = before.todos.find((todo) => todo.id === 'jan1-fence')
     const brad = before.todos.find((todo) => todo.id === 'jan1-brad-deductible')
     assert.equal(fence?.title, 'Repair temporary fence')
-    assert.equal(fence?.notes, 'Temporary fence repair after the tree came down.')
+    assert.match(fence?.notes ?? '', /Temporary fence repair after the tree came down/)
     assert.equal(fence?.status, 'open')
     assert.equal(brad?.title, 'Prepare to pay neighbor Brad $1,000 for insurance deductible')
     assert.equal(
