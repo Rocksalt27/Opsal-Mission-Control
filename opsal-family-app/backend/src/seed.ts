@@ -24,6 +24,7 @@ import { ensureDec30Reconcile } from './dec30-reconcile.ts'
 import { ensureJan1Todos } from './jan1-todos.ts'
 import { ensureJan1Batch1 } from './jan1-batch1.ts'
 import { ensureJan1Batch23 } from './jan1-batch23.ts'
+import { ensureJan1AnnonTodos } from './jan1-annon.ts'
 import { ensureBattleLists } from './battle.ts'
 import { ensureWishlist } from './wishlist.ts'
 import { ensureFamilyCalendar } from './family-calendar.ts'
@@ -238,6 +239,7 @@ export async function seedDatabase(db: Db): Promise<void> {
   await ensureJan1Todos(db)
   await ensureJan1Batch1(db)
   await ensureJan1Batch23(db)
+  await ensureJan1AnnonTodos(db)
 
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])

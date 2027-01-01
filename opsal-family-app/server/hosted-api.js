@@ -11104,6 +11104,61 @@ async function ensureJan1Batch23(db) {
   await db.run("INSERT INTO hub_seeds (id, applied_at) VALUES (?, ?)", [SEED_ID4, nowIso()]);
 }
 
+// backend/src/jan1-annon.ts
+init_db();
+init_util();
+var SEED_ID5 = "jan1-annon-todos";
+var TODOS5 = [
+  {
+    id: "jan1-annon-shoes",
+    title: "Teach Annon to tie his shoes",
+    notes: "Before winter break ends (January)",
+    sortOrder: 910,
+    match: (title) => /tie (his |annon'?s )?shoes/i.test(title) || /teach annon to tie/i.test(title)
+  },
+  {
+    id: "jan1-annon-life-vest",
+    title: "Buy life vest for Annon",
+    notes: "January / Soon \xB7 long-standing item \u2014 don't want to be caught without one when needed",
+    sortOrder: 911,
+    match: (title) => {
+      if (/^ato\b/i.test(title) && /shoes/i.test(title) && /socks/i.test(title)) return false;
+      return /life ?vest/i.test(title) || /lifejacket/i.test(title) && /annon|ato/i.test(title);
+    }
+  }
+];
+async function ensureJan1AnnonTodos(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS hub_seeds (
+      id TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL
+    );
+  `);
+  const applied = await db.queryOne("SELECT id FROM hub_seeds WHERE id = ?", [SEED_ID5]);
+  if (applied) return;
+  const rows = await db.query("SELECT id, title, status FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL");
+  const at = nowIso();
+  for (const todo of TODOS5) {
+    const existingId = await db.queryOne("SELECT id FROM module_items WHERE id = ?", [todo.id]);
+    if (existingId) continue;
+    const match = rows.find((row) => todo.match(String(row.title)));
+    if (match) continue;
+    await db.run(
+      `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
+       VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, NULL, 1, 'system', NULL, NULL, 'system', NULL, NULL, ?, ?)`,
+      [
+        todo.id,
+        todo.title,
+        db.dialect === "sqlite" ? jsonParam(db, []) : "{}",
+        jsonParam(db, { priority: "normal", timeframe: "soon", notes: todo.notes, sortOrder: todo.sortOrder, seed: SEED_ID5 }),
+        at,
+        at
+      ]
+    );
+  }
+  await db.run("INSERT INTO hub_seeds (id, applied_at) VALUES (?, ?)", [SEED_ID5, at]);
+}
+
 // backend/src/seed.ts
 init_family_calendar2();
 init_db();
@@ -11306,6 +11361,7 @@ async function seedDatabase(db) {
   await ensureJan1Todos(db);
   await ensureJan1Batch1(db);
   await ensureJan1Batch23(db);
+  await ensureJan1AnnonTodos(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {
