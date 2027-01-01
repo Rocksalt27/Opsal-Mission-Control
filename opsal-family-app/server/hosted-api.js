@@ -10948,10 +10948,10 @@ async function ensureJan1Batch1(db) {
   const rows = await db.query("SELECT * FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL");
   const at = nowIso();
   for (const item of ITEMS) {
-    const matches = rows.filter((row) => item.match(String(row.title)));
-    const done = matches.find((row) => String(row.status) === "done");
+    const matches2 = rows.filter((row) => item.match(String(row.title)));
+    const done = matches2.find((row) => String(row.status) === "done");
     if (done) continue;
-    const open = matches.find((row) => String(row.status) !== "done");
+    const open = matches2.find((row) => String(row.status) !== "done");
     if (open) {
       const data = parseJson(open.data, {});
       const next = {
@@ -11058,9 +11058,9 @@ async function ensureJan1Batch23(db) {
   if (applied) return;
   const rows = await db.query("SELECT * FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL");
   for (const item of OPEN_ITEMS) {
-    const matches = rows.filter((row) => item.match(String(row.title)));
-    if (matches.some((row) => String(row.status) === "done")) continue;
-    const open = matches.find((row) => String(row.status) !== "done");
+    const matches2 = rows.filter((row) => item.match(String(row.title)));
+    if (matches2.some((row) => String(row.status) === "done")) continue;
+    const open = matches2.find((row) => String(row.status) !== "done");
     if (open) {
       if (!item.scheduledDate) continue;
       const data = parseJson(open.data, {});
@@ -11075,9 +11075,9 @@ async function ensureJan1Batch23(db) {
   }
   const latest = await db.query("SELECT * FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL");
   for (const item of DONE_ITEMS) {
-    const matches = latest.filter((row) => item.match(String(row.title)));
-    if (matches.some((row) => String(row.status) === "done")) continue;
-    const open = matches.find((row) => String(row.status) !== "done");
+    const matches2 = latest.filter((row) => item.match(String(row.title)));
+    if (matches2.some((row) => String(row.status) === "done")) continue;
+    const open = matches2.find((row) => String(row.status) !== "done");
     if (open) {
       const data = parseJson(open.data, {});
       const completedAt = typeof data.completedAt === "string" ? data.completedAt : item.completedAt;
@@ -11157,6 +11157,49 @@ async function ensureJan1AnnonTodos(db) {
     );
   }
   await db.run("INSERT INTO hub_seeds (id, applied_at) VALUES (?, ?)", [SEED_ID5, at]);
+}
+
+// backend/src/jan1-nebulizer.ts
+init_db();
+init_util();
+var SEED_ID6 = "jan1-nebulizer-todo";
+var TODO = {
+  id: "jan1-frida-nebulizer",
+  title: "Buy Frida nebulizer and racemic epinephrine",
+  notes: "Preventative care for kids in case of croup",
+  sortOrder: 920
+};
+function matches(title) {
+  return /nebulizer/i.test(title) || /racemic epinephrine/i.test(title) || /frida/i.test(title) && /croup|epinephrine/i.test(title);
+}
+async function ensureJan1NebulizerTodo(db) {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS hub_seeds (
+      id TEXT PRIMARY KEY,
+      applied_at TEXT NOT NULL
+    );
+  `);
+  const applied = await db.queryOne("SELECT id FROM hub_seeds WHERE id = ?", [SEED_ID6]);
+  if (applied) return;
+  const existingId = await db.queryOne("SELECT id FROM module_items WHERE id = ?", [TODO.id]);
+  const rows = await db.query("SELECT id, title, status FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL");
+  const match = rows.find((row) => matches(String(row.title)));
+  const at = nowIso();
+  if (!existingId && !match) {
+    await db.run(
+      `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, created_by_bot, updated_by_kind, updated_by_person, updated_by_bot, created_at, updated_at)
+       VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, NULL, 1, 'system', NULL, NULL, 'system', NULL, NULL, ?, ?)`,
+      [
+        TODO.id,
+        TODO.title,
+        db.dialect === "sqlite" ? jsonParam(db, []) : "{}",
+        jsonParam(db, { priority: "normal", timeframe: "soon", notes: TODO.notes, sortOrder: TODO.sortOrder, seed: SEED_ID6 }),
+        at,
+        at
+      ]
+    );
+  }
+  await db.run("INSERT INTO hub_seeds (id, applied_at) VALUES (?, ?)", [SEED_ID6, at]);
 }
 
 // backend/src/seed.ts
@@ -11362,6 +11405,7 @@ async function seedDatabase(db) {
   await ensureJan1Batch1(db);
   await ensureJan1Batch23(db);
   await ensureJan1AnnonTodos(db);
+  await ensureJan1NebulizerTodo(db);
   for (const rule of DEFAULT_ROUTING_RULES) {
     const existing = await db.queryOne("SELECT id FROM routing_rules WHERE id = ?", [rule.id]);
     if (!existing) {
