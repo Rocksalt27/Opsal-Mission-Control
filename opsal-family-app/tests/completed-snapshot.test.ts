@@ -55,7 +55,7 @@ describe('completed history and live snapshot', () => {
     if ('error' in done) return
 
     const snapshot = readLiveSnapshotFile()
-    const newer = { ...snapshot, updatedAt: '2026-12-31T13:00:00.000Z' }
+    const newer = { ...snapshot, updatedAt: '2027-01-02T13:00:00.000Z' }
     const applied = await applyLiveSnapshot(db, newer)
     assert.equal(applied, true)
 
@@ -71,9 +71,9 @@ describe('completed history and live snapshot', () => {
     const live = await readLiveStatus(db)
     assert.equal(live.updatedAt, newer.updatedAt)
     const finance = await readFinance(db)
-    assert.equal(finance.accounts?.find((account) => account.id === 'checking')?.balance, 10300.36)
+    assert.equal(finance.accounts?.find((account) => account.id === 'checking')?.balance, 10765.31)
     const calendar = await readFamilyCalendar(db, 'week')
-    assert.equal(calendar.items.some((item) => item.title.includes('Print Day 10') || item.title.includes('White chicken chili') || item.title.includes('Green Ember')), true)
+    assert.equal(calendar.items.some((item) => item.title.includes('Station 20') || item.title.includes('Spaghetti') || item.title.includes('Green Ember')), true)
   })
 
   it('marks Summer Dec 30 completed items and drops duplicate Bend or lantern rows', async () => {

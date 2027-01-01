@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T04:42:05-08:00",
+  "updatedAt": "2027-01-01T04:46:55-08:00",
   "calendar": {
     "events": [
       {
@@ -123,7 +123,7 @@
         "endDate": "2027-01-02",
         "startTime": "07:00",
         "endTime": "07:00",
-        "notes": "TVF&R Station 20"
+        "notes": "TVF&R Station 20, 414 E 2nd St, Newberg, OR 97132, USA"
       },
       {
         "id": "hupcb2ds9dvqslo4lenko6010g",
@@ -169,6 +169,24 @@
         "startTime": "19:30",
         "endTime": "19:50",
         "notes": "Tonight: Chapter 28 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+      },
+      {
+        "id": "uq1o97dfegn2s6vnsn7vo0mli8",
+        "title": "Annon: Morning Lessons – Print Day 11 (c, a)",
+        "date": "2027-01-04",
+        "endDate": "2027-01-04",
+        "startTime": "08:00",
+        "endTime": "08:20",
+        "notes": "• Week 3 – Magic C\n• Today's letters: c, a\n• Print Reset 5 min · Comic copywork ~2 min (fun only) · Spelling 5 min (next Word Work list) · Reading aloud 10 min\n• Cursive paused until late January."
+      },
+      {
+        "id": "0pgpdqcc16774benf3pml69sjk",
+        "title": "Green Ember read-aloud: ch. 29-30",
+        "date": "2027-01-04",
+        "endDate": "2027-01-04",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": "Tonight: Chapters 29–30 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
       }
     ],
     "shifts": [
@@ -274,7 +292,7 @@
         "date": "2027-01-01",
         "slot": "dinner",
         "title": "Spaghetti",
-        "notes": "Fri Jan 1, 2027 (New Year's Day) · Bruce 24h Shift (TVF&R Station 20, 7 AM–7 AM) · Kid Dinner: Spaghetti · 90-Day No-Alcohol Rule\n\nBRUCE (~1,753 kcal · 193P / 58F / 113C · Whole-Food P Only · Station Pack)\n- AM (Stn): 1 cup coffee w/ 2 Tbsp half-and-half (2nd black) · 2 hard-boiled eggs + 6 oz bulk-cooked chicken breast + 2 Tbsp salsa\n- Lunch (Stn): Leftover white chicken chili (double chicken, no dairy) + 2 cups greens (or 2 cans Kirkland canned chicken)\n- Snack (Stn): 1 tin Trader Joe's canned fish (or 1 can Kirkland chicken) + 1.5 oz lean beef jerky\n- Dinner (Stn): Packed 1.75 cups cooked spaghetti + 6 oz 93/7 lean beef/turkey marinara + 1 cup steamed veg (or crew meal + bulk chicken)\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER (~2,583 kcal · 143P / 86F / 308C · Pregnant · Never a Deficit) — MacroFactor Paste-Ready\nBreakfast:\n2 large eggs, cooked\n2 slices sourdough bread\n1 tsp butter\n1 cup mixed berries\n1 cup 2% milk\n\nLunch:\n1.5 cups leftover white chicken chili\n1 cup cooked white rice (or 1 oz tortilla chips)\n1 oz shredded cheddar cheese\n\nSnack:\n1 scoop whey or Natural Grocers plant-based chocolate protein powder\n1 medium banana\n0.5 cup granola\n1 cup 2% milk\n\nDinner:\n2 cups cooked spaghetti\n4.5 oz cooked 93/7 lean ground beef\n0.75 cup marinara sauce\n1 slice garlic bread\n2 cups green salad with 1 Tbsp olive oil vinaigrette\n\nBedtime Snack:\n1 slice whole-wheat toast\n1 Tbsp peanut butter\n1 cup 2% milk",
+        "notes": "Fri Jan 01, 2027 · Bruce 24h Shift (TVF&R Station 20, 7 AM–7 AM) · Dinner: Spaghetti · Carb-Heavy Dinner (pair Carb-Light B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 150g cooked 93/7 lean ground beef + 1 cup cooked pasta + 0.5 cup marinara sauce + 1 cup steamed broccoli\n- Approx 665 kcal · 56P / 20F / 64C\n- Station Pack: bring this dinner packed for TVF&R Station 20.\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n85g cooked 93/7 lean ground beef, well-done\n1.5 cups cooked pasta\n0.5 cup marinara sauce\n2 cups green salad\n1 tsp olive oil\nApprox total 630 kcal · 39P / 18F / 79C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
         "recipeId": null
       },
       {
@@ -282,7 +300,7 @@
         "date": "2027-01-02",
         "slot": "dinner",
         "title": "Otto's Brats",
-        "notes": "Sat Jan 2, 2027 · Kid Dinner: Otto's Brats · 90-Day No-Alcohol Rule\n\nBRUCE (~1,753 kcal · 193P / 58F / 113C · Whole-Food P Only)\n- AM: 1 cup coffee w/ 2 Tbsp half-and-half (2nd black) · 2 whole eggs + 1 cup liquid egg whites + 2 lean turkey sausage links + 0.5 cup berries\n- Lunch: Leftover 6 oz 93/7 lean spaghetti meat sauce (no pasta) over 2 cups steamed broccoli/greens\n- Snack: 1 can Kirkland canned chicken + 2 Tbsp salsa + 1 oz lean beef jerky\n- Dinner: 1 Otto's brat on 1 bun + 5 oz bulk-cooked chicken breast + 1 cup cooked rice (or roasted potatoes) + 1.5 cups bagged slaw\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER (~2,583 kcal · 143P / 86F / 308C · Pregnant · Never a Deficit) — MacroFactor Paste-Ready\nBreakfast:\n1 bowl Gloop (0.5 cup rolled oats, 0.75 cup plain Greek yogurt, 1 cup berries, 1 Tbsp honey)\n2 large eggs, cooked\n\nLunch:\n1.5 cups leftover cooked spaghetti\n4 oz cooked 93/7 lean ground beef\n0.5 cup marinara sauce\n1 Tbsp grated parmesan cheese\n1 medium apple\n\nSnack:\n1 scoop whey or Natural Grocers plant-based chocolate protein powder\n1 medium banana\n1 Tbsp peanut butter\n1 cup 2% milk\n\nDinner:\n1 Otto's bratwurst on 1 brat bun (or 2 brats)\n3 oz cooked chicken breast (if eating 1 brat)\n1 cup roasted potatoes\n2 cups green salad with 1 Tbsp olive oil vinaigrette\n\nBedtime Snack:\n1 slice whole-wheat toast\n1 Tbsp peanut butter\n1 cup 2% milk",
+        "notes": "Sat Jan 02, 2027 · Dinner: Otto's Brats · Carb-Light Dinner (pair Carb-Heavy B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 50g Otto's bratwurst + 160g cooked chicken breast + 2 cups bagged slaw, no dressing + 1 Tbsp mustard + 1 cup steamed broccoli\n- Approx 510 kcal · 64P / 19F / 21C\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n85g Otto's bratwurst, fully cooked and steaming hot\n50g cooked chicken breast\n1 cup steamed broccoli\n2 cups green salad\n1 tsp olive oil\n1/4 avocado\n0.5 cup cooked white rice\nApprox total 645 kcal · 37P / 36F / 43C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
         "recipeId": null
       },
       {
@@ -290,7 +308,15 @@
         "date": "2027-01-03",
         "slot": "dinner",
         "title": "Hamburgers",
-        "notes": "Sun Jan 3, 2027 · Kid Dinner: Hamburgers · 90-Day No-Alcohol Rule\n\nBRUCE (~1,753 kcal · 193P / 58F / 113C · Whole-Food P Only)\n- AM: 1 cup coffee w/ 2 Tbsp half-and-half (2nd black) · 2 whole eggs + 1 cup liquid egg whites + 2 lean turkey sausage links + 0.5 cup berries\n- Lunch: 2 cans Kirkland canned chicken + 2 cups greens + 2 Tbsp salsa + 1 cup baby carrots\n- Snack: 1 tin Trader Joe's canned fish + 1 oz lean beef jerky\n- Dinner: 6 oz 93/7 lean beef patty on 1 bun (lettuce/tomato/mustard) + 1 cup roasted potatoes + 1.5 cups green salad (1 Tbsp light vinaigrette)\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER (~2,583 kcal · 143P / 86F / 308C · Pregnant · Never a Deficit) — MacroFactor Paste-Ready\nBreakfast:\nOvernight oats: 0.75 cup rolled oats, 1 cup 2% milk, 1 Tbsp chia seeds, 1 Tbsp maple syrup\n2 large eggs, cooked\n\nLunch:\n1 leftover Otto's bratwurst on 1 brat bun\n1 cup roasted potatoes\n1 medium apple\n\nSnack:\nSmoothie: 1 scoop whey or Natural Grocers plant-based chocolate protein powder, 1 medium banana, 1 cup frozen berries, 1 cup 2% milk\n\nDinner:\n1 hamburger: 5 oz cooked 85/15 beef patty (well-done), 1 bun, 1 slice cheddar cheese\n1 cup roasted potatoes\n2 cups green salad with 1 Tbsp olive oil vinaigrette\n\nBedtime Snack:\n1 slice whole-wheat toast\n1 Tbsp peanut butter\n1 cup 2% milk",
+        "notes": "Sun Jan 03, 2027 · Dinner: Hamburgers · Carb-Heavy Dinner (pair Carb-Light B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 160g cooked 93/7 lean beef patty + 1 bun + lettuce, tomato, and mustard + 0.5 cup cooked white rice + 2 cups green salad + 1 Tbsp light vinaigrette\n- Approx 640 kcal · 54P / 22F / 56C\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n100g cooked 85/15 beef patty, well-done\n1 bun\n0.5 oz cheddar cheese\n1 cup roasted potatoes\n2 cups green salad\nApprox total 655 kcal · 39P / 28F / 62C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
+        "recipeId": null
+      },
+      {
+        "id": "meal-2027-01-04",
+        "date": "2027-01-04",
+        "slot": "dinner",
+        "title": "Tacos",
+        "notes": "Mon Jan 04, 2027 · Dinner: Tacos · Carb-Heavy Dinner (pair Carb-Light B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 170g cooked 93/7 lean ground beef taco meat + 3 corn tortillas + 0.5 cup cooked white rice + 1/4 cup salsa + 1 cup shredded lettuce\n- Approx 670 kcal · 56P / 21F / 64C\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n75g cooked 93/7 lean ground beef taco meat, well-done\n2 small flour tortillas (6 in)\n0.5 oz shredded cheddar cheese\n0.5 cup black beans\n1/4 avocado\n1/4 cup salsa\nApprox total 675 kcal · 40P / 27F / 68C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
         "recipeId": null
       }
     ]
@@ -298,8 +324,8 @@
   "money": {
     "month": "2026-12",
     "monthLabel": "December 2026",
-    "asOf": "2026-12-31",
-    "day": 31,
+    "asOf": "2027-01-01",
+    "day": 1,
     "daysInMonth": 31,
     "source": "monarch",
     "groups": [
@@ -451,8 +477,8 @@
       "mask": "2713",
       "institution": "Citibank Online",
       "ownership": "Joint",
-      "balance": 6403.39,
-      "lastSyncedAt": "2026-12-30T19:08:04-08:00"
+      "balance": 2706.74,
+      "lastSyncedAt": "2027-01-01T04:46:55-08:00"
     },
     "accounts": [
       {
@@ -460,7 +486,7 @@
         "name": "Main Checking",
         "mask": "7780",
         "institution": "First Tech",
-        "balance": 10300.36
+        "balance": 10765.31
       },
       {
         "id": "savings",
@@ -481,18 +507,18 @@
         "name": "Credit Card",
         "mask": "2713",
         "institution": "Citi",
-        "balance": 6403.39
+        "balance": 2706.74
       }
     ],
-    "updatedAt": "2026-12-31T04:42:05-08:00",
+    "updatedAt": "2027-01-01T04:46:55-08:00",
     "updatedBy": "monarch",
     "goals": [
       {
         "id": "timberline",
         "title": "Timberline",
-        "saved": 0,
+        "saved": 2100,
         "target": 2100,
-        "note": "Target 2027-01-31 · at risk · $2,100 remaining"
+        "note": "Target 2027-01-31 · completed · $0 remaining"
       },
       {
         "id": "pay-back-abby",

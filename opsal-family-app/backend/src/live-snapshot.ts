@@ -80,11 +80,12 @@ async function writeState(db: Db, fileUpdatedAt: string, displayUpdatedAt: strin
 async function applyCalendar(db: Db, snapshot: LiveSnapshotFile): Promise<void> {
   await ensureFamilyCalendar(db)
   const at = nowIso()
-  const windowDates = snapshot.calendar.events.filter((event) => event.date >= '2026-12-31').map((event) => event.date)
+  const windowStart = snapshot.updatedAt.slice(0, 10)
+  const windowDates = snapshot.calendar.events.filter((event) => event.date >= windowStart).map((event) => event.date)
   if (windowDates.length) {
     const start = windowDates.reduce((min, date) => (date < min ? date : min))
     const end = snapshot.calendar.events
-      .filter((event) => event.date >= '2026-12-31')
+      .filter((event) => event.date >= windowStart)
       .map((event) => event.endDate ?? event.date)
       .reduce((max, date) => (date > max ? date : max))
     await db.run(
