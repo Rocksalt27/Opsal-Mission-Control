@@ -1,0 +1,55 @@
+{
+  "id": "vacation",
+  "title": "Vacation & Trips",
+  "description": "Trip planning, packing, and travel countdowns.",
+  "status": "empty",
+  "boardOrder": 7,
+  "suggestedFillPhase": 7,
+  "visual": {
+    "icon": "🚐",
+    "theme": "teal",
+    "railLabel": "Trips",
+    "emptyStateCopy": "Trip maps unfold here. Slot reserved."
+  },
+  "permissions": {
+    "view": [
+      "bruce",
+      "summer"
+    ],
+    "update": [
+      "bruce",
+      "summer"
+    ],
+    "configure": [
+      "bruce",
+      "summer"
+    ],
+    "botWriters": [
+      "vacation-planner",
+      "cal",
+      "chief-bot"
+    ]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/vacation",
+  "migratesFromDecks": [
+    "horizon"
+  ],
+  "currentSourceOfTruth": [
+    "Shared Google Calendar"
+  ],
+  "emitsEvents": [
+    "trip.planning_started"
+  ],
+  "acceptsEvents": [
+    "trip.itinerary_ready"
+  ],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": null,
+  "notes": "Empty placeholder stub. Fill this slot later, one module at a time."
+}

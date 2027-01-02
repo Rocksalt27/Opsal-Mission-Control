@@ -1,0 +1,576 @@
+{
+  "updatedAt": "2027-01-02T04:37:50-08:00",
+  "calendar": {
+    "events": [
+      {
+        "id": "cal-2026-12-29-debit",
+        "title": "Debit Day · Bruce off",
+        "date": "2026-12-29",
+        "startTime": null,
+        "endTime": null,
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-29-lessons",
+        "title": "Annon: Morning Lessons – Print Day 8 (j)",
+        "date": "2026-12-29",
+        "startTime": "08:00",
+        "endTime": "08:20",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-29-tire",
+        "title": "Discount Tire Rotation",
+        "date": "2026-12-29",
+        "startTime": "09:30",
+        "endTime": "10:30",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-29-bike",
+        "title": "Clean and pack up the bike",
+        "date": "2026-12-29",
+        "startTime": "10:30",
+        "endTime": "11:30",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-29-fireplace",
+        "title": "Milwaukie Heating & Cooling – Fireplace Inspection",
+        "date": "2026-12-29",
+        "startTime": "13:00",
+        "endTime": "15:00",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-29-library",
+        "title": "Library Board Games and Chess (La Center Library)",
+        "date": "2026-12-29",
+        "startTime": "13:00",
+        "endTime": "16:00",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-29-ember",
+        "title": "Green Ember read-aloud: ch. 22–23",
+        "date": "2026-12-29",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-30-circle",
+        "title": "Circle Round Day with Rosemary @ 12:30?",
+        "date": "2026-12-30",
+        "startTime": null,
+        "endTime": null,
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-30-lessons",
+        "title": "Annon: Morning Lessons – Print Day 9 (f)",
+        "date": "2026-12-30",
+        "startTime": "08:00",
+        "endTime": "08:20",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-30-hike",
+        "title": "Salmon Morgan Creek Hike (Brush Prairie, WA)",
+        "date": "2026-12-30",
+        "startTime": "10:30",
+        "endTime": "12:00",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-30-rosemary",
+        "title": "Summer Opsal and Circle Round (3808 N Williams Ave #120)",
+        "date": "2026-12-30",
+        "startTime": "12:30",
+        "endTime": "13:00",
+        "notes": ""
+      },
+      {
+        "id": "cal-2026-12-30-ember",
+        "title": "Green Ember read-aloud: ch. 24",
+        "date": "2026-12-30",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": ""
+      },
+      {
+        "id": "8a5k6l3su7o95je20dec4nro84",
+        "title": "Annon: Morning Lessons – Print Day 10 (k)",
+        "date": "2026-12-31",
+        "endDate": "2026-12-31",
+        "startTime": "08:00",
+        "endTime": "08:20",
+        "notes": "• Week 2 – Straight Drops\n• Today's letters: k\n• Print Reset 5 min · Comic copywork ~2 min (fun only) · Spelling 5 min (next Word Work list) · Reading aloud 10 min\n• Cursive paused until late January."
+      },
+      {
+        "id": "9uc00lbqkuagr6klah7qettf0o",
+        "title": "Green Ember read-aloud: ch. 25",
+        "date": "2026-12-31",
+        "endDate": "2026-12-31",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": "Tonight: Chapter 25 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+      },
+      {
+        "id": "7j521gr1gdbfmiok1sm5j2eppt_20270101T150000Z",
+        "title": "Bruce Work Station 20",
+        "date": "2027-01-01",
+        "endDate": "2027-01-02",
+        "startTime": "07:00",
+        "endTime": null,
+        "notes": "TVF&R Station 20"
+      },
+      {
+        "id": "hupcb2ds9dvqslo4lenko6010g",
+        "title": "Green Ember read-aloud: day off (optional catch-up)",
+        "date": "2027-01-01",
+        "endDate": "2027-01-01",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": "Day off by default (no new chapter planned). Catch up on a missed chapter only if you want.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+      },
+      {
+        "id": "tpndm6ih1t3gqmiba0lcu17ooo",
+        "title": "Annon: Brave Writer Saturday",
+        "date": "2027-01-02",
+        "endDate": "2027-01-02",
+        "startTime": "10:00",
+        "endTime": "11:00",
+        "notes": "GREEN EMBER DART, WEEK 2 day\n\n✍️ WRITING ACTIVITY (you are the scribe)\nActivity: “Say It Again, Louder” (a partnership writing activity; you are the scribe).\n1. Pick the situation together: who is trying to get someone to do something? (A sibling who won't wake up, a pet who won't come, a sleepy bear in a story he makes up.)\n2. Annon says the lines out loud and you write them down. First a quiet request, then the same words but louder, then the loudest. Between them, add a short line saying what happened (or didn't).\n3. Give the other character a line that repeats, like “I was already awake!”, so it comes back at the end with a twist.\n4. Read it aloud together; he can read it to a sibling (that counts as his reading). No revising.\nSuggested time: 10 minutes on a Friday/Saturday. If sentences are too hard, word pairs or just the repeated line are fine. The next morning he can copy his favorite line in his notebook for copywork.\n\n💬 BIG JUICY QUESTIONS (pick one or two)\n• Heather feels “both delight and terror” at the thought of sharing her stories (page 155). Have you ever felt two feelings at once? When?\n• What do you think has to happen for the book to end?\n\n🎵 POETRY / READ-ALOUD + FREE READING\nA poem or two, or a favorite read-aloud, just for enjoyment. Then free-choice reading: Annon picks (Calvin and Hobbes, another book, or reading to his siblings).\n\nMake it different from the weekday block: a snack, tea, a different spot, or a candle to blow out when copywork is done.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+      },
+      {
+        "id": "vc0ifl4n4q9brnldatpfveegpo",
+        "title": "Green Ember read-aloud: ch. 26-27",
+        "date": "2027-01-02",
+        "endDate": "2027-01-02",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": "Tonight: Chapters 26–27 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+      },
+      {
+        "id": "6gsjadhjcpi3ibb46oq3eb9k6csjeb9o61h30bb4c4qm4dhg6cq3gcppcc",
+        "title": "Bruce and George",
+        "date": "2027-01-03",
+        "endDate": "2027-01-03",
+        "startTime": null,
+        "endTime": null,
+        "notes": ""
+      },
+      {
+        "id": "mi6ta6vb1v5ubnpmulitqbdfro",
+        "title": "Green Ember read-aloud: ch. 28",
+        "date": "2027-01-03",
+        "endDate": "2027-01-03",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": "Tonight: Chapter 28 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+      },
+      {
+        "id": "uq1o97dfegn2s6vnsn7vo0mli8",
+        "title": "Annon: Morning Lessons – Print Day 11 (c, a)",
+        "date": "2027-01-04",
+        "endDate": "2027-01-04",
+        "startTime": "08:00",
+        "endTime": "08:20",
+        "notes": "• Week 3 – Magic C\n• Today's letters: c, a\n• Print Reset 5 min · Comic copywork ~2 min (fun only) · Spelling 5 min (next Word Work list) · Reading aloud 10 min\n• Cursive paused until late January."
+      },
+      {
+        "id": "0pgpdqcc16774benf3pml69sjk",
+        "title": "Green Ember read-aloud: ch. 29-30",
+        "date": "2027-01-04",
+        "endDate": "2027-01-04",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": "Tonight: Chapters 29–30 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+      },
+      {
+        "id": "ju7eoujfqhc5g0317uiquck7os_20270103T180000Z",
+        "title": "Poetry Tea Time with the kids",
+        "date": "2027-01-03",
+        "endDate": "2027-01-03",
+        "startTime": "10:00",
+        "endTime": "11:00",
+        "notes": ""
+      },
+      {
+        "id": "7j521gr1gdbfmiok1sm5j2eppt_20270105T150000Z",
+        "title": "Bruce Work Station 20",
+        "date": "2027-01-05",
+        "endDate": "2027-01-06",
+        "startTime": "07:00",
+        "endTime": null,
+        "notes": "TVF&R Station 20"
+      },
+      {
+        "id": "bs6g5tqaq9u4ti66bftajdo2e4",
+        "title": "Annon: Morning Lessons – Print Day 12 (d)",
+        "date": "2027-01-05",
+        "endDate": "2027-01-05",
+        "startTime": "08:00",
+        "endTime": "08:20",
+        "notes": "• Week 3 – Magic C\n• Today's letters: d\n• Print Reset 5 min · Comic copywork ~2 min (fun only) · Spelling 5 min (next Word Work list) · Reading aloud 10 min\n• Cursive paused until late January."
+      },
+      {
+        "id": "74rm2oj2c9j62b9p71h36b9k6gsmcbb160pj0b9p69j62dpp6pim8d9l6o",
+        "title": "Silas's birthday at sky zone",
+        "date": "2027-01-05",
+        "endDate": "2027-01-05",
+        "startTime": "10:00",
+        "endTime": "11:00",
+        "notes": "This event was created from a message."
+      },
+      {
+        "id": "h9a6f6hbv4emm6q46orbc9gdr8",
+        "title": "Green Ember read-aloud: ch. 31",
+        "date": "2027-01-05",
+        "endDate": "2027-01-05",
+        "startTime": "19:30",
+        "endTime": "19:50",
+        "notes": "Tonight: Chapter 31 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+      }
+    ],
+    "shifts": [
+      {
+        "id": "shift-2027-01-01",
+        "date": "2027-01-01",
+        "label": "Bruce Work Station 20",
+        "startTime": "07:00",
+        "endTime": null
+      },
+      {
+        "id": "shift-2027-01-05",
+        "date": "2027-01-05",
+        "label": "Bruce Work Station 20",
+        "startTime": "07:00",
+        "endTime": null
+      }
+    ]
+  },
+  "meals": {
+    "recipes": [
+      {
+        "id": "recipe-ham-bone-soup",
+        "title": "Ham Bone Soup (Melissa Clark / NYT Cooking)",
+        "prepMinutes": 20,
+        "cookMinutes": 85,
+        "servings": 8,
+        "ingredients": [
+          {
+            "name": "Meaty ham bone"
+          },
+          {
+            "name": "Bacon"
+          },
+          {
+            "name": "Carrots"
+          },
+          {
+            "name": "Celery"
+          },
+          {
+            "name": "Yellow onion"
+          },
+          {
+            "name": "Garlic"
+          },
+          {
+            "name": "Green cabbage"
+          },
+          {
+            "name": "Cooked white beans"
+          },
+          {
+            "name": "Kale"
+          },
+          {
+            "name": "Bay leaf and thyme"
+          },
+          {
+            "name": "Black pepper"
+          },
+          {
+            "name": "Olive oil"
+          },
+          {
+            "name": "Water or broth"
+          },
+          {
+            "name": "Crusty sourdough bread, to serve"
+          }
+        ],
+        "steps": [
+          "Render the bacon until crisp.",
+          "Sauté the onion, carrots, celery, and garlic.",
+          "Add the ham bone, liquid, and herbs and simmer about 1 hour, until the meat is tender.",
+          "Shred the meat off the bone.",
+          "Stir in the cabbage, cooked beans, and kale and simmer until tender.",
+          "Season to taste and serve with crusty sourdough."
+        ],
+        "sourceUrl": null
+      }
+    ],
+    "entries": [
+      {
+        "id": "meal-2026-12-29",
+        "date": "2026-12-29",
+        "slot": "dinner",
+        "title": "Ham Bone Soup (Melissa Clark / NYT Cooking)",
+        "notes": "Meal Plan Automation",
+        "recipeId": "recipe-ham-bone-soup"
+      },
+      {
+        "id": "meal-2026-12-30",
+        "date": "2026-12-30",
+        "slot": "dinner",
+        "title": "Pizza and Salad",
+        "notes": "Meal Plan Automation",
+        "recipeId": null
+      },
+      {
+        "id": "meal-2026-12-31",
+        "date": "2026-12-31",
+        "slot": "dinner",
+        "title": "White chicken chili",
+        "notes": "Thu Dec 31, 2026 (New Year's Eve) · Kid Dinner: White chicken chili · 90-Day No-Alcohol Rule (Strictly No Alcohol)\n\nBRUCE (~1,753 kcal · 193P / 58F / 113C · Whole-Food P Only)\n- AM: 1 cup coffee w/ 2 Tbsp half-and-half (2nd black) · 2 whole eggs + 1 cup liquid egg whites + 2 lean turkey sausage links + 1 cup spinach\n- Lunch: 8 oz bulk-cooked chicken breast + 2 cups greens + 2 Tbsp salsa + 1 cup baby carrots\n- Snack: 1 can Kirkland canned chicken + 1.5 oz lean beef jerky\n- Dinner: Big bowl white chicken chili (double shredded chicken, no dairy) + 1.25 cups cooked rice (or baked tortilla chips)\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER (~2,583 kcal · 143P / 86F / 308C · Pregnant · Never a Deficit) — MacroFactor Paste-Ready\nBreakfast:\n0.75 cup rolled oats (dry)\n1 cup 2% milk\n1 Tbsp peanut butter\n1 cup mixed berries\n2 large eggs, cooked\n\nLunch:\n4 oz cooked chicken breast\n2 cups bagged salad kit\n2 slices crusty bread\n1 cup mixed berries\n\nSnack:\n1 bowl Gloop (0.5 cup rolled oats, 0.75 cup plain Greek yogurt, 0.5 scoop protein powder, 1 cup berries, 1 Tbsp honey)\n\nDinner:\n2 cups white chicken chili\n0.25 medium avocado\n1 oz shredded cheddar cheese\n1 Tbsp sour cream\n1.5 oz tortilla chips\n\nBedtime Snack:\n1 slice whole-wheat toast\n1 Tbsp peanut butter\n1 cup 2% milk",
+        "recipeId": null
+      },
+      {
+        "id": "meal-2027-01-01",
+        "date": "2027-01-01",
+        "slot": "dinner",
+        "title": "Spaghetti",
+        "notes": "Fri Jan 01, 2027 · Bruce 24h Shift (TVF&R Station 20, 7 AM–7 AM) · Dinner: Spaghetti · Carb-Heavy Dinner (pair Carb-Light B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 150g cooked 93/7 lean ground beef + 1 cup cooked pasta + 0.5 cup marinara sauce + 1 cup steamed broccoli\n- Approx 665 kcal · 56P / 20F / 64C\n- Station Pack: bring this dinner packed for TVF&R Station 20.\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n85g cooked 93/7 lean ground beef, well-done\n1.5 cups cooked pasta\n0.5 cup marinara sauce\n2 cups green salad\n1 tsp olive oil\nApprox total 630 kcal · 39P / 18F / 79C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
+        "recipeId": null
+      },
+      {
+        "id": "meal-2027-01-02",
+        "date": "2027-01-02",
+        "slot": "dinner",
+        "title": "Otto's Brats",
+        "notes": "Sat Jan 02, 2027 · Dinner: Otto's Brats · Carb-Light Dinner (pair Carb-Heavy B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 50g Otto's bratwurst + 160g cooked chicken breast + 2 cups bagged slaw, no dressing + 1 Tbsp mustard + 1 cup steamed broccoli\n- Approx 510 kcal · 64P / 19F / 21C\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n85g Otto's bratwurst, fully cooked and steaming hot\n50g cooked chicken breast\n1 cup steamed broccoli\n2 cups green salad\n1 tsp olive oil\n1/4 avocado\n0.5 cup cooked white rice\nApprox total 645 kcal · 37P / 36F / 43C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
+        "recipeId": null
+      },
+      {
+        "id": "meal-2027-01-03",
+        "date": "2027-01-03",
+        "slot": "dinner",
+        "title": "Hamburgers",
+        "notes": "Sun Jan 03, 2027 · Dinner: Hamburgers · Carb-Heavy Dinner (pair Carb-Light B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 160g cooked 93/7 lean beef patty + 1 bun + lettuce, tomato, and mustard + 0.5 cup cooked white rice + 2 cups green salad + 1 Tbsp light vinaigrette\n- Approx 640 kcal · 54P / 22F / 56C\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n100g cooked 85/15 beef patty, well-done\n1 bun\n0.5 oz cheddar cheese\n1 cup roasted potatoes\n2 cups green salad\nApprox total 655 kcal · 39P / 28F / 62C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
+        "recipeId": null
+      },
+      {
+        "id": "meal-2027-01-04",
+        "date": "2027-01-04",
+        "slot": "dinner",
+        "title": "Tacos",
+        "notes": "Mon Jan 04, 2027 · Dinner: Tacos · Carb-Heavy Dinner (pair Carb-Light B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 170g cooked 93/7 lean ground beef taco meat + 3 corn tortillas + 0.5 cup cooked white rice + 1/4 cup salsa + 1 cup shredded lettuce\n- Approx 670 kcal · 56P / 21F / 64C\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n75g cooked 93/7 lean ground beef taco meat, well-done\n2 small flour tortillas (6 in)\n0.5 oz shredded cheddar cheese\n0.5 cup black beans\n1/4 avocado\n1/4 cup salsa\nApprox total 675 kcal · 40P / 27F / 68C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
+        "recipeId": null
+      },
+      {
+        "id": "meal-2027-01-05",
+        "date": "2027-01-05",
+        "slot": "dinner",
+        "title": "Pasta with broccoli",
+        "notes": "Tue Jan 05, 2027 · Bruce 24h Shift (TVF&R Station 20, 7 AM–7 AM) · Dinner: Pasta with broccoli · Carb-Heavy Dinner (pair Carb-Light B/L) · 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal · 193P / 58F / 113C · whole-food protein only · minimal dairy)\n- Dinner: 170g cooked chicken breast + 1.25 cups cooked pasta + 0.5 cup marinara sauce + 1 cup steamed broccoli\n- Approx 665 kcal · 69P / 10F / 75C\n- Station Pack: bring this dinner packed for TVF&R Station 20.\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER — MacroFactor Paste-Ready (daily target 2,583 kcal · 143P / 86F / 308C · pregnant · never a deficit)\n65g cooked chicken breast\n1.5 cups cooked pasta\n1 cup steamed broccoli\n1 Tbsp olive oil\n2 Tbsp grated parmesan cheese\nApprox total 655 kcal · 40P / 21F / 76C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
+        "recipeId": null
+      }
+    ]
+  },
+  "money": {
+    "month": "2027-01",
+    "monthLabel": "January 2027",
+    "asOf": "2027-01-02",
+    "day": 2,
+    "daysInMonth": 31,
+    "source": "monarch",
+    "groups": [
+      {
+        "id": "fixed",
+        "title": "Fixed Costs",
+        "actual": 0,
+        "plan": 6743,
+        "remaining": 6743,
+        "status": "under",
+        "rollover": 701.25,
+        "available": 7444.25,
+        "categories": [
+          {
+            "name": "Housing",
+            "actual": 0,
+            "plan": 2479,
+            "remaining": 2479
+          },
+          {
+            "name": "Utilities",
+            "actual": 0,
+            "plan": 720,
+            "remaining": 730.76,
+            "rollover": 10.76
+          },
+          {
+            "name": "Insurance",
+            "actual": 0,
+            "plan": 710,
+            "remaining": 1342.23,
+            "rollover": 632.23
+          },
+          {
+            "name": "Transportation",
+            "actual": 0,
+            "plan": 400,
+            "remaining": 400
+          },
+          {
+            "name": "Groceries",
+            "actual": 0,
+            "plan": 1200,
+            "remaining": 1200
+          },
+          {
+            "name": "Down To Earth",
+            "actual": 0,
+            "plan": 720,
+            "remaining": 720
+          },
+          {
+            "name": "Clothing",
+            "actual": 0,
+            "plan": 80,
+            "remaining": 80
+          },
+          {
+            "name": "Phone",
+            "actual": 0,
+            "plan": 94,
+            "remaining": 94
+          },
+          {
+            "name": "Subscriptions",
+            "actual": 0,
+            "plan": 200,
+            "remaining": 258.26,
+            "rollover": 58.26
+          },
+          {
+            "name": "Miscellaneous",
+            "actual": 0,
+            "plan": 140,
+            "remaining": 140
+          }
+        ]
+      },
+      {
+        "id": "guilt-free",
+        "title": "Guilt-Free Spending",
+        "actual": 80.81,
+        "plan": 2210,
+        "remaining": 2129.19,
+        "status": "under",
+        "rollover": 720,
+        "available": 2849.19,
+        "categories": [
+          {
+            "name": "Dining Out",
+            "actual": 0,
+            "plan": 350,
+            "remaining": 350
+          },
+          {
+            "name": "Shopping",
+            "actual": 80.81,
+            "plan": 920,
+            "remaining": 839.19
+          },
+          {
+            "name": "Other",
+            "actual": 0,
+            "plan": 220,
+            "remaining": 220
+          },
+          {
+            "name": "Travel & Vacation",
+            "actual": 0,
+            "plan": 720,
+            "remaining": 1440,
+            "rollover": 720
+          }
+        ]
+      }
+    ],
+    "creditCard": {
+      "account": "Costco Anywhere Visa® Card by Citi",
+      "mask": "2713",
+      "institution": "Citibank Online",
+      "ownership": "Joint",
+      "balance": 3136.97,
+      "lastSyncedAt": "2027-01-02T01:05:57-08:00"
+    },
+    "accounts": [
+      {
+        "id": "checking",
+        "name": "Main Checking",
+        "mask": "7780",
+        "institution": "First Tech",
+        "balance": 8665.31
+      },
+      {
+        "id": "savings",
+        "name": "Membership Savings",
+        "mask": "7723",
+        "institution": "First Tech",
+        "balance": 2105
+      },
+      {
+        "id": "rental",
+        "name": "Rental Account",
+        "mask": "1782",
+        "institution": "First Tech",
+        "balance": 6360.48
+      },
+      {
+        "id": "visa",
+        "name": "Credit Card",
+        "mask": "2713",
+        "institution": "Citi",
+        "balance": 3136.97
+      }
+    ],
+    "updatedAt": "2027-01-02T04:37:50-08:00",
+    "updatedBy": "monarch",
+    "goals": [
+      {
+        "id": "timberline",
+        "title": "Timberline",
+        "saved": 2100,
+        "target": 2100,
+        "note": "Target 2027-01-31 · completed · $0 remaining"
+      },
+      {
+        "id": "pay-back-abby",
+        "title": "Pay back Abby",
+        "saved": 0,
+        "target": 3500,
+        "note": "Target 2027-04-30 · at risk · $3,500 remaining"
+      },
+      {
+        "id": "rental-roof-emergency-fund-deposit",
+        "title": "Rental Roof + Emergency Fund + Deposit",
+        "saved": 3000,
+        "target": 17000,
+        "note": "Target 2027-06-30 · at risk · $14,000 remaining"
+      },
+      {
+        "id": "road-trip-to-minnesota",
+        "title": "Road trip to Minnesota",
+        "saved": 0,
+        "target": 8000,
+        "note": "Target 2027-10-31 · at risk · $8,000 remaining"
+      }
+    ]
+  }
+}

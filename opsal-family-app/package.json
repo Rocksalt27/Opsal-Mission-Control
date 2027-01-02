@@ -1,0 +1,42 @@
+{
+  "name": "opsal-family-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "tsc -b && vite build && node scripts/bundle-api.mjs && node scripts/assert-bundle-clean.mjs && node scripts/migrate.mjs",
+    "lint": "oxlint",
+    "typecheck": "tsc -b --pretty false",
+    "test": "tsx --test tests/*.test.ts",
+    "preview": "NODE_ENV=production node server.js",
+    "start": "NODE_ENV=production node server.js",
+    "cap:sync": "npm run build && cap sync android",
+    "cap:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.3",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/push-notifications": "^8.1.4",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3"
+  }
+}

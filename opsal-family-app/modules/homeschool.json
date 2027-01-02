@@ -1,0 +1,34 @@
+{
+  "id": "homeschool",
+  "title": "Homeschool Studio",
+  "description": "Daily printable morning sheets, one-tap home printing, and rewards unlocks.",
+  "status": "live",
+  "boardOrder": 3,
+  "suggestedFillPhase": 6,
+  "visual": {
+    "icon": "🎨",
+    "theme": "sky",
+    "railLabel": "Studio",
+    "emptyStateCopy": "Learning adventures land here."
+  },
+  "permissions": {
+    "view": ["bruce", "summer"],
+    "update": ["bruce", "summer"],
+    "configure": ["bruce", "summer"],
+    "botWriters": ["homeschool-bot", "summer-boss-bot", "chief-bot"]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/homeschool",
+  "migratesFromDecks": ["school"],
+  "currentSourceOfTruth": ["Summer's Homeschool 2026 Google Drive folder", "Bruce's rewards sheet"],
+  "emitsEvents": ["homeschool.week_planned"],
+  "acceptsEvents": ["homeschool.sheets_ready"],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": "HomeschoolDeck",
+  "notes": "Homeschool Studio V1. Separate from Grocery List and Meal Planning."
+}

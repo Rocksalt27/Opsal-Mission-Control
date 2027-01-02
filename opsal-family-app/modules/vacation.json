@@ -1,0 +1,34 @@
+{
+  "id": "vacation",
+  "title": "Trips & Experiences",
+  "description": "Six-month lookahead, yearly ambitions, travel budget, and weekly trip suggestions.",
+  "status": "live",
+  "boardOrder": 8,
+  "suggestedFillPhase": 7,
+  "visual": {
+    "icon": "🚐",
+    "theme": "teal",
+    "railLabel": "Trips",
+    "emptyStateCopy": "Trip maps unfold here."
+  },
+  "permissions": {
+    "view": ["bruce", "summer"],
+    "update": ["bruce", "summer"],
+    "configure": ["bruce", "summer"],
+    "botWriters": ["vacation-planner", "cal", "chief-bot", "summer-boss-bot"]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/vacation",
+  "migratesFromDecks": ["horizon"],
+  "currentSourceOfTruth": ["Shared Google Calendar", "Money travel budget"],
+  "emitsEvents": ["trip.planning_started", "trip.booked"],
+  "acceptsEvents": ["trip.itinerary_ready"],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": "TripsDeck",
+  "notes": "Trips & Experiences V1."
+}

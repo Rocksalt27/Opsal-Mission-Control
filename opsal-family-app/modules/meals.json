@@ -1,0 +1,34 @@
+{
+  "id": "meals",
+  "title": "Meal Planning",
+  "description": "Today's meals, MacroFactor targets, saved recipes, and a cooking view.",
+  "status": "live",
+  "boardOrder": 6,
+  "suggestedFillPhase": 2,
+  "visual": {
+    "icon": "🍽️",
+    "theme": "sunset",
+    "railLabel": "Meals",
+    "emptyStateCopy": "Today's meals land here."
+  },
+  "permissions": {
+    "view": ["bruce", "summer"],
+    "update": ["bruce", "summer"],
+    "configure": ["bruce", "summer"],
+    "botWriters": ["meal-bot", "summer-boss-bot", "chief-bot", "cal"]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/meals",
+  "migratesFromDecks": ["meals"],
+  "currentSourceOfTruth": ["Opsal Family App meal plan", "MacroFactor"],
+  "emitsEvents": ["meal.plan_day_due"],
+  "acceptsEvents": ["meal.plan_updated"],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": "MealDeck",
+  "notes": "Meal Planning V1. Separate from the Grocery List slot."
+}

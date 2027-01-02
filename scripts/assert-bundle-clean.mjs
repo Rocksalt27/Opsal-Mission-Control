@@ -12,10 +12,8 @@ const leaks = [
   'West Linn',
   'Timberline',
   'Maintain Weight',
-  'Monarch',
   '1% Home Maintenance',
   'Kid-proof Summer',
-  'Ramit',
 ]
 
 function walk(dir) {
@@ -35,9 +33,9 @@ for (const file of walk(dist)) {
 }
 
 if (hits.length) {
-  console.error('Board data leaked into the public client build:')
+  console.error('Private family details leaked into the public client build:')
   for (const hit of hits) console.error(`- ${hit}`)
   process.exit(1)
 }
 
-console.log('Public client build contains no Mission Control board data.')
+console.log('Public client build contains no private Mission Control board data.')

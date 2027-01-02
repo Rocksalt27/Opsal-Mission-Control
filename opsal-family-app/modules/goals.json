@@ -1,0 +1,55 @@
+{
+  "id": "goals",
+  "title": "Goals & Horizon",
+  "description": "Family goals, countdowns, and registration/planning deadlines.",
+  "status": "empty",
+  "boardOrder": 1,
+  "suggestedFillPhase": 5,
+  "visual": {
+    "icon": "🎯",
+    "theme": "sunset",
+    "railLabel": "Goals",
+    "emptyStateCopy": "Big goals will live here. Slot reserved."
+  },
+  "permissions": {
+    "view": [
+      "bruce",
+      "summer"
+    ],
+    "update": [
+      "bruce",
+      "summer"
+    ],
+    "configure": [
+      "bruce",
+      "summer"
+    ],
+    "botWriters": [
+      "chief-bot",
+      "summer-boss-bot",
+      "cal"
+    ]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/goals",
+  "migratesFromDecks": [
+    "horizon"
+  ],
+  "currentSourceOfTruth": [
+    "Opsal Family Mission Control (Horizon Countdowns deck)"
+  ],
+  "emitsEvents": [
+    "goal.deadline_approaching"
+  ],
+  "acceptsEvents": [
+    "goal.updated"
+  ],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": null,
+  "notes": "Empty placeholder stub. Fill this slot later, one module at a time."
+}

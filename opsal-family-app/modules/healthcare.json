@@ -1,0 +1,34 @@
+{
+  "id": "healthcare",
+  "title": "Family Healthcare Hub",
+  "description": "Health profiles, preventative care, custom vaccine plans, and insurance transition notes.",
+  "status": "live",
+  "boardOrder": 10,
+  "suggestedFillPhase": 9,
+  "visual": {
+    "icon": "🩺",
+    "theme": "violet",
+    "railLabel": "Health",
+    "emptyStateCopy": "Family health notes land here."
+  },
+  "permissions": {
+    "view": ["bruce", "summer"],
+    "update": ["bruce", "summer"],
+    "configure": ["bruce", "summer"],
+    "botWriters": ["healthcare", "chief-bot", "summer-boss-bot"]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/healthcare",
+  "migratesFromDecks": [],
+  "currentSourceOfTruth": ["Shared Google Drive Family Healthcare folder"],
+  "emitsEvents": ["health.visit_logged", "health.vaccine_updated"],
+  "acceptsEvents": ["health.appointment_needed"],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": "HealthcareDeck",
+  "notes": "Family Healthcare Hub V1. Starter entries stay labeled until real records are added."
+}

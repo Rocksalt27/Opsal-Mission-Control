@@ -1,0 +1,61 @@
+{
+  "id": "todos",
+  "title": "Family To-Dos & Doable Wins",
+  "description": "One shared Family To-Do List (to-do, errands, maintenance) with 1–2 daily wins.",
+  "status": "live",
+  "boardOrder": 4,
+  "suggestedFillPhase": 1,
+  "visual": {
+    "icon": "✅",
+    "theme": "coral",
+    "railLabel": "Wins",
+    "emptyStateCopy": "Today's doable wins show up here. Slot reserved."
+  },
+  "permissions": {
+    "view": [
+      "bruce",
+      "summer"
+    ],
+    "update": [
+      "bruce",
+      "summer"
+    ],
+    "configure": [
+      "bruce",
+      "summer"
+    ],
+    "botWriters": [
+      "chief-bot",
+      "summer-boss-bot",
+      "cal",
+      "mark"
+    ]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/todos",
+  "migratesFromDecks": [
+    "wins"
+  ],
+  "currentSourceOfTruth": [
+    "Shared Google Sheet (Family To-Do List)",
+    "Opsal Family Mission Control (Doable Wins deck)"
+  ],
+  "emitsEvents": [
+    "todo.created",
+    "todo.updated",
+    "todo.completed",
+    "todo.tagged"
+  ],
+  "acceptsEvents": [
+    "todo.status_updated",
+    "todo.suggested"
+  ],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": null,
+  "notes": "Phase 1 live module: shared Family To-Do List wired to the Bot Hub."
+}

@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+data/
+*.sqlite
+android/app/google-services.json
+android/key.properties
+*.keystore
 
 # Editor directories and files
 .vscode/*

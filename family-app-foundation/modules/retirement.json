@@ -1,0 +1,55 @@
+{
+  "id": "retirement",
+  "title": "Retirement & Freedom",
+  "description": "Long-range retirement plan (target age 53, work-back option) and financial freedom milestones.",
+  "status": "empty",
+  "boardOrder": 8,
+  "suggestedFillPhase": 8,
+  "visual": {
+    "icon": "🌅",
+    "theme": "indigo",
+    "railLabel": "Freedom",
+    "emptyStateCopy": "The long road to freedom is charted here. Slot reserved."
+  },
+  "permissions": {
+    "view": [
+      "bruce",
+      "summer"
+    ],
+    "update": [
+      "bruce",
+      "summer"
+    ],
+    "configure": [
+      "bruce",
+      "summer"
+    ],
+    "botWriters": [
+      "ramit-bot",
+      "chief-bot"
+    ]
+  },
+  "notifications": {
+    "defaultChannel": "gentle_nudge",
+    "respectQuietHours": true
+  },
+  "deepLink": "opsalfamily://module/retirement",
+  "migratesFromDecks": [
+    "money"
+  ],
+  "currentSourceOfTruth": [
+    "Monarch Money",
+    "Retirement planning reports"
+  ],
+  "emitsEvents": [
+    "retirement.milestone_reached"
+  ],
+  "acceptsEvents": [
+    "retirement.projection_updated"
+  ],
+  "manifestVersion": 1,
+  "items": [],
+  "config": {},
+  "pluginEntry": null,
+  "notes": "Empty placeholder stub. Fill this slot later, one module at a time."
+}

@@ -1,0 +1,234 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { BOT_SOURCES } from '../../shared/bot-bridge.ts'
+import { DEFAULT_ROUTING_RULES } from '../../shared/event-bus.ts'
+import { MODULE_REGISTRY, MODULE_SLOT_IDS } from '../../shared/module-registry.ts'
+import { DEFAULT_QUIET_HOURS } from '../../shared/notifications.ts'
+import type { Db } from './db.ts'
+import { jsonParam } from './db.ts'
+import { nowIso } from './util.ts'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+
+const DEFAULT_NOTIFICATION_RULES = [
+  {
+    id: 'notify-approval-needed',
+    name: 'Approval needed',
+    trigger: 'dispatch.awaiting_approval',
+    channel: 'approvals',
+    title: 'A bot needs a yes or no',
+    body: '{summary}',
+    deepLink: 'opsalfamily://approval/{dispatchId}',
+  },
+  {
+    id: 'notify-bot-update',
+    name: 'Bot status update',
+    trigger: 'dispatch.status_updated',
+    channel: 'bot_updates',
+    title: '{bot} update',
+    body: '{summary}',
+    deepLink: 'opsalfamily://dispatch/{dispatchId}',
+  },
+  {
+    id: 'notify-morning-brief',
+    name: 'Morning brief ready',
+    trigger: 'brief.published',
+    channel: 'morning_brief',
+    title: 'Morning Meeting Brief',
+    body: '{shortText}',
+    deepLink: 'opsalfamily://brief/{briefDate}',
+  },
+]
+
+export async function seedDatabase(db: Db): Promise<void> {
+  const at = nowIso()
+  const userCount = await db.queryOne<{ n: number }>('SELECT COUNT(*) as n FROM users')
+  if (!userCount || Number(userCount.n) === 0) {
+    await db.run('INSERT INTO users (id, display_name, role, full_admin, timezone, created_at) VALUES (?, ?, ?, ?, ?, ?)', [
+      'bruce',
+      'Bruce',
+      'admin',
+      db.dialect === 'sqlite' ? 1 : true,
+      'America/Los_Angeles',
+      at,
+    ])
+    await db.run('INSERT INTO users (id, display_name, role, full_admin, timezone, created_at) VALUES (?, ?, ?, ?, ?, ?)', [
+      'summer',
+      'Summer',
+      'admin',
+      db.dialect === 'sqlite' ? 1 : true,
+      'America/Los_Angeles',
+      at,
+    ])
+  }
+
+  for (const person of ['bruce', 'summer'] as const) {
+    const existing = await db.queryOne('SELECT user_id FROM quiet_hours_policies WHERE user_id = ?', [person])
+    if (!existing) {
+      const policy = DEFAULT_QUIET_HOURS[person]
+      await db.run(
+        `INSERT INTO quiet_hours_policies (user_id, enabled, timezone, windows, behavior, allow_channels, shift_aware, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          person,
+          db.dialect === 'sqlite' ? 1 : true,
+          policy.timezone,
+          jsonParam(db, policy.windows),
+          policy.behavior,
+          db.dialect === 'sqlite' ? jsonParam(db, policy.allowChannels) : `{${policy.allowChannels.join(',')}}`,
+          db.dialect === 'sqlite' ? 0 : false,
+          at,
+        ],
+      )
+    }
+  }
+
+  for (const id of MODULE_SLOT_IDS) {
+    const manifest = MODULE_REGISTRY[id]
+    const existing = await db.queryOne('SELECT id FROM module_slots WHERE id = ?', [id])
+    if (!existing) {
+      await db.run(
+        `INSERT INTO module_slots (id, title, description, status, board_order, suggested_fill_phase, visual, permissions, notifications, config, manifest_version, version, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          manifest.id,
+          manifest.title,
+          manifest.description,
+          manifest.status,
+          manifest.boardOrder,
+          manifest.suggestedFillPhase,
+          jsonParam(db, manifest.visual),
+          jsonParam(db, manifest.permissions),
+          jsonParam(db, manifest.notifications),
+          jsonParam(db, {}),
+          1,
+          1,
+          at,
+        ],
+      )
+    } else if (id === 'todos') {
+      await db.run('UPDATE module_slots SET status = ?, title = ?, description = ?, visual = ?, permissions = ?, notifications = ? WHERE id = ?', [
+        'live',
+        manifest.title,
+        manifest.description,
+        jsonParam(db, manifest.visual),
+        jsonParam(db, manifest.permissions),
+        jsonParam(db, manifest.notifications),
+        'todos',
+      ])
+    }
+  }
+
+  const layout = await db.queryOne('SELECT id FROM board_layout WHERE id = 1')
+  if (!layout) {
+    await db.run(
+      'INSERT INTO board_layout (id, slot_order, hidden_slots, theme, version, updated_at) VALUES (1, ?, ?, ?, 1, ?)',
+      [
+        db.dialect === 'sqlite' ? jsonParam(db, [...MODULE_SLOT_IDS]) : `{${MODULE_SLOT_IDS.join(',')}}`,
+        db.dialect === 'sqlite' ? '[]' : '{}',
+        jsonParam(db, {}),
+        at,
+      ],
+    )
+  }
+
+  for (const bot of BOT_SOURCES) {
+    const existing = await db.queryOne('SELECT id FROM bot_sources WHERE id = ?', [bot.id])
+    if (!existing) {
+      await db.run(
+        `INSERT INTO bot_sources (id, display_name, owner, status, transport, writable_slots, allowed_event_types, default_autonomy, credential_ref, notes, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          bot.id,
+          bot.displayName,
+          bot.owner,
+          bot.status,
+          bot.transport,
+          db.dialect === 'sqlite' ? jsonParam(db, bot.writableSlots) : `{${bot.writableSlots.join(',')}}`,
+          db.dialect === 'sqlite' ? jsonParam(db, bot.allowedEventTypes) : `{${bot.allowedEventTypes.join(',')}}`,
+          bot.defaultAutonomy,
+          `BOT_SECRET_${bot.id.replace(/-/g, '_').toUpperCase()}`,
+          bot.notes ?? null,
+          at,
+          at,
+        ],
+      )
+    }
+    const cred = await db.queryOne('SELECT bot_id FROM bot_credentials WHERE bot_id = ?', [bot.id])
+    if (!cred) {
+      const envName = `BOT_SECRET_${bot.id.replace(/-/g, '_').toUpperCase()}`
+      const secret = process.env[envName] || `dev-${bot.id}-secret`
+      await db.run('INSERT INTO bot_credentials (bot_id, secret) VALUES (?, ?)', [bot.id, secret])
+    }
+  }
+
+  for (const rule of DEFAULT_ROUTING_RULES) {
+    const existing = await db.queryOne('SELECT id FROM routing_rules WHERE id = ?', [rule.id])
+    if (!existing) {
+      const notify = rule.target.kind === 'board' ? (rule.target.notify === 'both' ? ['bruce', 'summer'] : rule.target.notify) : []
+      await db.run(
+        `INSERT INTO routing_rules (id, name, enabled, priority, match, target_kind, target_bot, target_notify, autonomy_tier, approval_policy, continue_matching, max_chain_depth, notes, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          rule.id,
+          rule.name,
+          db.dialect === 'sqlite' ? (rule.enabled ? 1 : 0) : rule.enabled,
+          rule.priority,
+          jsonParam(db, rule.match),
+          rule.target.kind,
+          rule.target.kind === 'bot' ? rule.target.botId : null,
+          db.dialect === 'sqlite' ? jsonParam(db, notify) : `{${notify.join(',')}}`,
+          rule.autonomyTier,
+          rule.approvalPolicy ?? null,
+          db.dialect === 'sqlite' ? (rule.continueMatching ? 1 : 0) : Boolean(rule.continueMatching),
+          rule.maxChainDepth ?? 3,
+          rule.notes ?? null,
+          at,
+        ],
+      )
+    }
+  }
+
+  for (const rule of DEFAULT_NOTIFICATION_RULES) {
+    const existing = await db.queryOne('SELECT id FROM notification_rules WHERE id = ?', [rule.id])
+    if (!existing) {
+      await db.run(
+        `INSERT INTO notification_rules (id, name, enabled, trigger_event, channel, recipients, title_template, body_template, deep_link, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          rule.id,
+          rule.name,
+          db.dialect === 'sqlite' ? 1 : true,
+          rule.trigger,
+          rule.channel,
+          'both',
+          rule.title,
+          rule.body,
+          rule.deepLink,
+          at,
+        ],
+      )
+    }
+  }
+
+  const todoCount = await db.queryOne<{ n: number }>("SELECT COUNT(*) as n FROM module_items WHERE slot_id = 'todos' AND deleted_at IS NULL")
+  if (!todoCount || Number(todoCount.n) === 0) {
+    const samples = [
+      { title: 'Pack library books', tags: ['errand'], owner: 'summer' },
+      { title: 'Fix the garage light', tags: ['home'], owner: 'bruce' },
+    ]
+    for (const sample of samples) {
+      const id = crypto.randomUUID()
+      await db.run(
+        `INSERT INTO module_items (id, slot_id, kind, title, status, tags, data, owner_id, version, created_by_kind, created_by_person, updated_by_kind, updated_by_person, created_at, updated_at)
+         VALUES (?, 'todos', 'todo', ?, 'open', ?, ?, ?, 1, 'system', NULL, 'system', NULL, ?, ?)`,
+        [id, sample.title, db.dialect === 'sqlite' ? jsonParam(db, sample.tags) : `{${sample.tags.join(',')}}`, jsonParam(db, {}), sample.owner, at, at],
+      )
+    }
+  }
+
+  void ROOT
+  void fs
+  void path
+}
