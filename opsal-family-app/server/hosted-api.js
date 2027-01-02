@@ -3621,7 +3621,7 @@ var live_snapshot_default;
 var init_live_snapshot = __esm({
   "src/data/live-snapshot.json"() {
     live_snapshot_default = {
-      updatedAt: "2027-01-01T04:46:55-08:00",
+      updatedAt: "2027-01-02T04:37:50-08:00",
       calendar: {
         events: [
           {
@@ -3744,8 +3744,8 @@ var init_live_snapshot = __esm({
             date: "2027-01-01",
             endDate: "2027-01-02",
             startTime: "07:00",
-            endTime: "07:00",
-            notes: "TVF&R Station 20, 414 E 2nd St, Newberg, OR 97132, USA"
+            endTime: null,
+            notes: "TVF&R Station 20"
           },
           {
             id: "hupcb2ds9dvqslo4lenko6010g",
@@ -3809,12 +3809,64 @@ var init_live_snapshot = __esm({
             startTime: "19:30",
             endTime: "19:50",
             notes: "Tonight: Chapters 29\u201330 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
+          },
+          {
+            id: "ju7eoujfqhc5g0317uiquck7os_20270103T180000Z",
+            title: "Poetry Tea Time with the kids",
+            date: "2027-01-03",
+            endDate: "2027-01-03",
+            startTime: "10:00",
+            endTime: "11:00",
+            notes: ""
+          },
+          {
+            id: "7j521gr1gdbfmiok1sm5j2eppt_20270105T150000Z",
+            title: "Bruce Work Station 20",
+            date: "2027-01-05",
+            endDate: "2027-01-06",
+            startTime: "07:00",
+            endTime: null,
+            notes: "TVF&R Station 20"
+          },
+          {
+            id: "bs6g5tqaq9u4ti66bftajdo2e4",
+            title: "Annon: Morning Lessons \u2013 Print Day 12 (d)",
+            date: "2027-01-05",
+            endDate: "2027-01-05",
+            startTime: "08:00",
+            endTime: "08:20",
+            notes: "\u2022 Week 3 \u2013 Magic C\n\u2022 Today's letters: d\n\u2022 Print Reset 5 min \xB7 Comic copywork ~2 min (fun only) \xB7 Spelling 5 min (next Word Work list) \xB7 Reading aloud 10 min\n\u2022 Cursive paused until late January."
+          },
+          {
+            id: "74rm2oj2c9j62b9p71h36b9k6gsmcbb160pj0b9p69j62dpp6pim8d9l6o",
+            title: "Silas's birthday at sky zone",
+            date: "2027-01-05",
+            endDate: "2027-01-05",
+            startTime: "10:00",
+            endTime: "11:00",
+            notes: "This event was created from a message."
+          },
+          {
+            id: "h9a6f6hbv4emm6q46orbc9gdr8",
+            title: "Green Ember read-aloud: ch. 31",
+            date: "2027-01-05",
+            endDate: "2027-01-05",
+            startTime: "19:30",
+            endTime: "19:50",
+            notes: "Tonight: Chapter 31 (from the plan's reading schedule). Tick the box in section 5.\nPlan doc: https://docs.google.com/document/d/1NDybdDu2_lh4iL1kHhv6kP6Ypwqmt3a1hw6gcFi_EHM/edit"
           }
         ],
         shifts: [
           {
             id: "shift-2027-01-01",
             date: "2027-01-01",
+            label: "Bruce Work Station 20",
+            startTime: "07:00",
+            endTime: null
+          },
+          {
+            id: "shift-2027-01-05",
+            date: "2027-01-05",
             label: "Bruce Work Station 20",
             startTime: "07:00",
             endTime: null
@@ -3940,65 +3992,72 @@ var init_live_snapshot = __esm({
             title: "Tacos",
             notes: "Mon Jan 04, 2027 \xB7 Dinner: Tacos \xB7 Carb-Heavy Dinner (pair Carb-Light B/L) \xB7 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal \xB7 193P / 58F / 113C \xB7 whole-food protein only \xB7 minimal dairy)\n- Dinner: 170g cooked 93/7 lean ground beef taco meat + 3 corn tortillas + 0.5 cup cooked white rice + 1/4 cup salsa + 1 cup shredded lettuce\n- Approx 670 kcal \xB7 56P / 21F / 64C\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER \u2014 MacroFactor Paste-Ready (daily target 2,583 kcal \xB7 143P / 86F / 308C \xB7 pregnant \xB7 never a deficit)\n75g cooked 93/7 lean ground beef taco meat, well-done\n2 small flour tortillas (6 in)\n0.5 oz shredded cheddar cheese\n0.5 cup black beans\n1/4 avocado\n1/4 cup salsa\nApprox total 675 kcal \xB7 40P / 27F / 68C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
             recipeId: null
+          },
+          {
+            id: "meal-2027-01-05",
+            date: "2027-01-05",
+            slot: "dinner",
+            title: "Pasta with broccoli",
+            notes: "Tue Jan 05, 2027 \xB7 Bruce 24h Shift (TVF&R Station 20, 7 AM\u20137 AM) \xB7 Dinner: Pasta with broccoli \xB7 Carb-Heavy Dinner (pair Carb-Light B/L) \xB7 90-Day No-Alcohol Rule\n\nBRUCE DINNER (daily target ~1,753 kcal \xB7 193P / 58F / 113C \xB7 whole-food protein only \xB7 minimal dairy)\n- Dinner: 170g cooked chicken breast + 1.25 cups cooked pasta + 0.5 cup marinara sauce + 1 cup steamed broccoli\n- Approx 665 kcal \xB7 69P / 10F / 75C\n- Station Pack: bring this dinner packed for TVF&R Station 20.\n- Fiber: 1 glass psyllium husk around dinner/bedtime\n\nSUMMER DINNER \u2014 MacroFactor Paste-Ready (daily target 2,583 kcal \xB7 143P / 86F / 308C \xB7 pregnant \xB7 never a deficit)\n65g cooked chicken breast\n1.5 cups cooked pasta\n1 cup steamed broccoli\n1 Tbsp olive oil\n2 Tbsp grated parmesan cheese\nApprox total 655 kcal \xB7 40P / 21F / 76C\nPregnancy-safe: all meat fully cooked (well-done); pasteurized dairy only.",
+            recipeId: null
           }
         ]
       },
       money: {
-        month: "2026-12",
-        monthLabel: "December 2026",
-        asOf: "2027-01-01",
-        day: 1,
+        month: "2027-01",
+        monthLabel: "January 2027",
+        asOf: "2027-01-02",
+        day: 2,
         daysInMonth: 31,
         source: "monarch",
         groups: [
           {
             id: "fixed",
             title: "Fixed Costs",
-            actual: 7138.93,
+            actual: 0,
             plan: 6743,
-            remaining: -395.93,
-            status: "over",
+            remaining: 6743,
+            status: "under",
+            rollover: 701.25,
+            available: 7444.25,
             categories: [
               {
                 name: "Housing",
-                actual: 2478.71,
+                actual: 0,
                 plan: 2479,
-                remaining: 0.29
+                remaining: 2479
               },
               {
                 name: "Utilities",
-                actual: 616.08,
+                actual: 0,
                 plan: 720,
-                remaining: -168.24,
-                rollover: -272.16,
-                watch: true
+                remaining: 730.76,
+                rollover: 10.76
               },
               {
                 name: "Insurance",
-                actual: 77.77,
+                actual: 0,
                 plan: 710,
-                remaining: 632.23
+                remaining: 1342.23,
+                rollover: 632.23
               },
               {
                 name: "Transportation",
-                actual: 409.07,
+                actual: 0,
                 plan: 400,
-                remaining: -9.07,
-                watch: true
+                remaining: 400
               },
               {
                 name: "Groceries",
-                actual: 1523.49,
+                actual: 0,
                 plan: 1200,
-                remaining: -323.49,
-                watch: true
+                remaining: 1200
               },
               {
                 name: "Down To Earth",
-                actual: 1870,
+                actual: 0,
                 plan: 720,
-                remaining: -1150,
-                watch: true
+                remaining: 720
               },
               {
                 name: "Clothing",
@@ -4008,61 +4067,46 @@ var init_live_snapshot = __esm({
               },
               {
                 name: "Phone",
-                actual: 94.38,
+                actual: 0,
                 plan: 94,
-                remaining: -0.38,
-                watch: true
+                remaining: 94
               },
               {
                 name: "Subscriptions",
-                actual: -26.23,
+                actual: 0,
                 plan: 200,
-                remaining: 58.26,
-                rollover: -167.97
+                remaining: 258.26,
+                rollover: 58.26
               },
               {
                 name: "Miscellaneous",
-                actual: 5.99,
+                actual: 0,
                 plan: 140,
-                remaining: 134.01
-              },
-              {
-                name: "Rental expense (garbage)",
-                actual: 50.7,
-                plan: 0,
-                remaining: -50.7,
-                watch: true
-              },
-              {
-                name: "Rental Maintenance",
-                actual: 38.97,
-                plan: 0,
-                remaining: -38.97,
-                watch: true
+                remaining: 140
               }
-            ],
-            rollover: -440.13,
-            available: -836.06
+            ]
           },
           {
             id: "guilt-free",
             title: "Guilt-Free Spending",
-            actual: 1069.95,
+            actual: 80.81,
             plan: 2210,
-            remaining: 1140.05,
+            remaining: 2129.19,
             status: "under",
+            rollover: 720,
+            available: 2849.19,
             categories: [
               {
                 name: "Dining Out",
-                actual: 216.61,
+                actual: 0,
                 plan: 350,
-                remaining: 133.39
+                remaining: 350
               },
               {
                 name: "Shopping",
-                actual: 702.35,
+                actual: 80.81,
                 plan: 920,
-                remaining: 217.65
+                remaining: 839.19
               },
               {
                 name: "Other",
@@ -4074,24 +4118,10 @@ var init_live_snapshot = __esm({
                 name: "Travel & Vacation",
                 actual: 0,
                 plan: 720,
-                remaining: 720
-              },
-              {
-                name: "Extracurricular",
-                actual: 60.99,
-                plan: 0,
-                remaining: -60.99,
-                watch: true
-              },
-              {
-                name: "Personal AI subscriptions",
-                actual: 90,
-                plan: 0,
-                remaining: -90,
-                watch: true
+                remaining: 1440,
+                rollover: 720
               }
-            ],
-            available: 1140.05
+            ]
           }
         ],
         creditCard: {
@@ -4099,8 +4129,8 @@ var init_live_snapshot = __esm({
           mask: "2713",
           institution: "Citibank Online",
           ownership: "Joint",
-          balance: 2706.74,
-          lastSyncedAt: "2027-01-01T04:46:55-08:00"
+          balance: 3136.97,
+          lastSyncedAt: "2027-01-02T01:05:57-08:00"
         },
         accounts: [
           {
@@ -4108,14 +4138,14 @@ var init_live_snapshot = __esm({
             name: "Main Checking",
             mask: "7780",
             institution: "First Tech",
-            balance: 10765.31
+            balance: 8665.31
           },
           {
             id: "savings",
             name: "Membership Savings",
             mask: "7723",
             institution: "First Tech",
-            balance: 5
+            balance: 2105
           },
           {
             id: "rental",
@@ -4129,10 +4159,10 @@ var init_live_snapshot = __esm({
             name: "Credit Card",
             mask: "2713",
             institution: "Citi",
-            balance: 2706.74
+            balance: 3136.97
           }
         ],
-        updatedAt: "2027-01-01T04:46:55-08:00",
+        updatedAt: "2027-01-02T04:37:50-08:00",
         updatedBy: "monarch",
         goals: [
           {

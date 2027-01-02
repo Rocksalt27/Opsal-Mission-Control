@@ -71,7 +71,7 @@ describe('completed history and live snapshot', () => {
     const live = await readLiveStatus(db)
     assert.equal(live.updatedAt, newer.updatedAt)
     const finance = await readFinance(db)
-    assert.equal(finance.accounts?.find((account) => account.id === 'checking')?.balance, 10765.31)
+    assert.equal(finance.accounts?.find((account) => account.id === 'checking')?.balance, 8665.31)
     const calendar = await readFamilyCalendar(db, 'week')
     assert.equal(calendar.items.some((item) => item.title.includes('Station 20') || item.title.includes('Spaghetti') || item.title.includes('Green Ember')), true)
   })

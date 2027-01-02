@@ -38,7 +38,7 @@ describe('dec 29 walkthrough', () => {
     assert.equal(meals.days[0]?.meals.some((meal) => meal.title.includes('Ham Bone Soup') && meal.recipe), true)
     assert.equal(meals.days[1]?.meals.some((meal) => meal.title === 'Pizza and Salad'), true)
     const finance = await readFinance(db)
-    assert.equal(finance.accounts?.find((account) => account.mask === '7780')?.balance, 10765.31)
+    assert.equal(finance.accounts?.find((account) => account.mask === '7780')?.balance, 8665.31)
     const todos = await readTodosMaintenance(db)
     assert.equal(todos.todos.filter((todo) => todo.id.startsWith('dec29-')).length, 6)
     assert.equal(todos.todos.some((todo) => todo.title === 'Buy snow socks'), true)

@@ -50,18 +50,19 @@ describe('finance snapshot', () => {
     await db.close()
   })
 
-  it('seeds the December 2026 Monarch snapshot', async () => {
+  it('seeds the January 2027 Monarch snapshot', async () => {
     const snapshot = await readFinance(db)
-    assert.equal(snapshot.month, '2026-12')
-    assert.equal(snapshot.groups[0]?.actual, 7138.93)
+    assert.equal(snapshot.month, '2027-01')
+    assert.equal(snapshot.groups[0]?.actual, 0)
     assert.equal(snapshot.groups[0]?.plan, 6743)
-    assert.equal(snapshot.groups[0]?.remaining, -395.93)
-    assert.equal(snapshot.groups[1]?.actual, 1069.95)
-    assert.equal(snapshot.groups[1]?.remaining, 1140.05)
-    assert.equal(snapshot.creditCard.balance, 2706.74)
-    assert.equal(snapshot.accounts?.find((account) => account.id === 'checking')?.balance, 10765.31)
+    assert.equal(snapshot.groups[0]?.remaining, 6743)
+    assert.equal(snapshot.groups[1]?.actual, 80.81)
+    assert.equal(snapshot.groups[1]?.remaining, 2129.19)
+    assert.equal(snapshot.creditCard.balance, 3136.97)
+    assert.equal(snapshot.accounts?.find((account) => account.id === 'checking')?.balance, 8665.31)
+    assert.equal(snapshot.accounts?.find((account) => account.id === 'savings')?.balance, 2105)
     assert.equal(snapshot.creditCard.mask, '2713')
-    assert.equal(snapshot.groups[0]?.categories.find((row) => row.name === 'Groceries')?.watch, true)
+    assert.equal(snapshot.groups[1]?.categories.find((row) => row.name === 'Shopping')?.actual, 80.81)
   })
 
   it('refuses an unsigned read and lets Ramit Bot replace the snapshot', async () => {

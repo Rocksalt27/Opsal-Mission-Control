@@ -7,6 +7,7 @@ import { openDatabase } from '../backend/src/db.ts'
 import { readBattleList } from '../backend/src/battle.ts'
 import { readTodosMaintenance } from '../backend/src/maintenance.ts'
 import { seedDatabase } from '../backend/src/seed.ts'
+import { todayInPt } from '../backend/src/util.ts'
 import type { Db } from '../backend/src/db.ts'
 
 describe('jan 1 batch 1 reconcile', () => {
@@ -49,7 +50,8 @@ describe('jan 1 batch 1 reconcile', () => {
 
     assert.equal(done.some((todo) => todo.title === 'Fireplace fixing'), true)
     const battle = await readBattleList(db)
-    assert.equal(battle.itemIds.includes('jan1-fence'), false)
-    assert.equal(battle.itemIds.includes(password?.id ?? ''), false)
+    const due = todayInPt() >= '2027-01-02'
+    assert.equal(battle.itemIds.includes('jan1-fence'), due)
+    assert.equal(battle.itemIds.includes(password?.id ?? ''), due)
   })
 })

@@ -57,7 +57,7 @@ describe('trips and experiences', () => {
     assert.equal(state.horizonStatus, 'booked')
     assert.ok(state.ambitions.length >= 3)
     assert.equal(state.budget.financeTravelPlanUsd, 720)
-    assert.equal(state.budget.financeTravelRemainingUsd, 720)
+    assert.equal(state.budget.financeTravelRemainingUsd, 1440)
     assert.equal(state.budget.committedUsd, 90)
     assert.deepEqual(budgetMath({ annualBudgetUsd: 8640, committedUsd: 90, spentUsd: 0 }), {
       annualBudgetUsd: 8640,
